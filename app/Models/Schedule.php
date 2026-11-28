@@ -8,14 +8,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Schedule extends Model
 {
     public const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
     public const CATEGORIES = ['kuliah', 'kerja', 'reminder'];
 
-    // Jeda transit minimal (menit) kalau salah satu jadwal adalah shift kerja.
-    public const TRANSIT_BUFFER = 30;
-
     protected $fillable = [
-        'user_id', 'category', 'title', 'day',
-        'start_time', 'end_time', 'location', 'sks',
+        'user_id',
+        'category',
+        'title',
+        'day',
+        'location',
+        'start_time',
+        'end_time',
+        'sks',
+    ];
+
+    protected $casts = [
+        'sks' => 'integer',
     ];
 
     public function user(): BelongsTo
@@ -23,33 +31,36 @@ class Schedule extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** "08:30" atau "08:30:00" -> menit sejak 00:00 */
-    public static function minutes(string $time): int
+    /**
+     * Helper untuk partial schedule-card lama: ubah jam ("HH:MM", "HH:MM:SS", atau objek tanggal)
+     * menjadi menit sejak 00:00. Static, jadi bisa dipanggil Schedule::minutes($x) maupun $item->minutes($x).
+     */
+    public static function minutes(mixed $time): int
     {
-        [$h, $m] = array_map('intval', explode(':', $time));
+        if ($time instanceof \DateTimeInterface) {
+            return ((int) $time->format('G')) * 60 + (int) $time->format('i');
+        }
+
+        [$h, $m] = array_map('intval', explode(':', (string) $time));
 
         return $h * 60 + $m;
     }
 
     /**
-     * Cari jadwal user yang bentrok di hari yang sama.
-     * Reminder tidak dianggap bentrok. Kalau salah satu jadwal adalah shift kerja,
-     * wajib ada jeda TRANSIT_BUFFER menit.
+     * Cari jadwal lain milik user yang bentrok di hari dan jam yang sama.
+     * Jadwal yang hanya "bersambung" (selesai 10:00, lainnya mulai 10:00) tidak dianggap bentrok.
      */
-    public static function findConflict(int $userId, string $category, string $day, string $start, string $end): ?self
+    public static function findConflict(int $userId, string $day, string $start, string $end, ?int $ignoreId = null): ?self
     {
-        $newStart = self::minutes($start);
-        $newEnd = self::minutes($end);
+        $start = strlen($start) === 5 ? $start . ':00' : $start;
+        $end = strlen($end) === 5 ? $end . ':00' : $end;
 
-        return static::where('user_id', $userId)
+        return static::query()
+            ->where('user_id', $userId)
             ->where('day', $day)
-            ->where('category', '!=', 'reminder')
-            ->get()
-            ->first(function (self $s) use ($category, $newStart, $newEnd) {
-                $buffer = ($category === 'kerja' || $s->category === 'kerja') ? self::TRANSIT_BUFFER : 0;
-
-                return self::minutes($s->start_time) < $newEnd + $buffer
-                    && self::minutes($s->end_time) + $buffer > $newStart;
-            });
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start)
+            ->first();
     }
 }

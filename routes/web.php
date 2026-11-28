@@ -16,10 +16,10 @@ Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function ()
     // Route::view('/jadwal', 'mabu.jadwal')->name('jadwal');
 
         // Jadwal (pakai controller)
-    Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal');
-    Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedule.store');
-    Route::put('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedule.update');
-    Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
+   Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal');
+Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedule.store');
+Route::put('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedule.update');   // <-- BARU
+Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
 
     // Profil (hasilnya: URL /dashboard/profil & nama mabu.profil / mabu.profil.update)
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');

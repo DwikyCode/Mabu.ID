@@ -50,11 +50,15 @@ class User extends Authenticatable
     return $this->hasOne(Profile::class);
     }
     public function dataDiri(): HasOne
-{
-    return $this->hasOne(DataDiri::class);
-}
-public function pengalaman(): HasMany
-{
-    return $this->hasMany(Pengalaman::class)->orderByDesc('start_date');
-}
+    {
+        return $this->hasOne(DataDiri::class);
+    }
+    public function pengalaman(): HasMany
+    {
+        return $this->hasMany(Pengalaman::class)->orderByDesc('start_date');
+    }
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
 }
