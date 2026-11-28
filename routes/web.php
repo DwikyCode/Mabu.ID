@@ -24,9 +24,11 @@ Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function ()
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
-Route::get('/profil/data-diri', [ProfilController::class, 'dataDiri'])->name('profil.data-diri');
-Route::put('/profil/data-diri', [ProfilController::class, 'updateDataDiri'])->name('profil.data-diri.update');
-    Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
+    Route::get('/profil/data-diri', [ProfilController::class, 'dataDiri'])->name('profil.data-diri');
+    Route::put('/profil/data-diri', [ProfilController::class, 'updateDataDiri'])->name('profil.data-diri.update');
+    Route::get('/profil/pengalaman', [ProfilController::class, 'pengalaman'])->name('profil.pengalaman');
+Route::put('/profil/pengalaman', [ProfilController::class, 'updatePengalaman'])->name('profil.pengalaman.update');
+    // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
     // });
     // Route::view('/profil', 'mabu.profil')->name('profil');
     // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
