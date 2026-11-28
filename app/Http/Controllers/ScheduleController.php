@@ -7,137 +7,155 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class ScheduleController extends Controller
 {
-    // Jendela waktu aktif per hari (menit sejak 00:00), dipakai untuk hitung waktu luang: 08:00 - 22:00
-    private const ACTIVE_START = 8 * 60;
-    private const ACTIVE_END = 22 * 60;
+    // Grid kalender di view: 07:00 - 22:00 (dalam menit sejak 00:00)
+    private const GRID_START = 7 * 60;
+    private const GRID_END = 22 * 60;
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $all = Schedule::where('user_id', $request->user()->id)
-            ->orderBy('start_time')
-            ->get();
+        $all = $request->user()->schedules()->orderBy('start_time')->get();
 
         return view('mabu.jadwal', [
-            'days' => Schedule::DAYS,
+            'days'      => Schedule::DAYS,
             'schedules' => $all->groupBy('day'),
-            'stats' => $this->stats($all),
+            'stats'     => ['free_hours' => $this->freeHours($all)],
         ]);
     }
 
     public function store(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'category' => ['required', Rule::in(Schedule::CATEGORIES)],
-            'title' => ['required', 'string', 'max:100'],
-            'day' => ['required', Rule::in(Schedule::DAYS)],
-            'location' => ['nullable', 'string', 'max:100'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'sks' => ['nullable', 'integer', 'between:1,6'],
-        ]);
+        $schedule = $request->user()->schedules()->create(
+            $this->validated($request, $request->user()->id)
+        );
 
-        $userId = $request->user()->id;
-
-        if ($data['category'] !== 'reminder') {
-            $bentrok = Schedule::findConflict(
-                $userId, $data['category'], $data['day'], $data['start_time'], $data['end_time']
-            );
-
-            if ($bentrok) {
-                return response()->json([
-                    'message' => sprintf(
-                        'Bentrok dengan "%s" (%s - %s). Kerja butuh jeda transit %d menit.',
-                        $bentrok->title,
-                        substr($bentrok->start_time, 0, 5),
-                        substr($bentrok->end_time, 0, 5),
-                        Schedule::TRANSIT_BUFFER
-                    ),
-                ], 422);
-            }
-        }
-
-        $data['sks'] = $data['category'] === 'kuliah' ? ($data['sks'] ?? null) : null;
-
-        $schedule = Schedule::create($data + ['user_id' => $userId]);
-
-        return response()->json(['message' => 'Jadwal berhasil disimpan.', 'id' => $schedule->id], 201);
+        return response()->json(['message' => 'Jadwal ditambahkan.', 'id' => $schedule->id], 201);
     }
 
     public function update(Request $request, Schedule $schedule): JsonResponse
     {
-        abort_unless($schedule->user_id === $request->user()->id, 403);
+        $this->ensureOwner($request, $schedule);
 
-        $data = $request->validate([
-            'category' => ['required', Rule::in(Schedule::CATEGORIES)],
-            'title' => ['required', 'string', 'max:100'],
-            'day' => ['required', Rule::in(Schedule::DAYS)],
-            'location' => ['nullable', 'string', 'max:100'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'sks' => ['nullable', 'integer', 'between:1,6'],
-        ]);
+        $schedule->update($this->validated($request, $request->user()->id, $schedule->id));
 
-        $userId = $request->user()->id;
-
-        if ($data['category'] !== 'reminder') {
-            $newStart = Schedule::minutes($data['start_time']);
-            $newEnd = Schedule::minutes($data['end_time']);
-
-            $bentrok = Schedule::where('user_id', $userId)
-                ->where('id', '!=', $schedule->id)
-                ->where('day', $data['day'])
-                ->where('category', '!=', 'reminder')
-                ->get()
-                ->first(function (Schedule $s) use ($data, $newStart, $newEnd) {
-                    $buffer = ($data['category'] === 'kerja' || $s->category === 'kerja') ? Schedule::TRANSIT_BUFFER : 0;
-                    return Schedule::minutes($s->start_time) < $newEnd + $buffer
-                        && Schedule::minutes($s->end_time) + $buffer > $newStart;
-                });
-
-            if ($bentrok) {
-                return response()->json([
-                    'message' => sprintf(
-                        'Bentrok dengan "%s" (%s - %s). Kerja butuh jeda transit %d menit.',
-                        $bentrok->title,
-                        substr($bentrok->start_time, 0, 5),
-                        substr($bentrok->end_time, 0, 5),
-                        Schedule::TRANSIT_BUFFER
-                    ),
-                ], 422);
-            }
-        }
-
-        $data['sks'] = $data['category'] === 'kuliah' ? ($data['sks'] ?? null) : null;
-
-        $schedule->update($data);
-
-        return response()->json(['message' => 'Jadwal berhasil diperbarui.', 'id' => $schedule->id]);
+        return response()->json(['message' => 'Jadwal diperbarui.', 'id' => $schedule->id]);
     }
 
     public function destroy(Request $request, Schedule $schedule): JsonResponse
     {
-        abort_unless($schedule->user_id === $request->user()->id, 403);
+        $this->ensureOwner($request, $schedule);
 
         $schedule->delete();
 
         return response()->json(['message' => 'Jadwal dihapus.']);
     }
 
-    private function stats(Collection $all): array
+    /** Validasi untuk tambah & edit (payload JSON dari modal). */
+    private function validated(Request $request, int $userId, ?int $ignoreId = null): array
     {
-        $sks = (int) $all->where('category', 'kuliah')->sum('sks');
+        $data = $request->validate([
+            'category'   => ['required', Rule::in(Schedule::CATEGORIES)],
+            'title'      => ['required', 'string', 'max:150'],
+            'day'        => ['required', Rule::in(Schedule::DAYS)],
+            'location'   => ['nullable', 'string', 'max:150'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time'   => ['required', 'date_format:H:i'],
+            'sks'        => ['nullable', 'integer', 'between:1,6'],
+        ], [
+            'title.required'       => 'Isi nama mata kuliah / aktivitas terlebih dahulu.',
+            'start_time.required'  => 'Lengkapi jam mulai dan selesai.',
+            'end_time.required'    => 'Lengkapi jam mulai dan selesai.',
+            'start_time.date_format' => 'Format jam mulai tidak valid.',
+            'end_time.date_format'   => 'Format jam selesai tidak valid.',
+            'sks.between'          => 'SKS harus antara 1 sampai 6.',
+        ]);
 
-        // Kurangi waktu luang dari SEMUA kategori kegiatan (kuliah, kerja, reminder/aktivitas tetap)
-        $busy = $all->sum(fn (Schedule $s) => Schedule::minutes($s->end_time) - Schedule::minutes($s->start_time));
+        $start = $this->minutes($data['start_time']);
+        $end = $this->minutes($data['end_time']);
 
-        $window = count(Schedule::DAYS) * (self::ACTIVE_END - self::ACTIVE_START);
+        if ($end <= $start) {
+            throw ValidationException::withMessages(['end_time' => 'Jam selesai harus setelah jam mulai.']);
+        }
 
-        return [
-            'sks' => $sks,
-            'free_hours' => (int) round(max(0, $window - $busy) / 60),
-        ];
+        // Cek bentrok dengan jadwal lain di hari yang sama
+        $bentrok = Schedule::findConflict($userId, $data['day'], $data['start_time'], $data['end_time'], $ignoreId);
+        if ($bentrok) {
+            throw ValidationException::withMessages([
+                'start_time' => sprintf(
+                    'Bentrok dengan "%s" (%s, %s - %s).',
+                    $bentrok->title,
+                    $bentrok->day,
+                    substr($bentrok->start_time, 0, 5),
+                    substr($bentrok->end_time, 0, 5)
+                ),
+            ]);
+        }
+
+        // SKS hanya berlaku untuk kategori kuliah
+        if ($data['category'] !== 'kuliah') {
+            $data['sks'] = null;
+        }
+
+        return $data;
+    }
+
+    private function ensureOwner(Request $request, Schedule $schedule): void
+    {
+        abort_unless($schedule->user_id === $request->user()->id, 403, 'Jadwal ini bukan milikmu.');
+    }
+
+    /**
+     * Waktu luang per minggu (jam) = (7 hari x jendela 07:00-22:00) dikurangi waktu terpakai.
+     * Jadwal yang saling tumpang tindih dihitung sekali saja.
+     */
+    private function freeHours(Collection $all): float
+    {
+        $window = self::GRID_END - self::GRID_START;
+        $free = 0;
+
+        foreach (Schedule::DAYS as $day) {
+            $intervals = $all->where('day', $day)
+                ->map(fn ($s) => [
+                    max($this->minutes($s->start_time), self::GRID_START),
+                    min($this->minutes($s->end_time), self::GRID_END),
+                ])
+                ->filter(fn ($i) => $i[1] > $i[0])
+                ->sortBy(0)
+                ->values();
+
+            $busy = 0;
+            $curStart = null;
+            $curEnd = null;
+
+            foreach ($intervals as [$a, $b]) {
+                if ($curEnd === null || $a > $curEnd) {
+                    if ($curEnd !== null) {
+                        $busy += $curEnd - $curStart;
+                    }
+                    $curStart = $a;
+                    $curEnd = $b;
+                } else {
+                    $curEnd = max($curEnd, $b);
+                }
+            }
+            if ($curEnd !== null) {
+                $busy += $curEnd - $curStart;
+            }
+
+            $free += $window - $busy;
+        }
+
+        return round($free / 60, 1);
+    }
+
+    private function minutes(string $time): int
+    {
+        [$h, $m] = array_map('intval', explode(':', $time));
+
+        return $h * 60 + $m;
     }
 }
