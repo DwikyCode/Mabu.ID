@@ -17,6 +17,7 @@ Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function ()
     Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
 
     Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
+    Route::view('/lowongan/barista-akhir-pekan', 'mabu.lowongan-detail')->name('lowongan.detail');
 
     // --- TAMBAHAN ROUTE UNTUK SEARCH LOWONGAN ---
     Route::get('/lowongan/search', function () {
