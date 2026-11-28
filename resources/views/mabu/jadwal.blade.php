@@ -67,10 +67,23 @@
                 + Tambah Jadwal Pertama
             </button>
         </div>
-        @endif
+        @php
+    $firstHour = null;
+    foreach ($days as $day) {
+        foreach ($schedules->get($day, collect()) as $item) {
+            $hour = (int)substr($item->start_time, 0, 2);
+            if (is_null($firstHour) || $hour < $firstHour) {
+                $firstHour = $hour;
+            }
+        }
+    }
+    // Default to 0 if no schedule
+    $firstHour = $firstHour ?? 0;
+@endphp
+@endif
 
         <!-- Calendar Schedule Grid: 07:00 - 22:00 (15 Jam = 900px tinggi) -->
-        <div class="overflow-x-auto relative border border-slate-200/80 rounded-2xl">
+        <div id="scheduleContainer" class="overflow-y-auto relative border border-slate-200/80 rounded-2xl h-[600px]">
             <div class="min-w-[960px] grid grid-cols-8">
                 <!-- Day Headers -->
                 <div class="py-3 px-2 bg-slate-100/80 font-heading text-xs font-bold text-slate-400 text-center border-b border-r border-slate-200/80">WAKTU</div>
@@ -80,25 +93,25 @@
                 </div>
                 @endforeach
 
-                <!-- Main Schedule Matrix (07:00 s/d 22:00 = 15 baris @ 60px = 900px) -->
-                <div class="col-span-8 grid grid-cols-8 relative h-[900px]">
+                <!-- Main Schedule Matrix (00:00 s/d 23:00 = 24 baris @ 60px = 1440px) -->
+                <div class="col-span-8 grid grid-cols-8 relative h-[1440px]">
                     <!-- Background Time Stripes -->
                     <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
-                        @for ($h = 7; $h <= 21; $h++)
+                        @for ($h = 0; $h <= 23; $h++)
                             <div class="h-[60px] border-b border-slate-100 {{ $h % 2 === 0 ? 'bg-slate-50/30' : '' }}"></div>
                         @endfor
                     </div>
 
                     <!-- Time Indicator Column (Setiap 1 jam @ 60px) -->
                     <div class="flex flex-col text-slate-400 text-[11px] font-semibold py-0 text-right bg-slate-50/50 border-r border-slate-200/70 z-10 select-none">
-                        @for ($h = 7; $h <= 21; $h++)
-                            <div class="h-[60px] pr-2.5 pt-1">{{ sprintf('%02d:00', $h) }}</div>
+                        @for ($h = 0; $h <= 23; $h++)
+                            <div class="h-[60px] pr-2.5 pt-1">{{ $h == 23 ? '23:59' : sprintf('%02d:00', $h) }}</div>
                         @endfor
                     </div>
 
                     <!-- Day Columns (Cards posisi absolute presisi jam) -->
                     @foreach ($days as $day)
-                    <div class="relative h-[900px] z-10 border-r border-slate-100 last:border-r-0 {{ in_array($day, ['Sabtu', 'Minggu']) ? 'bg-amber-50/20' : '' }}" id="col-{{ $day }}">
+                    <div class="relative h-[1080px] z-10 border-r border-slate-100 last:border-r-0 {{ in_array($day, ['Sabtu', 'Minggu']) ? 'bg-amber-50/20' : '' }}" id="col-{{ $day }}">
                         @foreach ($schedules->get($day, collect()) as $item)
                             @include('partials.schedule-card', ['item' => $item])
                         @endforeach

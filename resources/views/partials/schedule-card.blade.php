@@ -5,7 +5,7 @@
     // Hitung posisi vertikal berdasarkan jam (Base: 07:00, 1 jam = 60px)
     $startMinutes = \App\Models\Schedule::minutes($item->start_time);
     $endMinutes = \App\Models\Schedule::minutes($item->end_time);
-    $baseMinutes = 7 * 60; // 07:00
+    $baseMinutes = 0; // 00:00
 
     // Top offset (1 menit = 1px, 60 menit = 60px)
     $topPx = max(0, $startMinutes - $baseMinutes);
