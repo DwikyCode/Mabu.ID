@@ -25,6 +25,12 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    protected static function booted(): void
+    {
+        static::created(function (User $user) {
+            $user->profile()->create([]);
+        });
+    }
     protected $fillable = [
     'name',
     'email',
@@ -40,7 +46,8 @@ class User extends Authenticatable
     }
     public function profile(): HasOne
     {
-        return $this->hasOne(Profile::class);
+        
+    return $this->hasOne(Profile::class);
     }
     public function dataDiri(): HasOne
 {
