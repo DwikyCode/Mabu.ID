@@ -2,6 +2,7 @@
 @php
     $awalan = "experiences[{$index}]";
     $masihBekerja = (bool) ($experience['is_current'] ?? false);
+    $jenisTerpilih = $experience['job_type'] ?? null;
 @endphp
 
 <div data-experience-item class="p-4 rounded-2xl border border-slate-200 space-y-4">
@@ -20,8 +21,17 @@
         <x-mabu.input label="Tempat Kerja / Usaha" :name="$awalan.'[company]'" :value="$experience['company'] ?? null"
             placeholder="Contoh: Warkop Mbois Manyar" maxlength="100" required />
 
-        <x-mabu.input label="Jenis Pekerjaan" type="select" :name="$awalan.'[type]'" :value="$experience['type'] ?? null"
-            :options="$jenisPekerjaan" required />
+        <div class="space-y-1.5">
+            <label class="text-xs font-bold text-ink">Jenis Pekerjaan</label>
+            <select name="{{ $awalan }}[job_type]" required
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 px-3.5 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                <option value="">Pilih jenis pekerjaan</option>
+                @foreach ($jenisPekerjaan as $nilai => $label)
+                    <option value="{{ $nilai }}" @selected($jenisTerpilih === $nilai)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+
         <label class="flex items-center gap-2 sm:pt-6 text-xs font-medium text-ink cursor-pointer">
             <input type="checkbox" name="{{ $awalan }}[is_current]" value="1" data-experience-current
                 @checked($masihBekerja) class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/30">
