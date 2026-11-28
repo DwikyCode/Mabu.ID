@@ -18,6 +18,7 @@ Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function ()
         // Jadwal (pakai controller)
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal');
     Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedule.store');
+    Route::put('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedule.update');
     Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
 
     // Profil (hasilnya: URL /dashboard/profil & nama mabu.profil / mabu.profil.update)
@@ -40,6 +41,7 @@ Route::put('/profil/pengalaman', [ProfilController::class, 'updatePengalaman'])-
     // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
 
     Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
+    Route::view('/lowongan/barista-akhir-pekan', 'mabu.lowongan-detail')->name('lowongan.detail');
 
     // --- TAMBAHAN ROUTE UNTUK SEARCH LOWONGAN ---
     Route::get('/lowongan/search', function () {
@@ -59,18 +61,10 @@ Route::put('/profil/pengalaman', [ProfilController::class, 'updatePengalaman'])-
 Route::redirect('/dashboard', '/dashboard/dashboard')->name('dashboard');
 
 // Manajemen akun (Breeze)
-// Route::middleware('auth')->group(function () {
-//     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-//     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-//     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-// });
-// jadwal
-// Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal');                    // dashboard/jadwal -> mabu.jadwal
-// Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedule.store');            // mabu.schedule.store
-// Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy'); // mabu.schedule.destroy
-// Route::middleware('auth')->prefix('mabu')->name('mabu.')->group(function () {
-//     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal'); // nama sama seperti route lama, supaya link di menu tetap jalan
-//     Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedule.store');
-//     Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
-// });
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
 require __DIR__ . '/auth.php';

@@ -5,18 +5,18 @@
 @php
     $user = auth()->user();
     $profile = $user->profile; // null kalau user belum pernah mengisi profil
+    $dataDiri = $user->dataDiri; // foto, kampus & jurusan disimpan di tabel data_diri
 
     $initials = collect(preg_split('/\s+/', trim($user->name), -1, PREG_SPLIT_NO_EMPTY))
         ->take(2)
         ->map(fn($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))
         ->implode('');
 
-    $avatarUrl = $profile?->avatar_path
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($profile->avatar_path)
-        : null;
+    // Sama seperti halaman Data Diri: file ada di storage/app/public, diakses lewat /storage
+    $avatarUrl = $dataDiri?->photo_path ? asset('storage/' . $dataDiri->photo_path) : null;
 
-    // Buang awalan 0 / 62 / +62 karena +62 sudah ditampilkan terpisah
-    $phone = $profile?->phone ? preg_replace('/^(\+62|62|0)/', '', $profile->phone) : null;
+    // Gabungan "Kampus - Jurusan", kosong kalau dua-duanya belum diisi
+    $kampusJurusan = collect([$dataDiri?->campus, $dataDiri?->major])->filter(fn($v) => filled($v))->implode(' - ');
 
     $interests = $profile?->interests ?? [];
 
@@ -34,9 +34,9 @@
     $fields = [
         $user->name,
         $user->email,
-        $profile?->phone,
-        $profile?->university_major,
-        $profile?->avatar_path,
+        $user->phone,
+        $dataDiri?->campus,
+        $dataDiri?->photo_path,
         $interests,
         $profile?->linkedin_url,
         $profile?->instagram_url,
@@ -174,7 +174,7 @@
                         class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-xs">
                         <span class="material-symbols-outlined text-[18px] text-muted">account_balance</span>
                         <span
-                            class="min-w-0 break-words {{ filled($profile?->university_major) ? 'text-ink' : 'text-muted italic' }}">{{ $profile?->university_major ?: 'Belum diisi' }}</span>
+                            class="min-w-0 break-words {{ filled($kampusJurusan) ? 'text-ink' : 'text-muted italic' }}">{{ $kampusJurusan ?: 'Belum diisi' }}</span>
                     </div>
                 </div>
             </div>

@@ -184,7 +184,14 @@
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h2
                                             class="font-heading font-bold text-ink group-hover:text-primary transition-colors truncate">
-                                            {{ $job['title'] }}</h2>
+                                            @if ($loop->first)
+                                                <a href="{{ route('mabu.lowongan.detail') }}" class="hover:underline">
+                                                    {{ $job['title'] }}
+                                                </a>
+                                            @else
+                                                {{ $job['title'] }}
+                                            @endif
+                                        </h2>
                                         <span
                                             class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary text-[11px] font-bold"><span
                                                 class="material-symbols-outlined text-[13px]">verified</span>
@@ -215,9 +222,16 @@
                                     class="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-low transition-colors"
                                     title="Simpan Lowongan" type="button"><span
                                         class="material-symbols-outlined text-[18px]">bookmark</span></button>
-                                <button
-                                    class="px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-all shadow-xs"
-                                    type="button">Lamar</button>
+                                @if ($loop->first)
+                                    <a href="{{ route('mabu.lowongan.detail') }}"
+                                        class="px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-all shadow-xs inline-flex items-center justify-center">
+                                        Lamar
+                                    </a>
+                                @else
+                                    <button
+                                        class="px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-all shadow-xs"
+                                        type="button">Lamar</button>
+                                @endif
                             </div>
                         </div>
                     </div>
