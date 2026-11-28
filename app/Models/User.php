@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'email', 'phone', 'role', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -44,5 +45,9 @@ class User extends Authenticatable
     public function dataDiri(): HasOne
 {
     return $this->hasOne(DataDiri::class);
+}
+public function pengalaman(): HasMany
+{
+    return $this->hasMany(Pengalaman::class)->orderByDesc('start_date');
 }
 }
