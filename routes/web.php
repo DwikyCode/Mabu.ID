@@ -10,49 +10,44 @@ Route::get('/', function () {
     return view('home');
 })->name('home');
 
-// Dashboard MABU - butuh login
+// Dashboard MABU - POV Mahasiswa / Pelajar (butuh login)
 Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function () {
     Route::view('/dashboard', 'mabu.dashboard')->name('dashboard');
-    // Route::view('/jadwal', 'mabu.jadwal')->name('jadwal');
 
-        // Jadwal (pakai controller)
+    // Jadwal (pakai controller)
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal');
     Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedule.store');
     Route::put('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedule.update');
     Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
 
-    // Profil (hasilnya: URL /dashboard/profil & nama mabu.profil / mabu.profil.update)
+    // Profil Mahasiswa
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
-    // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
-Route::get('/profil/data-diri', [ProfilController::class, 'dataDiri'])->name('profil.data-diri');
-Route::put('/profil/data-diri', [ProfilController::class, 'updateDataDiri'])->name('profil.data-diri.update');
+    Route::get('/profil/data-diri', [ProfilController::class, 'dataDiri'])->name('profil.data-diri');
+    Route::put('/profil/data-diri', [ProfilController::class, 'updateDataDiri'])->name('profil.data-diri.update');
     Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
-    // });
-    // Route::view('/profil', 'mabu.profil')->name('profil');
-    // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
-    // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
 
-    Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
-    // Route::view('/profil', 'mabu.profil')->name('profil');
-    // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
-    // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
-
+    // Lowongan
     Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
     Route::view('/lowongan/barista-akhir-pekan', 'mabu.lowongan-detail')->name('lowongan.detail');
 
-    // --- TAMBAHAN ROUTE UNTUK SEARCH LOWONGAN ---
+    // Search Lowongan
     Route::get('/lowongan/search', function () {
-        // Nantinya ini diarahkan ke Controller, misal: [LowonganController::class, 'search']
         return view('mabu.lowongan');
     })->name('lowongan.search');
-    // ---------------------------------------------
 
     // Redirect sementara untuk route yang file view-nya sudah dihapus
     Route::redirect('/rekomendasi', '/dashboard/dashboard')->name('rekomendasi');
     Route::redirect('/lamaran', '/dashboard/dashboard')->name('lamaran');
     Route::redirect('/cv', '/dashboard/dashboard')->name('cv');
     Route::redirect('/dokumen', '/dashboard/dashboard')->name('dokumen');
+});
+
+// Dashboard MABU - POV Perusahaan / Mitra UMKM
+Route::prefix('perusahaan')->name('perusahaan.')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('mabu.dashboard-perusahaan');
+    })->name('dashboard');
 });
 
 // Setelah login, /dashboard langsung masuk ke Main Page
