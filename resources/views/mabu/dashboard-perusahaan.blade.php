@@ -1,4 +1,4 @@
-@extends('layouts.user.perusahaan.mabu')
+@extends('layouts.perusahaan.mabu')
 
 @section('title', 'Beranda Mitra — Sego Njamoer | MABU')
 
