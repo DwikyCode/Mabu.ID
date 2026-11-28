@@ -4,10 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\DataDiri;
 use App\Models\Profile;
+use App\Models\Pengalaman;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Validator;
 
 class ProfilController extends Controller
 {
@@ -47,7 +52,92 @@ class ProfilController extends Controller
             ],
         ]);
     }
+    public function pengalaman()
+    {
+        $dariDatabase = auth()->user()->pengalaman
+            ->map(fn ($p) => [
+                'job_type'    => $p->job_type,
+                'position'    => $p->position,
+                'company'     => $p->company,
+                'start_date'  => $p->start_date?->format('Y-m'),
+                'end_date'    => $p->end_date?->format('Y-m'),
+                'is_current'  => $p->is_current,
+                'description' => $p->description,
+            ])
+            ->all();
 
+        return view('mabu.profil.pengalaman', [
+            // Setelah validasi gagal, tampilkan isian user; kalau tidak, data dari database.
+            'experiences' => old('experiences') ?: ($dariDatabase ?: [[]]),
+            'skills'      => [], // isi nanti sesuai tempat penyimpanan keahlian
+        ]);
+    }
+
+    public function updatePengalaman(Request $request)
+    {
+        // Buang blok yang kosong (posisi dan tempat kerja sama-sama tidak diisi).
+        $request->merge([
+            'experiences' => collect($request->input('experiences', []))
+                ->filter(fn ($e) => filled($e['position'] ?? null) || filled($e['company'] ?? null))
+                ->values()
+                ->all(),
+        ]);
+
+        $validator = Validator::make($request->all(), [
+            'experiences'               => ['nullable', 'array', 'max:20'],
+            'experiences.*.job_type'    => ['required', Rule::in(array_keys(Pengalaman::JENIS_PEKERJAAN))],
+            'experiences.*.position'    => ['required', 'string', 'max:100'],
+            'experiences.*.company'     => ['required', 'string', 'max:100'],
+            'experiences.*.start_date'  => ['required', 'date_format:Y-m'],
+            'experiences.*.end_date'    => ['nullable', 'date_format:Y-m'],
+            'experiences.*.is_current'  => ['nullable', 'boolean'],
+            'experiences.*.description' => ['nullable', 'string', 'max:500'],
+            'skills'                    => ['nullable', 'array', 'max:10'],
+            'skills.*'                  => ['string', 'max:50'],
+        ]);
+
+        $validator->after(function ($v) use ($request) {
+            foreach ($request->input('experiences', []) as $i => $e) {
+                $mulai   = $e['start_date'] ?? null;
+                $selesai = $e['end_date'] ?? null;
+                $current = filter_var($e['is_current'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+                if ($mulai && $mulai > now()->format('Y-m')) {
+                    $v->errors()->add("experiences.$i.start_date", 'Tanggal mulai tidak boleh di masa depan.');
+                }
+                if ($mulai && $selesai && ! $current && $selesai < $mulai) {
+                    $v->errors()->add("experiences.$i.end_date", 'Tanggal selesai tidak boleh sebelum tanggal mulai.');
+                }
+            }
+        });
+
+        $data = $validator->validate();
+        $user = $request->user();
+
+        DB::transaction(function () use ($user, $data) {
+            $user->pengalaman()->delete();
+
+            foreach ($data['experiences'] ?? [] as $e) {
+                $current = (bool) ($e['is_current'] ?? false);
+
+                $user->pengalaman()->create([
+                    'job_type'    => $e['job_type'],
+                    'position'    => $e['position'],
+                    'company'     => $e['company'],
+                    'start_date'  => Carbon::createFromFormat('!Y-m', $e['start_date']),
+                    'end_date'    => (! $current && ! empty($e['end_date']))
+                                        ? Carbon::createFromFormat('!Y-m', $e['end_date'])
+                                        : null,
+                    'is_current'  => $current,
+                    'description' => $e['description'] ?? null,
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('mabu.profil.pengalaman')
+            ->with('success', 'Pengalaman berhasil disimpan.');
+    }
     public function updateDataDiri(Request $request): RedirectResponse
     {
         $user = $request->user();
