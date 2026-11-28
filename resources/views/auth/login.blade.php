@@ -1,4 +1,4 @@
-@extends('layouts.auth')
+@extends('layouts.user.auth')
 @section('title', 'Masuk - MABU')
 
 @section('content')

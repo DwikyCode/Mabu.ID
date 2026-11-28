@@ -1,4 +1,4 @@
-@extends('layouts.mabu')
+@extends('layouts.user.mabu')
 
 @section('title', 'Cari Lowongan Kerja - MABU')
 
