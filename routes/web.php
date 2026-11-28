@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\LowonganController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik (Landing Page)
@@ -34,22 +35,8 @@ Route::put('/profil/pengalaman', [ProfilController::class, 'updatePengalaman'])-
     // Route::view('/profil', 'mabu.profil')->name('profil');
     // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
     // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
-
-    Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
-    // Route::view('/profil', 'mabu.profil')->name('profil');
-    // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
-    // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
-
-    Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
-    Route::view('/lowongan/barista-akhir-pekan', 'mabu.lowongan-detail')->name('lowongan.detail');
-
-    // --- TAMBAHAN ROUTE UNTUK SEARCH LOWONGAN ---
-    Route::get('/lowongan/search', function () {
-        // Nantinya ini diarahkan ke Controller, misal: [LowonganController::class, 'search']
-        return view('mabu.lowongan');
-    })->name('lowongan.search');
-    // ---------------------------------------------
-
+    Route::get('/lowongan', [LowonganController::class, 'index'])->name('lowongan');
+    Route::get('/lowongan/search', [LowonganController::class, 'index'])->name('lowongan.search');
     // Redirect sementara untuk route yang file view-nya sudah dihapus
     Route::redirect('/rekomendasi', '/dashboard/dashboard')->name('rekomendasi');
     Route::redirect('/lamaran', '/dashboard/dashboard')->name('lamaran');
