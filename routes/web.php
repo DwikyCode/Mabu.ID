@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik (Landing Page)
@@ -11,10 +13,29 @@ Route::get('/', function () {
 // Dashboard MABU - butuh login
 Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function () {
     Route::view('/dashboard', 'mabu.dashboard')->name('dashboard');
-    Route::view('/jadwal', 'mabu.jadwal')->name('jadwal');
-    Route::view('/profil', 'mabu.profil')->name('profil');
-    Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
+    // Route::view('/jadwal', 'mabu.jadwal')->name('jadwal');
+
+        // Jadwal (pakai controller)
+    Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal');
+    Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedule.store');
+    Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
+
+    // Profil (hasilnya: URL /dashboard/profil & nama mabu.profil / mabu.profil.update)
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
+Route::get('/profil/data-diri', [ProfilController::class, 'dataDiri'])->name('profil.data-diri');
+Route::put('/profil/data-diri', [ProfilController::class, 'updateDataDiri'])->name('profil.data-diri.update');
     Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
+    // });
+    // Route::view('/profil', 'mabu.profil')->name('profil');
+    // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
+    // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
+
+    Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
+    // Route::view('/profil', 'mabu.profil')->name('profil');
+    // Route::view('/profil/data-diri', 'mabu.profil.data-diri')->name('profil.data-diri');
+    // Route::view('/profil/pengalaman', 'mabu.profil.pengalaman')->name('profil.pengalaman');
 
     Route::view('/lowongan', 'mabu.lowongan')->name('lowongan');
     Route::view('/lowongan/barista-akhir-pekan', 'mabu.lowongan-detail')->name('lowongan.detail');

@@ -19,7 +19,7 @@
             <div class="flex flex-col gap-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Jadwal Kuliah Terdaftar</span>
                 <div class="flex items-baseline gap-2">
-                    <span class="font-heading text-2xl font-extrabold text-ink">18 SKS</span>
+                    <span class="font-heading text-2xl font-extrabold text-ink">{{ $stats['sks'] }} SKS</span>
                     <span class="text-xs text-primary font-semibold">Senin - Jumat</span>
                 </div>
                 <div class="flex items-center gap-1.5 mt-1 text-emerald-700">
@@ -36,7 +36,7 @@
             <div class="flex flex-col gap-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Waktu Luang Tersedia</span>
                 <div class="flex items-baseline gap-2">
-                    <span class="font-heading text-2xl font-extrabold text-ink">16 Jam</span>
+                    <span class="font-heading text-2xl font-extrabold text-ink">{{ $stats['free_hours'] }} Jam</span>
                     <span class="text-xs text-slate-400">/ minggu</span>
                 </div>
                 <span class="text-[11px] text-emerald-700 font-semibold mt-1">Ideal untuk 3 - 4 Shift Kerja</span>
@@ -142,6 +142,15 @@
             </div>
         </div>
 
+        @if ($schedules->isEmpty())
+        <div class="flex flex-col items-center text-center gap-2 py-8 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+            <span class="material-symbols-outlined text-[32px] text-slate-400">event_busy</span>
+            <p class="text-sm font-bold text-ink">Belum ada jadwal</p>
+            <p class="text-xs text-muted max-w-xs">Tambahkan jadwal kuliah, shift kerja, atau reminder kamu lewat tombol di bawah.</p>
+            <button type="button" onclick="document.getElementById('quickAddBtn').click()" class="mt-1 px-4 py-1.5 rounded-full bg-primary text-white text-xs font-semibold hover:bg-blue-700 transition-colors">Tambah Jadwal Pertama</button>
+        </div>
+        @endif
+
         <!-- Calendar Schedule Grid Outer -->
         <div class="overflow-x-auto relative border border-slate-200/80 rounded-2xl">
             <div class="min-w-[960px] grid grid-cols-8">
@@ -200,168 +209,13 @@
                         <div class="h-16">5 PM</div>
                     </div>
 
-                    <!-- Day 1: Senin -->
-                    <div class="relative p-2 z-10 flex flex-col gap-2.5 border-r border-slate-100" id="col-Senin">
-                        <div class="agenda-item p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-200 shadow-2xs" data-type="kuliah">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase tracking-wide opacity-80">Kuliah</span>
-                                <span class="material-symbols-outlined text-[14px]">school</span>
-                            </div>
-                            <div class="text-xs font-bold mt-0.5 truncate">Basis Data Lanjut</div>
-                            <div class="text-[11px] opacity-90">08.00 - 09.40</div>
-                            <div class="flex items-center gap-1 mt-1.5 text-emerald-800 text-[10px] font-semibold">
-                                <span class="material-symbols-outlined text-[13px]">location_on</span>
-                                <span class="truncate">Gedung Teknik Lt. 3</span>
-                            </div>
-                        </div>
-
-                        <div class="agenda-item mt-6 p-2.5 rounded-xl bg-blue-50 text-ink border border-blue-200 shadow-2xs" data-type="kuliah">
-                            <div class="text-xs font-bold truncate">Sistem Cerdas</div>
-                            <div class="text-[11px] text-slate-500">10.50 - 12.30</div>
-                            <span class="mt-2 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-primary">Lab Informatika</span>
-                        </div>
+                    @foreach ($days as $day)
+                    <div class="relative p-2 z-10 flex flex-col gap-2.5 border-r border-slate-100 last:border-r-0 {{ in_array($day, ['Sabtu', 'Minggu']) ? 'bg-slate-50/40' : '' }}" id="col-{{ $day }}">
+                        @foreach ($schedules->get($day, collect()) as $item)
+                            @include('mabu.partials.schedule-card', ['item' => $item])
+                        @endforeach
                     </div>
-
-                    <!-- Day 2: Selasa -->
-                    <div class="relative p-2 z-10 flex flex-col gap-2.5 bg-blue-50/30 border-r border-slate-100" id="col-Selasa">
-                        <div class="agenda-item p-2.5 rounded-xl bg-blue-100/80 text-primary shadow-2xs ring-1 ring-primary/40" data-type="reminder">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold">Diskusi Proyek Web</span>
-                                <span class="material-symbols-outlined text-[15px]">edit_calendar</span>
-                            </div>
-                            <div class="text-[11px] text-slate-600">09.20 - 10.30</div>
-                            <div class="flex items-center gap-1.5 mt-2">
-                                <div class="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">AC</div>
-                                <div class="w-5 h-5 rounded-full bg-slate-600 text-white text-[10px] font-bold flex items-center justify-center">MK</div>
-                                <span class="text-[10px] text-slate-500">+2 org</span>
-                            </div>
-                        </div>
-
-                        <div class="agenda-item mt-3 p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-200 shadow-2xs" data-type="kuliah">
-                            <div class="text-xs font-bold truncate">Etika Profesi IT</div>
-                            <div class="text-[11px] opacity-90">11.00 - 12.40</div>
-                            <div class="text-[10px] mt-1 text-emerald-800 font-semibold">Ruang 204</div>
-                        </div>
-
-                        <div class="p-1.5 px-2 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-semibold flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[13px] text-emerald-700">commute</span>
-                            <span>Buffer Perjalanan 35 min</span>
-                        </div>
-
-                        <div class="agenda-item p-2.5 rounded-xl bg-blue-50 text-ink border border-blue-200 shadow-2xs" data-type="kerja">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] uppercase tracking-wide text-primary font-bold">Shift Kerja</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-700 text-white">Fixed</span>
-                            </div>
-                            <div class="text-xs font-bold mt-1 truncate">Barista Part-Time</div>
-                            <div class="text-[11px] text-slate-500">14.00 - 18.00</div>
-                            <div class="text-[10px] font-bold text-emerald-700 mt-1">Kopi Kenangan Kampus</div>
-                        </div>
-                    </div>
-
-                    <!-- Day 3: Rabu -->
-                    <div class="relative p-2 z-10 flex flex-col gap-2.5 border-r border-slate-100" id="col-Rabu">
-                        <div class="agenda-item p-2.5 rounded-xl bg-slate-100 text-ink border border-slate-200 shadow-2xs" data-type="kerja">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] text-slate-500 font-semibold">Remote Gig</span>
-                                <span class="material-symbols-outlined text-[14px] text-primary">laptop_mac</span>
-                            </div>
-                            <div class="text-xs font-bold truncate">Social Media Admin</div>
-                            <div class="text-[11px] text-slate-500">08.30 - 10.30</div>
-                            <div class="text-[10px] text-primary font-semibold mt-1">WFC Cafe Mulyosari</div>
-                        </div>
-
-                        <div class="agenda-item mt-4 p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-200 shadow-2xs" data-type="kuliah">
-                            <div class="text-xs font-bold truncate">Jaringan Komputer</div>
-                            <div class="text-[11px] opacity-90">11.30 - 14.00</div>
-                            <div class="text-[10px] mt-1 text-emerald-800 font-semibold">Ruang Lab Jarkom</div>
-                        </div>
-
-                        <div class="agenda-item mt-2 p-2.5 rounded-xl bg-blue-50 text-ink border border-blue-200 shadow-2xs" data-type="kerja">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] uppercase tracking-wide text-primary font-bold">Shift Kerja</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-700 text-white">Fixed</span>
-                            </div>
-                            <div class="text-xs font-bold mt-1 truncate">Barista Evening Shift</div>
-                            <div class="text-[11px] text-slate-500">17.00 - 21.00</div>
-                            <div class="flex items-center justify-between mt-1.5 gap-1">
-                                <span class="text-[10px] font-bold text-emerald-700 truncate">Janji Jiwa</span>
-                                <span class="text-[10px] text-primary font-bold shrink-0">Rp 135rb</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Day 4: Kamis -->
-                    <div class="relative p-2 z-10 flex flex-col gap-2.5 border-r border-slate-100" id="col-Kamis">
-                        <div class="agenda-item p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-200 shadow-2xs" data-type="kuliah">
-                            <div class="text-xs font-bold truncate">Pemrograman Mobile</div>
-                            <div class="text-[11px] opacity-90">08.00 - 10.30</div>
-                            <div class="text-[10px] mt-1 text-emerald-800 font-semibold">Gedung Pasca Lt. 2</div>
-                        </div>
-
-                        <div class="mt-4 p-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 flex items-center justify-center text-[10px] font-semibold text-center">
-                            Waktu Istirahat &amp; Mandiri<br>10.30 - 13.00
-                        </div>
-
-                        <div class="agenda-item mt-4 p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-200 shadow-2xs" data-type="kuliah">
-                            <div class="text-xs font-bold truncate">Praktikum Mobile</div>
-                            <div class="text-[11px] opacity-90">13.30 - 16.00</div>
-                        </div>
-                    </div>
-
-                    <!-- Day 5: Jumat -->
-                    <div class="relative p-2 z-10 flex flex-col gap-2.5 border-r border-slate-100" id="col-Jumat">
-                        <div class="agenda-item p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-200 shadow-2xs" data-type="kuliah">
-                            <div class="text-xs font-bold truncate">Pancasila &amp; Kewarganegaraan</div>
-                            <div class="text-[11px] opacity-90">07.30 - 09.10</div>
-                        </div>
-
-                        <div class="agenda-item p-2 rounded-xl bg-slate-100 text-slate-700 text-[10px] font-semibold flex items-center gap-1.5 mt-2" data-type="reminder">
-                            <span class="material-symbols-outlined text-[15px]">mosque</span>
-                            <span>Jeda Ibadah &amp; Lunch</span>
-                        </div>
-
-                        <div class="agenda-item mt-5 p-2.5 rounded-xl bg-blue-50 text-ink border border-blue-200 shadow-2xs" data-type="kerja">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] uppercase tracking-wide text-primary font-bold">Shift Kerja</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-700 text-white">Fixed</span>
-                            </div>
-                            <div class="text-xs font-bold mt-1 truncate">Crew Event Weekend</div>
-                            <div class="text-[11px] text-slate-500">14.00 - 19.00</div>
-                            <div class="text-[10px] font-bold text-emerald-700 mt-1">Grand City Mall</div>
-                        </div>
-                    </div>
-
-                    <!-- Day 6: Sabtu -->
-                    <div class="relative p-2 z-10 flex flex-col gap-2.5 bg-slate-50/40 border-r border-slate-100" id="col-Sabtu">
-                        <div class="agenda-item p-2.5 rounded-xl bg-blue-50 text-primary border border-blue-200 shadow-2xs" data-type="kerja">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase">Weekend Shift</span>
-                                <span class="material-symbols-outlined text-[14px]">storefront</span>
-                            </div>
-                            <div class="text-xs font-bold mt-0.5 text-ink">Kasir Miniso Tunjungan</div>
-                            <div class="text-[11px] text-slate-500">10.00 - 15.00</div>
-                            <div class="text-[10px] text-emerald-700 font-bold mt-1.5">Rp 150.000 / shift</div>
-                        </div>
-
-                        <div class="mt-6 p-2.5 rounded-xl bg-primary-light text-primary text-[10px] font-semibold flex flex-col items-center justify-center text-center">
-                            <span>Malam Minggu Bebas</span>
-                            <span class="font-bold text-ink mt-0.5">16.00 - 22.00</span>
-                        </div>
-                    </div>
-
-                    <!-- Day 7: Minggu -->
-                    <div class="relative p-2 z-10 flex flex-col gap-2.5 bg-slate-50/40" id="col-Minggu">
-                        <div class="agenda-item p-2.5 rounded-xl bg-slate-100 text-ink border border-slate-200 shadow-2xs" data-type="reminder">
-                            <div class="text-xs font-bold">Self-Study &amp; Tugas</div>
-                            <div class="text-[11px] text-slate-500">09.00 - 12.00</div>
-                            <div class="text-[10px] text-primary font-semibold mt-1">Perpustakaan Kota</div>
-                        </div>
-
-                        <div class="mt-4 p-2 rounded-xl bg-slate-100 text-slate-600 text-[10px] font-semibold flex items-center justify-center">
-                            Off Work / Istirahat
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -387,7 +241,7 @@
 
                 <div class="flex flex-col gap-1.5">
                     <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nama Agenda / Mata Kuliah</label>
-                    <input type="text" id="eventNameInput" placeholder="Contoh: Kuliah Algoritma / Shift Barista" value="Kuliah Praktikum Basis Data"
+                    <input type="text" id="eventNameInput" placeholder="Contoh: Kuliah Algoritma / Shift Barista"
                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-ink focus:outline-none focus:border-primary">
                 </div>
 
@@ -395,9 +249,9 @@
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Hari</label>
                         <select id="eventDayInput" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-primary">
-                            <option value="Senin">Senin</option>
+                            <option value="Senin" selected>Senin</option>
                             <option value="Selasa">Selasa</option>
-                            <option value="Rabu" selected>Rabu</option>
+                            <option value="Rabu">Rabu</option>
                             <option value="Kamis">Kamis</option>
                             <option value="Jumat">Jumat</option>
                             <option value="Sabtu">Sabtu</option>
@@ -406,19 +260,27 @@
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Lokasi / Ruangan</label>
-                        <input type="text" id="eventLocInput" value="Lab Basis Data ITS"
+                        <input type="text" id="eventLocInput" placeholder="Contoh: Gedung Teknik Lt. 3"
                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-ink focus:outline-none focus:border-primary">
                     </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5" id="sksWrapper">
+                    <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">SKS (khusus kuliah)</label>
+                    <input type="number" min="1" max="6" id="eventSksInput" placeholder="1-6"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-primary">
                 </div>
 
                 <div class="flex flex-col gap-1.5">
                     <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Waktu Mulai - Selesai</label>
                     <div class="flex items-center gap-2">
-                        <input type="text" id="eventStartInput" value="09.20" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-primary">
+                        <input type="time" id="eventStartInput" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-primary">
                         <span class="text-slate-400 font-bold">-</span>
-                        <input type="text" id="eventEndInput" value="11.00" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-primary">
+                        <input type="time" id="eventEndInput" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-primary">
                     </div>
                 </div>
+
+                <p id="eventFormError" class="hidden text-xs font-semibold text-red-700 bg-red-50 rounded-xl px-3 py-2"></p>
 
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                     <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-full text-xs font-semibold text-muted hover:bg-slate-100 transition-colors">
@@ -500,56 +362,80 @@
 
 @push('scripts')
 <script>
-    (function() {
+    (function () {
+        const STORE_URL = @json(route('mabu.schedule.store'));
+        const CSRF = @json(csrf_token());
+
         const modal = document.getElementById('addEventModal');
-        const openBtn = document.getElementById('openModalBtn');
-        const quickAddBtn = document.getElementById('quickAddBtn');
-        const closeBtn = document.getElementById('closeModalBtn');
-        const cancelBtn = document.getElementById('cancelModalBtn');
+        const errorBox = document.getElementById('eventFormError');
         const saveBtn = document.getElementById('saveModalBtn');
+        const categoryInput = document.getElementById('eventCategoryInput');
+        const sksWrapper = document.getElementById('sksWrapper');
 
-        function showModal() { if (modal) modal.classList.remove('hidden'); }
-        function hideModal() { if (modal) modal.classList.add('hidden'); }
+        function showError(msg) { errorBox.textContent = msg; errorBox.classList.remove('hidden'); }
+        function clearError() { errorBox.textContent = ''; errorBox.classList.add('hidden'); }
+        function showModal() { clearError(); modal.classList.remove('hidden'); }
+        function hideModal() { modal.classList.add('hidden'); }
+        function toggleSks() { sksWrapper.classList.toggle('hidden', categoryInput.value !== 'kuliah'); }
 
-        if (openBtn) openBtn.addEventListener('click', showModal);
-        if (quickAddBtn) quickAddBtn.addEventListener('click', showModal);
-        if (closeBtn) closeBtn.addEventListener('click', hideModal);
-        if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+        ['openModalBtn', 'quickAddBtn'].forEach(id => document.getElementById(id)?.addEventListener('click', showModal));
+        ['closeModalBtn', 'cancelModalBtn'].forEach(id => document.getElementById(id)?.addEventListener('click', hideModal));
+        categoryInput.addEventListener('change', toggleSks);
+        toggleSks();
 
-        if (saveBtn) {
-            saveBtn.addEventListener('click', function() {
-                const cat = document.getElementById('eventCategoryInput').value;
-                const name = document.getElementById('eventNameInput').value.trim();
-                const day = document.getElementById('eventDayInput').value;
-                const loc = document.getElementById('eventLocInput').value.trim();
-                const start = document.getElementById('eventStartInput').value.trim();
-                const end = document.getElementById('eventEndInput').value.trim();
+        saveBtn.addEventListener('click', async function () {
+            clearError();
 
-                if (!name) return alert('Isi nama agenda terlebih dahulu.');
+            const payload = {
+                category: categoryInput.value,
+                title: document.getElementById('eventNameInput').value.trim(),
+                day: document.getElementById('eventDayInput').value,
+                location: document.getElementById('eventLocInput').value.trim(),
+                start_time: document.getElementById('eventStartInput').value,
+                end_time: document.getElementById('eventEndInput').value,
+                sks: categoryInput.value === 'kuliah' ? document.getElementById('eventSksInput').value : null,
+            };
 
-                const col = document.getElementById('col-' + day);
-                if (col) {
-                    const card = document.createElement('div');
-                    const styleClass = cat === 'kuliah'
-                        ? 'bg-emerald-100 text-emerald-950 border-emerald-200'
-                        : (cat === 'kerja' ? 'bg-blue-50 text-ink border-blue-200' : 'bg-slate-100 text-ink border-slate-200');
-                    const labelText = cat === 'kuliah' ? 'Kuliah' : (cat === 'kerja' ? 'Shift Kerja' : 'Reminder');
+            if (!payload.title) return showError('Isi nama agenda terlebih dahulu.');
 
-                    card.className = `agenda-item p-2.5 rounded-xl border shadow-2xs ${styleClass}`;
-                    card.setAttribute('data-type', cat);
-                    card.innerHTML = `
-                        <div class="text-[10px] font-bold uppercase tracking-wide opacity-80">${labelText}</div>
-                        <div class="text-xs font-bold mt-0.5 truncate">${name}</div>
-                        <div class="text-[11px] opacity-90">${start} - ${end}</div>
-                        <div class="text-[10px] mt-1 font-semibold opacity-80 truncate">${loc}</div>
-                    `;
-                    col.appendChild(card);
+            saveBtn.disabled = true;
+            try {
+                const res = await fetch(STORE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': CSRF,
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    const firstError = data.errors ? Object.values(data.errors)[0][0] : null;
+                    return showError(firstError || data.message || 'Gagal menyimpan jadwal.');
                 }
 
-                hideModal();
-                alert('Jadwal baru berhasil ditambahkan dan disinkronkan dengan AI Conflict Guard!');
+                window.location.reload(); // muat ulang supaya urutan & statistik ikut diperbarui
+            } catch (e) {
+                showError('Tidak bisa terhubung ke server.');
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        // Hapus agenda
+        document.addEventListener('click', async function (e) {
+            const btn = e.target.closest('.delete-agenda');
+            if (!btn || !confirm('Hapus agenda ini?')) return;
+
+            const res = await fetch(btn.dataset.url, {
+                method: 'DELETE',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
             });
-        }
+            if (res.ok) window.location.reload();
+            else alert('Gagal menghapus jadwal.');
+        });
     })();
 
     function filterSchedule(type, btn) {
@@ -561,11 +447,7 @@
         btn.classList.remove('text-muted');
 
         document.querySelectorAll('.agenda-item').forEach(item => {
-            if (type === 'all' || item.getAttribute('data-type') === type) {
-                item.style.display = '';
-            } else {
-                item.style.display = 'none';
-            }
+            item.style.display = (type === 'all' || item.getAttribute('data-type') === type) ? '' : 'none';
         });
     }
 
