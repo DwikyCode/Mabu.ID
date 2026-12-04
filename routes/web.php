@@ -43,8 +43,14 @@ Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function ()
 // Dashboard MABU - POV Perusahaan / Mitra UMKM
 Route::prefix('perusahaan')->name('perusahaan.')->group(function () {
     Route::get('/dashboard', function () {
-        return view('mabu.dashboard-perusahaan');
+        return view('mabu.perusahaan-dashboard');
     })->name('dashboard');
+    Route::get('/lowongan', function () {
+        return view('mabu.perusahaan-lowongan');
+    })->name('lowongan.index');
+    Route::get('/lowongan/create', function () {
+        return view('mabu.perusahaan-create-lowongan');
+    })->name('lowongan.create');
 });
 
 // Setelah login, /dashboard langsung masuk ke Main Page
