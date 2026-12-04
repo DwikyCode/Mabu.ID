@@ -33,8 +33,6 @@ Route::middleware('auth')->prefix('dashboard')->name('mabu.')->group(function ()
     Route::get('/lowongan', [LowonganController::class, 'index'])->name('lowongan');
     Route::view('/lowongan/barista-akhir-pekan', 'mabu.lowongan-detail')->name('lowongan.detail');
     Route::get('/lowongan/search', [LowonganController::class, 'index'])->name('lowongan.search');
-
-
     // Redirect sementara untuk route yang file view-nya sudah dihapus
     Route::view('/rekomendasi', 'mabu.rekomendasi')->name('rekomendasi');
     Route::redirect('/lamaran', '/dashboard/dashboard')->name('lamaran');
