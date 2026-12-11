@@ -20,7 +20,7 @@
     ];
 @endphp
 
-<div class="max-w-6xl mx-auto space-y-6">
+<div class="space-y-6">
     <header class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-0.5">
@@ -65,17 +65,17 @@
     @endif
 
     <x-mabu.card title="Akun User" description="Lihat, ubah, dan hapus akun pencari kerja" icon="school">
-        <div class="overflow-x-auto -mx-6">
-            <table class="w-full min-w-[900px] text-xs">
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
                 <thead>
                     <tr class="text-left text-muted border-b border-slate-100">
-                        <th class="px-6 py-2.5 font-semibold w-12">No</th>
-                        <th class="px-3 py-2.5 font-semibold">Nama</th>
-                        <th class="px-3 py-2.5 font-semibold">Email</th>
-                        <th class="px-3 py-2.5 font-semibold">Nomor HP / WhatsApp</th>
-                        <th class="px-3 py-2.5 font-semibold">Deskripsi</th>
-                        <th class="px-3 py-2.5 font-semibold">Bergabung</th>
-                        <th class="px-6 py-2.5 font-semibold text-right">Aksi</th>
+                        <th class="hidden sm:table-cell pr-3 py-2.5 font-semibold w-10">No</th>
+                        <th class="pr-3 sm:pl-3 py-2.5 font-semibold">Nama</th>
+                        <th class="hidden sm:table-cell px-3 py-2.5 font-semibold">Email</th>
+                        <th class="hidden md:table-cell px-3 py-2.5 font-semibold">Nomor HP / WhatsApp</th>
+                        <th class="hidden lg:table-cell px-3 py-2.5 font-semibold">Deskripsi</th>
+                        <th class="hidden sm:table-cell px-3 py-2.5 font-semibold">Bergabung</th>
+                        <th class="pl-3 py-2.5 font-semibold text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -92,8 +92,8 @@
                         @if ($idDiubah === $akun->id)
                             {{-- Mode ubah: form muncul di baris akun ini --}}
                             <tr class="border-b border-slate-100 bg-primary-light/40">
-                                <td class="px-6 py-4 text-muted align-top">{{ $loop->iteration }}</td>
-                                <td colspan="6" class="px-3 pr-6 py-4">
+                                <td class="hidden sm:table-cell pr-3 py-4 text-muted align-top">{{ $loop->iteration }}</td>
+                                <td colspan="6" class="sm:pl-3 py-4">
                                     <form action="{{ $link('admin.kelola-user.update', $akun) }}" method="POST" class="space-y-4">
                                         @csrf
                                         @method('PUT')
@@ -122,15 +122,20 @@
                             </tr>
                         @else
                             <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors">
-                                <td class="px-6 py-3 text-muted">{{ $loop->iteration }}</td>
-                                <td class="px-3 py-3">
+                                <td class="hidden sm:table-cell pr-3 py-3 text-muted">{{ $loop->iteration }}</td>
+                                <td class="pr-3 sm:pl-3 py-3">
                                     <div class="flex items-center gap-2.5">
                                         <span class="shrink-0 w-8 h-8 rounded-lg bg-primary-light text-primary font-heading font-bold text-[11px] flex items-center justify-center">{{ $inisial }}</span>
-                                        <span class="font-semibold text-ink break-words">{{ $akun->name }}</span>
+                                        <div class="min-w-0">
+                                            <span class="block font-semibold text-ink break-words">{{ $akun->name }}</span>
+                                            {{-- Di layar kecil kolom Email dan Bergabung disembunyikan, jadi tampil di bawah nama --}}
+                                            <span class="block sm:hidden text-muted break-all">{{ $akun->email }}</span>
+                                            <span class="block sm:hidden text-muted">Bergabung {{ $akun->created_at?->locale('id')->translatedFormat('d F Y') }}</span>
+                                        </div>
                                     </div>
                                 </td>
-                                <td class="px-3 py-3 text-ink break-all">{{ $akun->email }}</td>
-                                <td class="px-3 py-3 whitespace-nowrap">
+                                <td class="hidden sm:table-cell px-3 py-3 text-ink break-all">{{ $akun->email }}</td>
+                                <td class="hidden md:table-cell px-3 py-3 whitespace-nowrap">
                                     @if ($nomorHp)
                                         <span class="text-ink font-semibold">+62</span>
                                         <span class="text-ink">{{ $nomorHp }}</span>
@@ -138,25 +143,25 @@
                                         <span class="text-muted italic">Belum diisi</span>
                                     @endif
                                 </td>
-                                <td class="px-3 py-3 max-w-[220px]">
+                                <td class="hidden lg:table-cell px-3 py-3 max-w-[220px]">
                                     <span class="line-clamp-2 {{ filled($deskripsi) ? 'text-ink' : 'text-muted italic' }}">{{ filled($deskripsi) ? $deskripsi : 'Belum diisi' }}</span>
                                 </td>
-                                <td class="px-3 py-3 text-ink whitespace-nowrap">{{ $akun->created_at?->locale('id')->translatedFormat('d F Y') }}</td>
-                                <td class="px-6 py-3">
+                                <td class="hidden sm:table-cell px-3 py-3 text-ink whitespace-nowrap">{{ $akun->created_at?->locale('id')->translatedFormat('d F Y') }}</td>
+                                <td class="pl-3 py-3">
                                     <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ request()->url() }}?edit={{ $akun->id }}"
+                                        <a href="{{ request()->url() }}?edit={{ $akun->id }}" title="Ubah" aria-label="Ubah akun {{ $akun->name }}"
                                             class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold text-primary bg-primary-light hover:bg-blue-100 transition-colors">
                                             <span class="material-symbols-outlined text-[15px]">edit</span>
-                                            <span>Ubah</span>
+                                            <span class="hidden sm:inline">Ubah</span>
                                         </a>
                                         <form action="{{ $link('admin.kelola-user.destroy', $akun) }}" method="POST"
                                             onsubmit="return confirm(@js('Yakin ingin menghapus akun ' . $akun->name . '? Data yang dihapus tidak bisa dikembalikan.'))">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit"
+                                            <button type="submit" title="Hapus" aria-label="Hapus akun {{ $akun->name }}"
                                                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold text-red-600 hover:bg-red-50 transition-colors">
                                                 <span class="material-symbols-outlined text-[15px]">delete</span>
-                                                <span>Hapus</span>
+                                                <span class="hidden sm:inline">Hapus</span>
                                             </button>
                                         </form>
                                     </div>
@@ -165,7 +170,7 @@
                         @endif
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-10 text-center text-muted italic">Belum ada akun user yang terdaftar.</td>
+                            <td colspan="7" class="py-10 text-center text-muted italic">Belum ada akun user yang terdaftar.</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -1,4 +1,4 @@
-@extends('layouts.user.mabu')
+@extends('layouts.perusahaan.mabu')
 
 @section('title', 'Profil Usaha - MABU')
 
@@ -44,26 +44,26 @@
     $completion = (int) round(collect($fields)->filter(fn($v) => filled($v))->count() / count($fields) * 100);
 @endphp
 @section('content')
-<div class="max-w-6xl mx-auto space-y-6">
+<div class="space-y-6">
 
     <!-- Header Atas Profil + Tab Navigasi -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-0.5">
                 <div class="flex items-center gap-1.5 text-muted text-xs font-medium">
-                    <a class="hover:text-primary transition-colors" href="{{ $link('usaha.main') }}">Main Page</a>
+                    <a class="hover:text-primary transition-colors" href="{{ $link('perusahaan.dashboard') }}">Main Page</a>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                     <span class="text-ink font-semibold">Profil Usaha</span>
                 </div>
                 <h1 class="font-heading text-2xl font-extrabold text-ink tracking-tight">Profil Usaha</h1>
             </div>
 
-            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+            <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
                 <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200">
                     <div class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></div>
                     <span class="text-xs text-emerald-800 font-semibold">Profil {{ $completion }}% Lengkap</span>
                 </div>
-                <a href="{{ $link('usaha.lowongan.create') }}"
+                <a href="{{ $link('perusahaan.lowongan.create') }}"
                     class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-primary-light text-primary hover:bg-blue-100 transition-colors text-xs font-semibold">
                     <span>Buat Lowongan</span>
                     <span class="material-symbols-outlined text-[16px]">work</span>
@@ -73,11 +73,11 @@
 
         <!-- Tab Sub-menu Profil -->
         <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
-            <a href="{{ $link('usaha.profil') }}"
+            <a href="{{ $link('perusahaan.profil') }}"
                 class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-primary text-white shadow-2xs">
                 Ringkasan
             </a>
-            <a href="{{ $link('usaha.informasi-perusahaan') }}"
+            <a href="{{ $link('perusahaan.informasi-perusahaan') }}"
                 class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-ink hover:bg-primary-light hover:text-primary transition">
                 Informasi Perusahaan
             </a>
@@ -262,7 +262,7 @@
             </div>
 
             <div class="flex items-center w-full sm:w-auto justify-end">
-                <a href="{{ $link('usaha.informasi-perusahaan') }}"
+                <a href="{{ $link('perusahaan.informasi-perusahaan') }}"
                     class="px-7 py-2.5 rounded-full bg-primary text-white hover:bg-blue-700 transition font-semibold text-xs shadow-xs flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[17px]">edit</span>
                     <span>Edit Informasi Perusahaan</span>

@@ -1,4 +1,4 @@
-@extends('layouts.user.mabu')
+@extends('layouts.perusahaan.mabu')
 
 @section('title', 'Informasi Perusahaan - MABU')
 
@@ -62,18 +62,18 @@
 
     // Tab antarbagian profil, sama dengan yang ada di halaman Profil Usaha.
     $tabProfil = [
-        'usaha.profil' => 'Ringkasan',
-        'usaha.informasi-perusahaan' => 'Informasi Perusahaan',
+        'perusahaan.profil' => 'Ringkasan',
+        'perusahaan.informasi-perusahaan' => 'Informasi Perusahaan',
     ];
 @endphp
 
-<div class="max-w-6xl mx-auto space-y-6">
+<div class="space-y-6">
     <header class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
         <div class="space-y-0.5">
             <div class="flex items-center gap-1.5 text-muted text-xs font-medium">
-                <a class="hover:text-primary transition-colors" href="{{ $link('usaha.main') }}">Main Page</a>
+                <a class="hover:text-primary transition-colors" href="{{ $link('perusahaan.dashboard') }}">Main Page</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <a class="hover:text-primary transition-colors" href="{{ $link('usaha.profil') }}">Profil Usaha</a>
+                <a class="hover:text-primary transition-colors" href="{{ $link('perusahaan.profil') }}">Profil Usaha</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <span class="text-ink font-semibold">Informasi Perusahaan</span>
             </div>
@@ -101,7 +101,7 @@
     @endif
 
 @if ($tampilForm)
-    <form action="{{ $link('usaha.informasi-perusahaan.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    <form action="{{ $link('perusahaan.informasi-perusahaan.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
 
@@ -160,7 +160,7 @@
         </x-mabu.card>
 
         <div class="flex items-center justify-end gap-2">
-            <a href="{{ $sudahMengisi ? $link('usaha.informasi-perusahaan') : $link('usaha.profil') }}"
+            <a href="{{ $sudahMengisi ? $link('perusahaan.informasi-perusahaan') : $link('perusahaan.profil') }}"
                 class="px-5 py-2.5 rounded-full text-xs font-semibold text-muted hover:bg-slate-100 hover:text-ink transition">
                 Batal
             </a>
@@ -241,7 +241,7 @@
         </x-mabu.card>
 
         <div class="flex items-center justify-end">
-            <a href="{{ $link('usaha.informasi-perusahaan', ['edit' => 1]) }}"
+            <a href="{{ $link('perusahaan.informasi-perusahaan', ['edit' => 1]) }}"
                 class="px-7 py-2.5 rounded-full text-xs font-semibold bg-primary text-white hover:bg-blue-700 shadow-sm transition inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[17px]">edit</span>
                 <span>Ubah Informasi Perusahaan</span>

@@ -26,7 +26,7 @@
         ];
     @endphp
 
-    <div class="max-w-6xl mx-auto space-y-6">
+    <div class="space-y-6">
         <header class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
             <div class="space-y-0.5">
                 <div class="flex items-center gap-1.5 text-muted text-xs font-medium">
