@@ -2,23 +2,24 @@
 @section('title', 'Masuk - MABU')
 
 @section('content')
-    <div class="flex flex-col w-full">
-        <div class="relative w-full py-space-xl px-margin flex items-center justify-center overflow-hidden">
+    <div class="flex flex-col w-full min-w-0">
+        <div class="relative w-full py-6 sm:py-space-xl px-4 sm:px-margin flex items-center justify-center overflow-hidden">
             <div
-                class="absolute -top-32 -left-20 w-96 h-96 rounded-full bg-brand-100 opacity-60 dark:opacity-20 blur-3xl pointer-events-none">
+                class="absolute -top-32 -left-20 w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-brand-100 opacity-60 dark:opacity-20 blur-3xl pointer-events-none">
             </div>
             <div
-                class="absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-primary-fixed opacity-40 dark:opacity-20 blur-3xl pointer-events-none">
+                class="absolute -bottom-24 -right-16 w-56 h-56 sm:w-80 sm:h-80 rounded-full bg-primary-fixed opacity-40 dark:opacity-20 blur-3xl pointer-events-none">
             </div>
-            <div class="relative w-full max-w-[450px] mx-auto">
-                <div
-                    class="mb-space-sm flex items-center justify-center gap-space-xs bg-surface-container px-space-md py-1.5 rounded-full w-fit mx-auto shadow-sm border border-border-light">
-                    <span class="material-symbols-outlined text-[16px] text-success"
+            <div class="relative w-full max-w-[450px] mx-auto min-w-0">
+                {{-- <div
+                    class="mb-space-sm flex items-center justify-center gap-space-xs bg-surface-container px-3 sm:px-space-md py-1.5 rounded-full w-fit max-w-full mx-auto shadow-sm border border-border-light text-center">
+                    <span class="material-symbols-outlined text-[16px] text-success shrink-0"
                         style="font-variation-settings: 'FILL' 1;">verified</span>
                     <span class="font-label-sm text-label-sm text-on-surface">Portal Mahasiswa & Mitra Terverifikasi</span>
-                </div>
+                </div> --}}
 
-                <div class="auth-card rounded-xl shadow-xl p-space-xl sm:p-space-2xl transition-all border border-border-light">
+                <div
+                    class="auth-card rounded-xl shadow-xl p-5 sm:p-space-xl md:p-space-2xl transition-all border border-border-light">
                     <div class="text-center mb-space-lg">
                         <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Masuk ke Akun MABU</h1>
                         <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xxs">
@@ -28,9 +29,10 @@
 
                     <!-- Flash and Error Alerts -->
                     @if ($errors->any())
-                        <div class="mb-space-md p-3.5 rounded-xl bg-error/10 border border-error/20 text-error font-body-sm text-body-sm flex items-start gap-2.5">
+                        <div
+                            class="mb-space-md p-3.5 rounded-xl bg-error/10 border border-error/20 text-error font-body-sm text-body-sm flex items-start gap-2.5">
                             <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">error</span>
-                            <div class="flex-1">
+                            <div class="flex-1 min-w-0">
                                 @foreach ($errors->all() as $error)
                                     <span>{{ $error }}</span>
                                 @endforeach
@@ -39,25 +41,26 @@
                     @endif
 
                     @if (session('success'))
-                        <div class="mb-space-md p-3.5 rounded-xl bg-success/10 border border-success/20 text-success font-body-sm text-body-sm flex items-center gap-2.5">
+                        <div
+                            class="mb-space-md p-3.5 rounded-xl bg-success/10 border border-success/20 text-success font-body-sm text-body-sm flex items-center gap-2.5">
                             <span class="material-symbols-outlined text-[20px] shrink-0">check_circle</span>
-                            <span>{{ session('success') }}</span>
+                            <span class="min-w-0">{{ session('success') }}</span>
                         </div>
                     @endif
 
                     <div
-                        class="flex items-center justify-between p-space-xs bg-surface-container-low rounded-lg mb-space-lg border border-border-light">
+                        class="flex items-center justify-between gap-1 p-space-xs bg-surface-container-low rounded-lg mb-space-lg border border-border-light">
                         <button
-                            class="flex-1 py-1.5 text-center font-label-md text-label-md rounded-md bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center justify-center gap-1 border border-border-light"
+                            class="flex-1 min-w-0 py-2 sm:py-1.5 px-2 text-center font-label-md text-label-md rounded-md bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center justify-center gap-1 border border-border-light whitespace-nowrap"
                             id="role-student" type="button">
-                            <span class="material-symbols-outlined text-[18px]">school</span>
-                            Mahasiswa
+                            <span class="material-symbols-outlined text-[18px] shrink-0">school</span>
+                            <span class="truncate">Mahasiswa</span>
                         </button>
                         <button
-                            class="flex-1 py-1.5 text-center font-label-md text-label-md rounded-md text-on-surface-variant hover:text-on-surface transition-all flex items-center justify-center gap-1 border border-transparent"
+                            class="flex-1 min-w-0 py-2 sm:py-1.5 px-2 text-center font-label-md text-label-md rounded-md text-on-surface-variant hover:text-on-surface transition-all flex items-center justify-center gap-1 border border-transparent whitespace-nowrap"
                             id="role-partner" type="button">
-                            <span class="material-symbols-outlined text-[18px]">storefront</span>
-                            Mitra Usaha
+                            <span class="material-symbols-outlined text-[18px] shrink-0">storefront</span>
+                            <span class="truncate">Mitra Usaha</span>
                         </button>
                     </div>
 
@@ -73,9 +76,9 @@
                                 <span
                                     class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant pointer-events-none">alternate_email</span>
                                 <input
-                                    class="w-full pl-11 pr-space-md py-2.5 rounded-lg bg-surface-container-low text-on-surface placeholder:text-text-faint-light font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-500 transition-all border border-border-light"
-                                    id="identifier" name="email" value="{{ old('email') }}" placeholder="nama@email.com atau 0812..." required
-                                    type="text" />
+                                    class="w-full min-w-0 pl-11 pr-space-md py-2.5 rounded-lg bg-surface-container-low text-on-surface placeholder:text-text-faint-light font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-500 transition-all border border-border-light"
+                                    id="identifier" name="email" value="{{ old('email') }}"
+                                    placeholder="nama@email.com atau 0812..." required type="text" />
                             </div>
                         </div>
 
@@ -86,7 +89,7 @@
                                 <span
                                     class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant pointer-events-none">lock</span>
                                 <input
-                                    class="w-full pl-11 pr-11 py-2.5 rounded-lg bg-surface-container-low text-on-surface placeholder:text-text-faint-light font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-500 transition-all border border-border-light"
+                                    class="w-full min-w-0 pl-11 pr-11 py-2.5 rounded-lg bg-surface-container-low text-on-surface placeholder:text-text-faint-light font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-500 transition-all border border-border-light"
                                     id="password" name="password" placeholder="Minimal 8 karakter" required
                                     type="password" />
                                 <button aria-label="Tampilkan atau sembunyikan kata sandi"
@@ -97,10 +100,10 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between pt-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <label class="flex items-center gap-2 cursor-pointer select-none">
                                 <input
-                                    class="w-4 h-4 rounded text-brand-600 bg-surface-container-low border border-border-light focus:ring-brand-500 accent-brand-600 cursor-pointer"
+                                    class="w-4 h-4 rounded text-brand-600 bg-surface-container-low border border-border-light focus:ring-brand-500 accent-brand-600 cursor-pointer shrink-0"
                                     id="remember" name="remember" type="checkbox" />
                                 <span class="font-body-sm text-body-sm text-on-surface-variant">Ingat saya</span>
                             </label>
@@ -112,7 +115,7 @@
                             class="w-full mt-2 py-3 px-space-lg rounded-full bg-brand-600 text-white font-label-md text-label-md hover:bg-brand-700 active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-space-xs"
                             type="submit">
                             <span>Masuk Sekarang</span>
-                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                            <span class="material-symbols-outlined text-[18px] shrink-0">arrow_forward</span>
                         </button>
                     </form>
 
@@ -124,7 +127,7 @@
                     </div>
 
                     <button
-                        class="w-full py-2.5 px-space-md rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all flex items-center justify-center gap-3 shadow-sm active:scale-[0.99] border border-border-light"
+                        class="w-full py-2.5 px-space-md rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all flex items-center justify-center gap-2.5 sm:gap-3 shadow-sm active:scale-[0.99] border border-border-light"
                         type="button" data-action="google-auth">
                         <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
                             <path
@@ -140,7 +143,7 @@
                                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                                 fill="#EA4335"></path>
                         </svg>
-                        <span>Lanjutkan dengan Google</span>
+                        <span class="truncate">Lanjutkan dengan Google</span>
                     </button>
 
                     <p class="text-center font-body-sm text-body-sm text-on-surface-variant mt-space-lg">
@@ -150,11 +153,7 @@
                     </p>
                 </div>
 
-                <div class="mt-space-lg flex flex-col items-center gap-space-xs text-center">
-                    <div class="inline-flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
-                        <span class="material-symbols-outlined text-[16px] text-success">lock_open</span>
-                        <span>100% Gratis untuk Pencari Kerja · Dilindungi enkripsi aman</span>
-                    </div>
+                <div class="mt-space-lg flex flex-col items-center gap-space-xs text-center px-2">
                     <p class="font-body-xs text-body-xs text-on-surface-variant max-w-xs">
                         Terintegrasi langsung dengan jadwal kuliah & verifikasi KTP/KTM resmi
                     </p>
