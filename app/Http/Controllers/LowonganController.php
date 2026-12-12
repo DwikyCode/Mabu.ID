@@ -46,13 +46,34 @@ class LowonganController extends Controller
         };
         $query->orderByDesc('id');
 
+        $appliedJobIds = $request->user()
+            ? $request->user()->jobApplications()->pluck('job_posting_id')->all()
+            : [];
+
         return view('mabu.lowongan', [
-            'jobs'   => $query->paginate(self::PER_PAGE)->withQueryString(),
+            'jobs'          => $query->paginate(self::PER_PAGE)->withQueryString(),
+            'appliedJobIds' => $appliedJobIds,
             // Jumlah lowongan per bidang untuk angka di panel filter
             'counts' => JobPosting::published()
                 ->selectRaw('category, count(*) as total')
                 ->groupBy('category')
                 ->pluck('total', 'category'),
+        ]);
+    }
+
+    public function show(Request $request, JobPosting $jobPosting): View
+    {
+        $application = $request->user()
+            ? $request->user()->jobApplications()->where('job_posting_id', $jobPosting->id)->first()
+            : null;
+
+        abort_unless($jobPosting->status === JobPosting::STATUS_PUBLISHED || $application !== null, 404);
+
+        $jobPosting->load('user');
+
+        return view('mabu.lowongan-detail', [
+            'job'         => $jobPosting,
+            'application' => $application,
         ]);
     }
 

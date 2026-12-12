@@ -162,17 +162,24 @@
         </div>
 
         {{-- Profil Mitra di Bawah Sidebar --}}
-        <div class="pt-space-md border-t border-border-light">
+        <div class="pt-space-md border-t border-border-light flex items-center justify-between gap-2">
             <a href="{{ Route::has('perusahaan.profil') ? route('perusahaan.profil') : '#' }}"
-               class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-low transition-colors">
+               class="flex items-center gap-space-sm p-2 rounded-xl hover:bg-surface-container-low transition-colors min-w-0 flex-1">
                 <div class="w-9 h-9 rounded-lg border border-brand-100 bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
                     <span class="font-bold text-xs text-brand-700">SN</span>
                 </div>
                 <div class="flex flex-col overflow-hidden">
-                    <span class="font-label-sm text-label-sm text-on-surface truncate">Sego Njamoer</span>
-                    <span class="font-body-xs text-body-xs text-text-faint-light truncate">Royal Plaza, Surabaya</span>
+                    <span class="font-label-sm text-label-sm text-on-surface truncate">{{ auth()->user()->name }}</span>
+                    <span class="font-body-xs text-body-xs text-text-faint-light truncate">{{ auth()->user()->email }}</span>
                 </div>
             </a>
+            <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Yakin ingin keluar dari akun ini?')">
+                @csrf
+                <button type="submit" title="Keluar"
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-red-600 hover:bg-red-50 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">logout</span>
+                </button>
+            </form>
         </div>
     </aside>
 

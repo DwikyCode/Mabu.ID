@@ -19,6 +19,20 @@
                 </div>
             </div>
 
+            @if (session('success'))
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-rose-600">error</span>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
             <!-- KRS Sync Card Banner -->
             <div
                 class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
@@ -96,7 +110,7 @@
                                             @endif
                                         </div>
                                         <span class="text-muted text-xs sm:text-sm truncate">
-                                            {{ $job->company_name }}@if (!empty($job->location)) • {{ $job->location }}@endif
+                                            {{ $job->company_label }}@if (!empty($job->location)) • {{ $job->location }}@endif
                                         </span>
                                     </div>
                                 </div>
@@ -137,22 +151,25 @@
                                     @foreach ($job->tags ?? [] as $tag)
                                         <span
                                             class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold text-xs">
-                                            {{ $tag }}
+                                            {{ is_array($tag) ? $tag['label'] : $tag }}
                                         </span>
                                     @endforeach
                                 </div>
                                 <div class="flex items-center gap-2.5 w-full sm:w-auto sm:ml-auto">
-                                    <button
-                                        class="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-full border border-slate-200 hover:border-slate-300 text-ink font-semibold text-xs hover:bg-slate-50 transition-colors"
-                                        type="button">
+                                    <a href="{{ route('mabu.lowongan.detail', $job) }}"
+                                        class="flex-1 sm:flex-initial text-center px-4 py-2 rounded-full border border-slate-200 hover:border-slate-300 text-ink font-semibold text-xs hover:bg-slate-50 transition-colors">
                                         Lihat Detail
-                                    </button>
-                                    <button
-                                        class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white font-semibold text-xs shadow-xs transition-all active:scale-95"
-                                        type="button">
-                                        <span>Lamar Cepat</span>
-                                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                                    </button>
+                                    </a>
+                                    <form method="POST" action="{{ route('mabu.lowongan.lamar', $job) }}" class="flex-1 sm:flex-initial"
+                                          onsubmit="return confirm('Kirim lamaran untuk posisi {{ addslashes($job->title) }}?')">
+                                        @csrf
+                                        <button
+                                            class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white font-semibold text-xs shadow-xs transition-all active:scale-95"
+                                            type="submit">
+                                            <span>Lamar Cepat</span>
+                                            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         </article>
@@ -241,23 +258,3 @@
             </div>
         </div>
 @endsection
-
-@push('scripts')
-    <script>
-        document.querySelectorAll('button').forEach((btn) => {
-            if (btn.textContent.trim().startsWith('Lamar Cepat')) {
-                btn.addEventListener('click', function() {
-                    this.innerHTML =
-                        '<span class="material-symbols-outlined text-[15px] animate-spin">refresh</span><span>Mengirim...</span>';
-                    this.disabled = true;
-                    setTimeout(() => {
-                        this.innerHTML =
-                            '<span class="material-symbols-outlined text-[15px]">check_circle</span><span>Terkirim</span>';
-                        this.classList.remove('bg-primary-container', 'hover:bg-primary');
-                        this.classList.add('bg-emerald-600', 'text-white');
-                    }, 600);
-                });
-            }
-        });
-    </script>
-@endpush

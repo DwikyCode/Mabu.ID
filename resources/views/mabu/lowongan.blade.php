@@ -27,6 +27,20 @@
             </div>
         </div>
 
+        @if (session('success'))
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-rose-600">error</span>
+                <span>{{ session('error') }}</span>
+            </div>
+        @endif
+
         <!-- Search Bar (Rounded card di mobile, pill di desktop) -->
         <form id="lowongan-form" method="GET" action="{{ route('mabu.lowongan.search') }}"
             class="bg-white p-3 sm:p-2 rounded-2xl sm:rounded-full border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
@@ -125,13 +139,15 @@
                                         {{ $job->initials }}
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <h2
-                                            class="font-heading font-bold text-sm sm:text-base text-ink group-hover:text-primary transition-colors line-clamp-2 sm:truncate">
-                                            {{ $job->title }}
-                                        </h2>
-                                        <p class="text-xs text-muted truncate mt-0.5 sm:mt-1">
-                                            {{ $job->company_label }}@if ($job->location) • {{ $job->location }}@endif
-                                        </p>
+                                        <a href="{{ route('mabu.lowongan.detail', $job) }}" class="block">
+                                            <h2
+                                                class="font-heading font-bold text-sm sm:text-base text-ink group-hover:text-primary transition-colors line-clamp-2 sm:truncate">
+                                                {{ $job->title }}
+                                            </h2>
+                                            <p class="text-xs text-muted hover:text-primary transition-colors truncate mt-0.5 sm:mt-1">
+                                                {{ $job->company_label }}@if ($job->location) • {{ $job->location }}@endif
+                                            </p>
+                                        </a>
                                     </div>
                                 </div>
 
@@ -167,11 +183,22 @@
                                         title="Simpan Lowongan" type="button">
                                         <span class="material-symbols-outlined text-[18px]">bookmark</span>
                                     </button>
-                                    <button
-                                        class="flex-1 sm:flex-initial px-5 py-2.5 sm:py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-all shadow-xs text-center"
-                                        type="button">
-                                        Lamar
-                                    </button>
+                                    @if (in_array($job->id, $appliedJobIds ?? [], true))
+                                        <span
+                                            class="flex-1 sm:flex-initial px-5 py-2.5 sm:py-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold text-center">
+                                            Sudah Dilamar
+                                        </span>
+                                    @else
+                                        <form method="POST" action="{{ route('mabu.lowongan.lamar', $job) }}" class="flex-1 sm:flex-initial"
+                                              onsubmit="return confirm('Kirim lamaran untuk posisi {{ addslashes($job->title) }}?')">
+                                            @csrf
+                                            <button
+                                                class="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-all shadow-xs text-center"
+                                                type="submit">
+                                                Lamar
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </div>
                         </div>
