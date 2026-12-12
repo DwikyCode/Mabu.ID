@@ -18,8 +18,8 @@
 
         <!-- Header Atur Jadwal & Waktu Luang -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-            <div class="flex flex-col gap-1">
-                <div class="flex items-center gap-3">
+            <div class="flex flex-col gap-1.5 sm:gap-1">
+                <div class="flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3">
                     <h1 class="font-heading text-2xl font-extrabold text-ink tracking-tight">Atur Jadwal</h1>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
                         <span class="material-symbols-outlined text-[16px] text-emerald-600">timelapse</span>
@@ -31,7 +31,7 @@
 
             <!-- Tombol Aksi Kanan -->
             <div class="flex items-center shrink-0">
-                <button type="button" id="quickAddBtn" class="flex items-center gap-1.5 px-5 py-2.5 bg-primary text-white hover:bg-blue-700 rounded-full text-xs font-semibold shadow-xs transition-colors">
+                <button type="button" id="quickAddBtn" class="w-full sm:w-auto justify-center flex items-center gap-1.5 px-5 py-2.5 bg-primary text-white hover:bg-blue-700 rounded-full text-xs font-semibold shadow-xs transition-colors">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Tambah Jadwal</span>
                 </button>
@@ -39,20 +39,20 @@
         </div>
 
         <!-- Filter Sub-tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto" id="scheduleFilterTabs">
-            <button type="button" onclick="filterSchedule('all', this)" class="sched-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-primary bg-primary-light font-semibold transition">
+        <div class="flex flex-wrap items-center gap-1.5" id="scheduleFilterTabs">
+            <button type="button" onclick="filterSchedule('all', this)" class="sched-tab whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-primary bg-primary-light font-semibold transition">
                 <span class="material-symbols-outlined text-[17px]">calendar_view_week</span>
                 <span>Semua Jadwal</span>
             </button>
-            <button type="button" onclick="filterSchedule('kuliah', this)" class="sched-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-muted hover:text-ink hover:bg-slate-100 font-semibold transition">
+            <button type="button" onclick="filterSchedule('kuliah', this)" class="sched-tab whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-muted hover:text-ink hover:bg-slate-100 font-semibold transition">
                 <span class="material-symbols-outlined text-[17px]">school</span>
                 <span>Kuliah / Akademik</span>
             </button>
-            <button type="button" onclick="filterSchedule('kerja', this)" class="sched-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-muted hover:text-ink hover:bg-slate-100 font-semibold transition">
+            <button type="button" onclick="filterSchedule('kerja', this)" class="sched-tab whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-muted hover:text-ink hover:bg-slate-100 font-semibold transition">
                 <span class="material-symbols-outlined text-[17px]">work</span>
                 <span>Shift Rutin</span>
             </button>
-            <button type="button" onclick="filterSchedule('reminder', this)" class="sched-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-muted hover:text-ink hover:bg-slate-100 font-semibold transition">
+            <button type="button" onclick="filterSchedule('reminder', this)" class="sched-tab whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-muted hover:text-ink hover:bg-slate-100 font-semibold transition">
                 <span class="material-symbols-outlined text-[17px]">notifications_active</span>
                 <span>Aktivitas Tetap</span>
             </button>
@@ -82,8 +82,106 @@
 @endphp
 @endif
 
+        @if ($schedules->isNotEmpty())
+        <!-- Tampilan Jadwal Ramah Mobile (< md): Pilih Hari + Daftar Kartu -->
+        @php
+            $activeMobileDay = collect($days)->first(fn ($d) => $schedules->get($d, collect())->isNotEmpty()) ?? ($days[0] ?? 'Senin');
+        @endphp
+        <div class="md:hidden flex flex-col gap-4" id="mobileScheduleView">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="mobileDayTabs">
+                @foreach ($days as $day)
+                    @php
+                        $dayCount = $schedules->get($day, collect())->count();
+                        $isActiveDay = $day === $activeMobileDay;
+                    @endphp
+                    <button type="button"
+                            data-day="{{ $day }}"
+                            onclick="selectMobileDay('{{ $day }}', this)"
+                            class="mobile-day-tab whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition {{ $isActiveDay ? 'bg-primary text-white shadow-xs' : 'bg-slate-100 text-muted hover:text-ink' }}">
+                        <span>{{ $day }}</span>
+                        @if ($dayCount > 0)
+                            <span class="mobile-day-count px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ $isActiveDay ? 'bg-white/20 text-white' : 'bg-white text-ink' }}">{{ $dayCount }}</span>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+
+            @foreach ($days as $day)
+                @php
+                    $dayItems = $schedules->get($day, collect())->sortBy('start_time');
+                @endphp
+                <div class="mobile-day-panel flex flex-col gap-3 {{ $day === $activeMobileDay ? '' : 'hidden' }}" data-day="{{ $day }}">
+                    @foreach ($dayItems as $item)
+                        @php
+                            $mCat = $item->category;
+                            $mTime = substr($item->start_time, 0, 5) . ' - ' . substr($item->end_time, 0, 5);
+                            if ($mCat === 'kuliah') {
+                                $mCardClass = 'bg-emerald-50 text-emerald-950 border-emerald-200';
+                                $mBadgeClass = 'bg-emerald-100 text-emerald-800';
+                                $mIcon = 'school';
+                                $mLabel = 'Kuliah' . ($item->sks ? " ({$item->sks} SKS)" : '');
+                            } elseif ($mCat === 'kerja') {
+                                $mCardClass = 'bg-blue-50 text-blue-950 border-blue-200';
+                                $mBadgeClass = 'bg-blue-100 text-primary';
+                                $mIcon = 'storefront';
+                                $mLabel = 'Shift Kerja';
+                            } else {
+                                $mCardClass = 'bg-slate-50 text-slate-900 border-slate-200';
+                                $mBadgeClass = 'bg-slate-200 text-slate-700';
+                                $mIcon = 'schedule';
+                                $mLabel = 'Aktivitas';
+                            }
+                        @endphp
+                        <div class="agenda-item rounded-2xl border p-3.5 flex items-start justify-between gap-3 {{ $mCardClass }}"
+                             data-type="{{ $mCat }}"
+                             data-id="{{ $item->id }}"
+                             data-title="{{ $item->title }}"
+                             data-category="{{ $item->category }}"
+                             data-day="{{ $item->day }}"
+                             data-start="{{ substr($item->start_time, 0, 5) }}"
+                             data-end="{{ substr($item->end_time, 0, 5) }}"
+                             data-sks="{{ $item->sks }}">
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider {{ $mBadgeClass }}">
+                                    <span class="material-symbols-outlined text-[12px]">{{ $mIcon }}</span>
+                                    <span>{{ $mLabel }}</span>
+                                </span>
+                                <p class="text-sm font-bold text-ink leading-snug break-words">{{ $item->title }}</p>
+                                <p class="text-xs font-semibold text-slate-600 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">schedule</span>
+                                    <span>{{ $mTime }} WIB</span>
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button"
+                                        class="edit-agenda w-8 h-8 rounded-lg bg-white/90 text-slate-700 hover:bg-primary hover:text-white border border-slate-200 flex items-center justify-center transition-colors"
+                                        title="Edit Jadwal" aria-label="Edit Jadwal">
+                                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                                </button>
+                                <button type="button"
+                                        class="delete-agenda w-8 h-8 rounded-lg bg-white/90 text-slate-500 hover:bg-red-500 hover:text-white border border-slate-200 flex items-center justify-center transition-colors"
+                                        data-url="{{ route('mabu.schedule.destroy', $item) }}"
+                                        title="Hapus Jadwal" aria-label="Hapus Jadwal">
+                                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
+
+                    <div class="mobile-day-empty {{ $dayItems->isNotEmpty() ? 'hidden' : '' }} flex flex-col items-center text-center gap-1.5 py-8 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+                        <span class="material-symbols-outlined text-[28px] text-slate-400">event_busy</span>
+                        <p class="text-xs font-semibold text-ink">Tidak ada jadwal di hari {{ $day }}</p>
+                        <button type="button" onclick="openAddModalForDay('{{ $day }}')" class="mt-1 text-xs font-semibold text-primary hover:underline">
+                            + Tambah jadwal hari {{ $day }}
+                        </button>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        @endif
+
         <!-- Calendar Schedule Grid: 07:00 - 22:00 (15 Jam = 900px tinggi) -->
-        <div id="scheduleContainer" class="overflow-y-auto relative border border-slate-200/80 rounded-2xl h-[600px]">
+        <div id="scheduleContainer" class="hidden md:block overflow-y-auto relative border border-slate-200/80 rounded-2xl h-[600px]">
             <div class="min-w-[960px] grid grid-cols-8">
                 <!-- Day Headers -->
                 <div class="py-3 px-2 bg-slate-100/80 font-heading text-xs font-bold text-slate-400 text-center border-b border-r border-slate-200/80">WAKTU</div>
@@ -124,7 +222,7 @@
 
     <!-- POPUP MODAL (TAMBAH & EDIT JADWAL) -->
     <div id="scheduleModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 flex flex-col gap-y-4 border border-slate-100">
+        <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 sm:p-6 flex flex-col gap-y-4 border border-slate-100">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <span id="modalIcon" class="material-symbols-outlined text-primary text-[22px]">calendar_month</span>
@@ -217,12 +315,15 @@
         function toggleSks() { sksWrapper.classList.toggle('hidden', categoryInput.value !== 'kuliah'); }
 
         // Buka modal untuk mode tambah baru
-        function openAddModal() {
+        function openAddModal(defaultDay = null) {
             clearError();
             scheduleIdInput.value = '';
             modalTitle.textContent = 'Tambah Jadwal';
             saveBtn.textContent = 'Simpan Jadwal';
             document.getElementById('eventNameInput').value = '';
+            if (defaultDay) {
+                document.getElementById('eventDayInput').value = defaultDay;
+            }
             document.getElementById('eventStartInput').value = '08:00';
             document.getElementById('eventEndInput').value = '10:00';
             document.getElementById('eventSksInput').value = '3';
@@ -230,6 +331,10 @@
             toggleSks();
             modal.classList.remove('hidden');
         }
+
+        window.openAddModalForDay = function (day) {
+            openAddModal(day);
+        };
 
         // Buka modal untuk mode edit
         function openEditModal(card) {
@@ -250,7 +355,7 @@
             modal.classList.remove('hidden');
         }
 
-        ['quickAddBtn'].forEach(id => document.getElementById(id)?.addEventListener('click', openAddModal));
+        ['quickAddBtn'].forEach(id => document.getElementById(id)?.addEventListener('click', () => openAddModal()));
         ['closeModalBtn', 'cancelModalBtn'].forEach(id => document.getElementById(id)?.addEventListener('click', hideModal));
         categoryInput.addEventListener('change', toggleSks);
         toggleSks();
@@ -326,6 +431,40 @@
         });
     })();
 
+    function updateMobileDayEmptyStates() {
+        document.querySelectorAll('.mobile-day-panel').forEach(panel => {
+            const emptyBox = panel.querySelector('.mobile-day-empty');
+            if (!emptyBox) return;
+            const visibleCount = Array.from(panel.querySelectorAll('.agenda-item'))
+                .filter(item => item.style.display !== 'none').length;
+            emptyBox.classList.toggle('hidden', visibleCount > 0);
+        });
+    }
+
+    function selectMobileDay(day, btn) {
+        document.querySelectorAll('.mobile-day-tab').forEach(tab => {
+            tab.classList.remove('bg-primary', 'text-white', 'shadow-xs');
+            tab.classList.add('bg-slate-100', 'text-muted');
+            const badge = tab.querySelector('.mobile-day-count');
+            if (badge) {
+                badge.classList.remove('bg-white/20', 'text-white');
+                badge.classList.add('bg-white', 'text-ink');
+            }
+        });
+
+        btn.classList.add('bg-primary', 'text-white', 'shadow-xs');
+        btn.classList.remove('bg-slate-100', 'text-muted');
+        const activeBadge = btn.querySelector('.mobile-day-count');
+        if (activeBadge) {
+            activeBadge.classList.add('bg-white/20', 'text-white');
+            activeBadge.classList.remove('bg-white', 'text-ink');
+        }
+
+        document.querySelectorAll('.mobile-day-panel').forEach(panel => {
+            panel.classList.toggle('hidden', panel.dataset.day !== day);
+        });
+    }
+
     function filterSchedule(type, btn) {
         document.querySelectorAll('.sched-tab').forEach(tab => {
             tab.classList.remove('text-primary', 'bg-primary-light');
@@ -337,6 +476,7 @@
         document.querySelectorAll('.agenda-item').forEach(item => {
             item.style.display = (type === 'all' || item.getAttribute('data-type') === type) ? '' : 'none';
         });
+        updateMobileDayEmptyStates();
     }
 
     function searchAgenda(keyword) {
@@ -344,6 +484,7 @@
         document.querySelectorAll('.agenda-item').forEach(item => {
             item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
         });
+        updateMobileDayEmptyStates();
     }
 </script>
 @endpush
