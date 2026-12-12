@@ -61,6 +61,22 @@ class LowonganController extends Controller
         ]);
     }
 
+    public function show(Request $request, JobPosting $jobPosting): View
+    {
+        $application = $request->user()
+            ? $request->user()->jobApplications()->where('job_posting_id', $jobPosting->id)->first()
+            : null;
+
+        abort_unless($jobPosting->status === JobPosting::STATUS_PUBLISHED || $application !== null, 404);
+
+        $jobPosting->load('user');
+
+        return view('mabu.lowongan-detail', [
+            'job'         => $jobPosting,
+            'application' => $application,
+        ]);
+    }
+
     private function whereInAllowed(Builder $query, string $column, mixed $input, array $allowed): void
     {
         $values = array_values(array_intersect((array) $input, $allowed));

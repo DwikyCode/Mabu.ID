@@ -139,13 +139,15 @@
                                         {{ $job->initials }}
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <h2
-                                            class="font-heading font-bold text-sm sm:text-base text-ink group-hover:text-primary transition-colors line-clamp-2 sm:truncate">
-                                            {{ $job->title }}
-                                        </h2>
-                                        <p class="text-xs text-muted truncate mt-0.5 sm:mt-1">
-                                            {{ $job->company_label }}@if ($job->location) • {{ $job->location }}@endif
-                                        </p>
+                                        <a href="{{ route('mabu.lowongan.detail', $job) }}" class="block">
+                                            <h2
+                                                class="font-heading font-bold text-sm sm:text-base text-ink group-hover:text-primary transition-colors line-clamp-2 sm:truncate">
+                                                {{ $job->title }}
+                                            </h2>
+                                            <p class="text-xs text-muted hover:text-primary transition-colors truncate mt-0.5 sm:mt-1">
+                                                {{ $job->company_label }}@if ($job->location) • {{ $job->location }}@endif
+                                            </p>
+                                        </a>
                                     </div>
                                 </div>
 

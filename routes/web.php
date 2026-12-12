@@ -36,8 +36,8 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
 
     // Lowongan & Lamaran
     Route::get('/lowongan', [LowonganController::class, 'index'])->name('lowongan');
-    Route::view('/lowongan/barista-akhir-pekan', 'mabu.lowongan-detail')->name('lowongan.detail');
     Route::get('/lowongan/search', [LowonganController::class, 'index'])->name('lowongan.search');
+    Route::get('/lowongan/{jobPosting}', [LowonganController::class, 'show'])->name('lowongan.detail');
     Route::post('/lowongan/{jobPosting}/lamar', [JobApplicationController::class, 'store'])->name('lowongan.lamar');
     Route::delete('/lamaran/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('lamaran.destroy');
 

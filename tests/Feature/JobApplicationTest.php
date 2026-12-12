@@ -263,3 +263,70 @@ test('accepting an applicant marks job posting as completed and hides it from jo
 
     expect($app2->fresh()->status)->toBe(JobApplication::STATUS_PENDING);
 });
+
+test('jobseeker can click a job to view lowongan detail and apply from detail page', function () {
+    $employer = User::factory()->employer()->create(['name' => 'Roastery Bandung']);
+    $jobseeker = User::factory()->create(['name' => 'Dewi Lestari']);
+
+    $job = JobPosting::create([
+        'user_id'       => $employer->id,
+        'title'         => 'Asisten Roaster',
+        'company_name'  => 'Roastery Bandung',
+        'description'   => 'Membantu proses roasting biji kopi.',
+        'category'      => 'f-b',
+        'contract_type' => 'part-time',
+        'time_slot'     => 'pagi',
+        'wage'          => 145000,
+        'wage_unit'     => '/ shift',
+        'location'      => 'Dago, Bandung',
+        'status'        => JobPosting::STATUS_PUBLISHED,
+        'published_at'  => now(),
+    ]);
+
+    $draftJob = JobPosting::create([
+        'user_id'       => $employer->id,
+        'title'         => 'Draft Internal',
+        'description'   => 'Belum tayang.',
+        'category'      => 'f-b',
+        'contract_type' => 'part-time',
+        'time_slot'     => 'pagi',
+        'wage'          => 100000,
+        'status'        => JobPosting::STATUS_DRAFT,
+    ]);
+
+    $detailUrl = route('mabu.lowongan.detail', $job);
+
+    $this->actingAs($jobseeker)
+        ->get(route('mabu.lowongan'))
+        ->assertOk()
+        ->assertSee($detailUrl);
+
+    $this->actingAs($jobseeker)
+        ->get($detailUrl)
+        ->assertOk()
+        ->assertSee('Asisten Roaster')
+        ->assertSee('Roastery Bandung')
+        ->assertSee('Dago, Bandung')
+        ->assertSee('Rp 145.000')
+        ->assertDontSee('Kopi Kenangan')
+        ->assertDontSee('SIAKAD ITS');
+
+    // Draft job detail is not accessible
+    $this->actingAs($jobseeker)
+        ->get(route('mabu.lowongan.detail', $draftJob))
+        ->assertNotFound();
+
+    // Apply from detail page with cover_note
+    $this->actingAs($jobseeker)
+        ->from($detailUrl)
+        ->post(route('mabu.lowongan.lamar', $job), [
+            'cover_note' => 'Siap bekerja shift pagi.',
+        ])
+        ->assertRedirect($detailUrl);
+
+    $this->assertDatabaseHas('job_applications', [
+        'job_posting_id' => $job->id,
+        'user_id'        => $jobseeker->id,
+        'cover_note'     => 'Siap bekerja shift pagi.',
+    ]);
+});
