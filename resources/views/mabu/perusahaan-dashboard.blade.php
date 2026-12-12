@@ -40,37 +40,37 @@
     {{-- =====================================================================
          TOP GREETING & BUSINESS OPERATIONAL SUMMARY
     ====================================================================== --}}
-    <section class="mb-space-xl">
-        <div class="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
-            <div class="flex flex-col gap-space-xs max-w-2xl">
-                <div class="flex flex-wrap items-center gap-space-xs">
+    <section class="mb-space-lg sm:mb-space-xl">
+        <div class="p-4 sm:p-space-xl rounded-xl bg-surface-container-lowest shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md sm:gap-space-lg">
+            <div class="flex flex-col gap-space-xs max-w-2xl min-w-0">
+                <div class="flex flex-wrap items-center gap-x-space-xs gap-y-1.5">
                     <span class="px-space-xs py-0.5 rounded-full bg-brand-50 text-brand-700 font-label-sm text-label-sm flex items-center gap-1 font-semibold">
                         <span class="material-symbols-outlined text-[15px] text-success" style="font-variation-settings:'FILL' 1;">verified</span>
                         Akun Mitra Usaha
                     </span>
-                    <span class="font-body-xs text-body-xs text-text-faint-light">•</span>
-                    <span class="font-body-xs text-body-xs text-on-surface-variant flex items-center gap-1">
+                    <span class="hidden sm:inline font-body-xs text-body-xs text-text-faint-light">•</span>
+                    <span class="font-body-xs text-body-xs text-on-surface-variant flex flex-wrap items-center gap-1 min-w-0">
                         <span class="w-6 h-6 rounded-md overflow-hidden bg-surface-container-lowest border border-brand-100/60 flex items-center justify-center p-0.5 flex-shrink-0 shadow-sm">
                             <span class="font-bold text-[10px] text-brand-700">{{ $companyInitials }}</span>
                         </span>
                         <span class="font-semibold text-on-surface">{{ $companyUser->name }}</span>
-                        <span class="text-text-faint-light">—</span>
-                        <span class="text-on-surface-variant">{{ $companyUser->email }}</span>
+                        <span class="text-text-faint-light hidden sm:inline">—</span>
+                        <span class="text-on-surface-variant break-all sm:break-normal">{{ $companyUser->email }}</span>
                     </span>
                 </div>
 
-                <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">
+                <h1 class="font-headline-xl text-2xl font-bold sm:text-headline-xl text-on-surface tracking-tight">
                     Selamat datang, {{ $companyUser->name }}! 👋
                 </h1>
-                <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant leading-relaxed">
                     Kelola lowongan pekerjaan Anda, tinjau pelamar yang masuk, dan perbarui status seleksi secara langsung.
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-space-sm flex-shrink-0">
+            <div class="flex flex-wrap items-center gap-space-sm flex-shrink-0 w-full sm:w-auto">
                 <button type="button"
                     onclick="document.getElementById('modal-buat-lowongan').classList.remove('hidden')"
-                    class="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 shadow-sm transition-colors">
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-lg py-2.5 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 shadow-sm transition-colors">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Buat Lowongan Baru</span>
                 </button>
@@ -81,45 +81,45 @@
     {{-- =====================================================================
          QUICK STATUS CARDS
     ====================================================================== --}}
-    <section class="grid grid-cols-1 gap-space-lg mb-space-2xl md:grid-cols-2">
+    <section class="grid grid-cols-1 gap-space-md sm:gap-space-lg mb-space-xl sm:mb-space-2xl md:grid-cols-2">
 
         {{-- Card: Pelamar Butuh Respon --}}
-        <div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+        <div class="p-4 sm:p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
             <div>
                 <div class="flex items-center justify-between mb-space-sm">
                     <span class="font-label-md text-label-md text-on-surface-variant font-semibold">Pelamar Butuh Respon</span>
-                    <div class="w-9 h-9 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[20px]">pending_actions</span>
                     </div>
                 </div>
                 <div class="flex items-baseline gap-space-xs mb-space-xs">
-                    <span class="font-stat-metric text-stat-metric text-brand-600 font-bold">{{ $pendingCount }}</span>
+                    <span class="font-stat-metric text-3xl sm:text-stat-metric text-brand-600 font-bold">{{ $pendingCount }}</span>
                     <span class="font-body-sm text-body-sm text-on-surface-variant">Menunggu keputusan</span>
                 </div>
-                <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-brand-50 text-brand-900 font-body-xs text-body-xs font-medium">
-                    <span class="material-symbols-outlined text-brand-600 text-[16px]">event_available</span>
-                    <span>Total {{ $applications->count() }} lamaran masuk ke lowongan Anda</span>
+                <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-brand-50 text-brand-900 font-body-xs text-body-xs font-medium max-w-full">
+                    <span class="material-symbols-outlined text-brand-600 text-[16px] shrink-0">event_available</span>
+                    <span class="leading-snug">Total {{ $applications->count() }} lamaran masuk ke lowongan Anda</span>
                 </div>
             </div>
-            <div class="mt-space-md pt-space-sm bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between">
+            <div class="mt-space-md pt-space-sm bg-surface-container-low rounded-lg p-space-sm flex flex-wrap items-center justify-between gap-2">
                 <span class="font-body-xs text-body-xs text-on-surface-variant">Tinjau kandidat masuk</span>
-                <a href="#daftar-pelamar" class="font-label-sm text-label-sm text-brand-700 font-semibold hover:underline flex items-center">
+                <a href="#daftar-pelamar" class="font-label-sm text-label-sm text-brand-700 font-semibold hover:underline flex items-center shrink-0">
                     Lihat Pelamar <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
                 </a>
             </div>
         </div>
 
         {{-- Card: Pelamar Diterima --}}
-        <div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+        <div class="p-4 sm:p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
             <div>
                 <div class="flex items-center justify-between mb-space-sm">
                     <span class="font-label-md text-label-md text-on-surface-variant font-semibold">Pelamar Diterima</span>
-                    <div class="w-9 h-9 rounded-lg bg-surface-container text-brand-700 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-lg bg-surface-container text-brand-700 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[20px]">history_edu</span>
                     </div>
                 </div>
                 <div class="flex items-baseline gap-space-xs mb-space-xs">
-                    <span class="font-stat-metric text-stat-metric text-on-surface font-bold">{{ $acceptedCount }}</span>
+                    <span class="font-stat-metric text-3xl sm:text-stat-metric text-on-surface font-bold">{{ $acceptedCount }}</span>
                     <span class="font-body-sm text-body-sm text-on-surface-variant">Kandidat diterima</span>
                 </div>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">
@@ -132,17 +132,17 @@
     {{-- =====================================================================
          TWO COLUMN LAYOUT: MAIN DECISION CENTER & ACTIVITY FEED
     ====================================================================== --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-space-xl items-start">
 
         {{-- LEFT COLUMN (8 cols): Pelamar Masuk & Lowongan Aktif --}}
-        <div class="lg:col-span-8 flex flex-col gap-space-2xl min-w-0">
+        <div class="lg:col-span-8 flex flex-col gap-space-xl lg:gap-space-2xl min-w-0">
 
             {{-- Section: Pelamar Siap Divalidasi --}}
             <section class="flex flex-col gap-space-md" id="daftar-pelamar">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs pb-space-xs">
-                    <div>
-                        <div class="flex items-center gap-space-xs">
-                            <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold">Pelamar Masuk</h2>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm sm:gap-space-xs pb-space-xs">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-space-xs">
+                            <h2 class="font-headline-lg text-xl sm:text-headline-lg text-on-surface font-bold">Pelamar Masuk</h2>
                             <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold">{{ $pendingCount }} Menunggu</span>
                         </div>
                         <p class="font-body-sm text-body-sm text-on-surface-variant">
@@ -150,9 +150,9 @@
                         </p>
                     </div>
                     @if ($jobs->isNotEmpty())
-                        <div class="flex items-center gap-2">
-                            <span class="font-body-xs text-body-xs text-on-surface-variant">Filter posisi:</span>
-                            <select onchange="filterApplicantsByJob(this.value)" class="px-space-sm py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm focus:outline-none">
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <span class="font-body-xs text-body-xs text-on-surface-variant shrink-0">Filter posisi:</span>
+                            <select onchange="filterApplicantsByJob(this.value)" class="flex-1 sm:flex-initial min-w-0 max-w-full px-space-sm py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm focus:outline-none">
                                 <option value="all">Semua Posisi</option>
                                 @foreach ($jobs as $jobFilter)
                                     <option value="{{ $jobFilter->id }}">{{ $jobFilter->title }}</option>
@@ -175,22 +175,25 @@
                                 ->implode('') ?: 'U';
                             $badge = $app->statusBadge();
                         @endphp
-                        <div class="candidate-card p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md hover:shadow-md transition-all" data-job-id="{{ $job?->id }}">
-                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
-                                <div class="flex items-start gap-space-md min-w-0">
-                                    <div class="w-14 h-14 rounded-xl bg-secondary-fixed flex items-center justify-center font-headline-md text-brand-900 font-bold flex-shrink-0">{{ $appInitials }}</div>
-                                    <div class="flex flex-col min-w-0 gap-1.5">
+                        <div class="candidate-card p-4 sm:p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md hover:shadow-md transition-all" data-job-id="{{ $job?->id }}">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm sm:gap-space-md">
+                                <div class="flex items-start gap-space-sm sm:gap-space-md min-w-0">
+                                    <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-secondary-fixed flex items-center justify-center font-headline-md text-sm sm:text-headline-md text-brand-900 font-bold flex-shrink-0">{{ $appInitials }}</div>
+                                    <div class="flex flex-col min-w-0 gap-1 sm:gap-1.5">
                                         <div class="flex flex-wrap items-center gap-space-xs mb-0.5">
                                             <span class="font-headline-sm text-headline-sm font-bold text-on-surface">{{ $applicant?->name ?? 'Pelamar' }}</span>
                                             @if ($dd?->campus)
                                                 <span class="px-space-xs py-0.5 rounded-full bg-brand-50 text-brand-700 font-label-sm text-label-sm font-semibold">{{ $dd->campus }}</span>
                                             @endif
                                         </div>
-                                        <p class="font-body-sm text-body-sm text-brand-700 font-semibold mb-1">
+                                        <p class="font-body-sm text-body-sm text-brand-700 font-semibold mb-0.5 sm:mb-1">
                                             Melamar: {{ $job?->title ?? 'Lowongan' }}
                                         </p>
-                                        <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-body-xs text-body-xs text-on-surface-variant">
-                                            <span>{{ $applicant?->email }} • {{ $applicant?->phone }}</span>
+                                        <div class="flex flex-wrap items-center gap-x-space-sm sm:gap-x-space-md gap-y-1 font-body-xs text-body-xs text-on-surface-variant">
+                                            <span class="break-all sm:break-normal">{{ $applicant?->email }}</span>
+                                            @if ($applicant?->phone)
+                                                <span>• {{ $applicant?->phone }}</span>
+                                            @endif
                                             <span>• Melamar {{ $app->applied_at?->diffForHumans() ?? '-' }}</span>
                                         </div>
                                     </div>
@@ -201,36 +204,36 @@
                                 </div>
                             </div>
 
-                            <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs border-t border-brand-100/40">
-                                <div class="flex items-center gap-space-xs">
-                                    <button type="button" class="px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all"
+                            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-space-xs sm:gap-space-sm pt-space-xs border-t border-brand-100/40">
+                                <div class="flex items-center gap-space-xs w-full sm:w-auto">
+                                    <button type="button" class="w-full sm:w-auto px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all text-center"
                                         onclick="showApplicantModal(@js($applicant?->name ?? 'Pelamar'), @js($job?->title ?? '-'), @js($dd?->campus ?: 'Belum diisi'), @js($dd?->major ?: '-'), @js($applicant?->phone ?: '-'), @js($dd?->bio ?: 'Belum ada bio singkat.'))">
                                         Lihat Profil
                                     </button>
                                 </div>
 
                                 @if ($app->status !== \App\Models\JobApplication::STATUS_ACCEPTED && $app->status !== \App\Models\JobApplication::STATUS_REJECTED)
-                                    <div class="flex flex-wrap items-center gap-space-xs">
-                                        <form method="POST" action="{{ route('perusahaan.pelamar.status', $app) }}" onsubmit="return confirm('Yakin ingin menolak lamaran dari {{ addslashes($applicant?->name ?? 'pelamar ini') }}?')">
+                                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-space-xs w-full sm:w-auto">
+                                        <form method="POST" action="{{ route('perusahaan.pelamar.status', $app) }}" onsubmit="return confirm('Yakin ingin menolak lamaran dari {{ addslashes($applicant?->name ?? 'pelamar ini') }}?')" class="w-full sm:w-auto">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="{{ \App\Models\JobApplication::STATUS_REJECTED }}">
-                                            <button type="submit" class="px-space-md py-2 rounded-lg bg-surface-container-low text-danger font-label-md text-label-md hover:bg-error-container hover:text-on-error-container transition-all">
+                                            <button type="submit" class="w-full sm:w-auto px-space-md py-2 rounded-lg bg-surface-container-low text-danger font-label-md text-label-md hover:bg-error-container hover:text-on-error-container transition-all text-center">
                                                 Tolak
                                             </button>
                                         </form>
 
                                         <button type="button"
                                             onclick="openInterviewModal(@js(route('perusahaan.pelamar.status', $app)), @js($applicant?->name ?? 'Pelamar'), @js($job?->title ?? 'Lowongan'))"
-                                            class="px-space-md py-2 rounded-lg bg-brand-50 text-brand-700 font-label-md text-label-md hover:bg-brand-100 transition-all">
+                                            class="w-full sm:w-auto px-space-sm sm:px-space-md py-2 rounded-lg bg-brand-50 text-brand-700 font-label-md text-xs sm:text-label-md font-semibold hover:bg-brand-100 transition-all text-center">
                                             Jadwalkan Wawancara
                                         </button>
 
-                                        <form method="POST" action="{{ route('perusahaan.pelamar.status', $app) }}">
+                                        <form method="POST" action="{{ route('perusahaan.pelamar.status', $app) }}" class="col-span-2 sm:col-span-1 w-full sm:w-auto">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="{{ \App\Models\JobApplication::STATUS_ACCEPTED }}">
-                                            <button type="submit" class="inline-flex items-center gap-space-xs px-space-lg py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 shadow-sm transition-all">
+                                            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-lg py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 shadow-sm transition-all">
                                                 <span class="material-symbols-outlined text-[18px]">verified_user</span>
                                                 <span>Terima Pelamar</span>
                                             </button>
@@ -240,7 +243,7 @@
                             </div>
                         </div>
                     @empty
-                        <div class="p-space-xl rounded-xl bg-surface-container-lowest border border-dashed border-brand-100 text-center flex flex-col items-center gap-2">
+                        <div class="p-6 sm:p-space-xl rounded-xl bg-surface-container-lowest border border-dashed border-brand-100 text-center flex flex-col items-center gap-2">
                             <span class="material-symbols-outlined text-[32px] text-on-surface-variant/50">inbox</span>
                             <p class="font-label-md text-label-md text-on-surface font-semibold">Belum ada pelamar yang masuk</p>
                             <p class="font-body-sm text-body-sm text-on-surface-variant">Pelamar yang mendaftar ke lowongan Anda akan muncul di sini secara otomatis.</p>
@@ -250,10 +253,10 @@
             </section>
 
             {{-- Section: Lowongan Aktif Toko Anda --}}
-            <section class="flex flex-col gap-space-md pt-space-md mt-space-2xl" id="lowongan-aktif">
+            <section class="flex flex-col gap-space-md pt-space-xs sm:pt-space-md mt-space-lg sm:mt-space-2xl" id="lowongan-aktif">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
                     <div>
-                        <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold">Lowongan Toko Anda</h2>
+                        <h2 class="font-headline-lg text-xl sm:text-headline-lg text-on-surface font-bold">Lowongan Toko Anda</h2>
                         <p class="font-body-sm text-body-sm text-on-surface-variant">
                             Daftar lowongan yang tersimpan di database untuk akun perusahaan Anda.
                         </p>
@@ -265,17 +268,17 @@
                     </a>
                 </div>
 
-                <div class="flex flex-col gap-space-lg">
+                <div class="flex flex-col gap-space-md sm:gap-space-lg">
                     @forelse ($jobs as $job)
-                        <div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md hover:shadow-md transition-all border border-brand-100/60">
-                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
-                                <div class="flex items-start gap-space-md min-w-0">
-                                    <div class="w-14 h-14 rounded-xl bg-surface-container-lowest border border-brand-100 flex items-center justify-center p-1.5 flex-shrink-0 shadow-sm">
-                                        <span class="font-bold text-sm text-brand-700">{{ $job->initials ?: $companyInitials }}</span>
+                        <div class="p-4 sm:p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md hover:shadow-md transition-all border border-brand-100/60">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm sm:gap-space-md">
+                                <div class="flex items-start gap-space-sm sm:gap-space-md min-w-0">
+                                    <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-surface-container-lowest border border-brand-100 flex items-center justify-center p-1.5 flex-shrink-0 shadow-sm">
+                                        <span class="font-bold text-xs sm:text-sm text-brand-700">{{ $job->initials ?: $companyInitials }}</span>
                                     </div>
                                     <div class="flex flex-col min-w-0">
                                         <div class="flex flex-wrap items-center gap-space-xs mb-0.5">
-                                            <h3 class="font-headline-md text-headline-md font-bold text-on-surface">{{ $job->title }}</h3>
+                                            <h3 class="font-headline-md text-base sm:text-headline-md font-bold text-on-surface">{{ $job->title }}</h3>
                                             @php
                                                 $dashJobBadge = match ($job->status) {
                                                     'published' => ['bg' => 'bg-success/10 text-success', 'dot' => 'bg-success', 'label' => 'Tayang Aktif'],
@@ -302,9 +305,9 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-start gap-1 flex-shrink-0">
+                                <div class="flex flex-wrap sm:flex-col items-baseline sm:items-end justify-between sm:justify-start gap-1.5 sm:gap-1 flex-shrink-0">
                                     <div class="flex items-baseline gap-1">
-                                        <span class="font-headline-lg text-headline-lg font-bold text-brand-700">{{ $job->wage_label }}</span>
+                                        <span class="font-headline-lg text-lg sm:text-headline-lg font-bold text-brand-700">{{ $job->wage_label }}</span>
                                         @if ($job->wage_unit)
                                             <span class="font-body-xs text-body-xs text-on-surface-variant">{{ $job->wage_unit }}</span>
                                         @endif
@@ -315,9 +318,9 @@
                                 </div>
                             </div>
                             <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">{{ $job->description }}</p>
-                            <div class="mt-space-xs pt-space-sm border-t border-brand-100/50 flex flex-wrap items-center justify-between gap-space-md">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-2 h-2 rounded-full bg-brand-600"></div>
+                            <div class="mt-space-xs pt-space-sm border-t border-brand-100/50 flex flex-wrap items-center justify-between gap-space-sm sm:gap-space-md">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <div class="w-2 h-2 rounded-full bg-brand-600 shrink-0"></div>
                                     <span class="font-body-sm text-body-sm text-on-surface-variant">
                                         <strong class="text-on-surface font-bold">{{ $job->applications_count }}</strong> pelamar ({{ $job->pending_applications_count }} menunggu)
                                     </span>
@@ -330,7 +333,7 @@
                             </div>
                         </div>
                     @empty
-                        <div class="p-space-xl rounded-xl bg-surface-container-lowest border border-dashed border-brand-100 text-center flex flex-col items-center gap-2">
+                        <div class="p-6 sm:p-space-xl rounded-xl bg-surface-container-lowest border border-dashed border-brand-100 text-center flex flex-col items-center gap-2">
                             <span class="material-symbols-outlined text-[32px] text-on-surface-variant/50">work_outline</span>
                             <p class="font-label-md text-label-md text-on-surface font-semibold">Belum ada lowongan dibuat</p>
                             <p class="font-body-sm text-body-sm text-on-surface-variant">Klik tombol Buat Lowongan Baru untuk mulai menayangkan lowongan Anda.</p>
@@ -342,7 +345,7 @@
 
         {{-- RIGHT COLUMN (4 cols): Tips --}}
         <div class="lg:col-span-4 flex flex-col gap-space-lg">
-            <div class="p-space-lg rounded-xl bg-brand-50 flex flex-col gap-space-xs">
+            <div class="p-4 sm:p-space-lg rounded-xl bg-brand-50 flex flex-col gap-space-xs">
                 <div class="flex items-center gap-2 text-brand-700 font-label-md text-label-md font-bold">
                     <span class="material-symbols-outlined text-[20px]">lightbulb</span>
                     Tips Menjaring Mahasiswa
@@ -356,15 +359,15 @@
 </div>
 
 {{-- Modal: Jadwalkan Wawancara --}}
-<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-wawancara">
-    <div class="bg-surface-container-lowest rounded-xl max-w-md w-full flex flex-col shadow-xl overflow-hidden">
+<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-space-md" id="modal-wawancara">
+    <div class="bg-surface-container-lowest rounded-xl max-w-md w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
         <div class="p-space-md flex items-center justify-between bg-brand-50">
             <span class="font-headline-sm text-headline-sm font-bold text-brand-900">Jadwalkan Wawancara</span>
             <button type="button" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container" onclick="document.getElementById('modal-wawancara').classList.add('hidden')">
                 <span class="material-symbols-outlined text-[22px]">close</span>
             </button>
         </div>
-        <form id="form-wawancara" method="POST" action="#" class="p-space-lg flex flex-col gap-space-md">
+        <form id="form-wawancara" method="POST" action="#" class="p-4 sm:p-space-lg flex flex-col gap-space-md overflow-y-auto">
             @csrf
             @method('PATCH')
             <input type="hidden" name="status" value="{{ \App\Models\JobApplication::STATUS_INTERVIEW }}">
@@ -386,7 +389,7 @@
 </div>
 
 {{-- Modal: Buat Lowongan Baru --}}
-<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-space-md hidden" id="modal-buat-lowongan">
+<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-space-md hidden" id="modal-buat-lowongan">
     <div class="bg-surface-container-lowest rounded-xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
         <div class="p-space-md flex items-center justify-between bg-surface-container-low">
             <div class="flex items-center gap-space-xs">
@@ -398,7 +401,7 @@
                 <span class="material-symbols-outlined text-[22px]">close</span>
             </button>
         </div>
-        <form method="POST" action="{{ route('perusahaan.lowongan.store') }}" class="p-space-lg flex flex-col gap-space-md overflow-y-auto">
+        <form method="POST" action="{{ route('perusahaan.lowongan.store') }}" class="p-4 sm:p-space-lg flex flex-col gap-space-md overflow-y-auto">
             @csrf
             <div class="flex flex-col gap-1">
                 <label class="font-label-sm text-label-sm font-semibold text-on-surface">Judul Pekerjaan / Peran</label>
@@ -466,8 +469,8 @@
 </div>
 
 {{-- Modal: Detail Profil Pelamar --}}
-<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-jadwal-pelamar">
-    <div class="bg-surface-container-lowest rounded-xl max-w-lg w-full flex flex-col shadow-xl overflow-hidden">
+<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-space-md" id="modal-jadwal-pelamar">
+    <div class="bg-surface-container-lowest rounded-xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
         <div class="p-space-md flex items-center justify-between bg-surface-container-low">
             <span class="font-headline-sm text-headline-sm font-bold text-on-surface">Profil Singkat Pelamar</span>
             <button type="button" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container"
@@ -475,7 +478,7 @@
                 <span class="material-symbols-outlined text-[22px]">close</span>
             </button>
         </div>
-        <div class="p-space-lg flex flex-col gap-space-md">
+        <div class="p-4 sm:p-space-lg flex flex-col gap-space-md overflow-y-auto">
             <div>
                 <h4 class="font-headline-md text-headline-md font-bold text-on-surface" id="detail-nama-pelamar">Nama</h4>
                 <p class="font-body-sm text-body-sm text-brand-700 font-semibold" id="detail-posisi-pelamar">Posisi</p>
