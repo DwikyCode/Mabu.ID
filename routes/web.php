@@ -7,6 +7,7 @@ use App\Http\Controllers\MabuDashboardController;
 use App\Http\Controllers\Perusahaan\PerusahaanController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RekomendasiController;
 use App\Http\Controllers\ScheduleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -42,7 +43,7 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
     Route::delete('/lamaran/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('lamaran.destroy');
 
     // Redirect sementara untuk route yang file view-nya belum lengkap
-    Route::view('/rekomendasi', 'mabu.rekomendasi')->name('rekomendasi');
+    Route::get('/rekomendasi', RekomendasiController::class)->name('rekomendasi');
     Route::redirect('/lamaran', '/dashboard/dashboard#statusLamaran')->name('lamaran');
     Route::redirect('/cv', '/dashboard/dashboard')->name('cv');
     Route::redirect('/dokumen', '/dashboard/dashboard')->name('dokumen');
