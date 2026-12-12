@@ -28,7 +28,7 @@
     $closedCount = $jobs->where('status', 'closed')->count();
 @endphp
 
-<div class="flex flex-col gap-space-xl w-full max-w-[1120px] mx-auto">
+<div class="flex flex-col gap-space-xl w-full">
 
     @if (session('success'))
         <div class="p-space-md rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-body-sm text-body-sm flex items-center gap-2">
@@ -98,7 +98,7 @@
 
         <div class="relative w-full md:w-64">
             <span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-            <input id="local-search" oninput="filterJobs()" type="text" placeholder="Cari posisi atau lokasi..." class="w-full pl-9 pr-space-sm py-2 rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <input id="local-search" oninput="filterJobs()" type="text" placeholder="Cari posisi atau lokasi..." class="w-full pl-9 pr-space-sm py-2 rounded-lg bg-surface-container-low border-0 text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
         </div>
     </section>
 

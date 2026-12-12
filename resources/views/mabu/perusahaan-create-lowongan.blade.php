@@ -3,7 +3,7 @@
 @section('title', 'Buat Lowongan Baru - MABU Mitra UMKM')
 
 @section('content')
-<div class="w-full max-w-5xl mx-auto flex flex-col gap-space-xl">
+<div class="w-full flex flex-col gap-space-xl">
     <section class="flex flex-col gap-space-xs">
         <a href="{{ route('perusahaan.lowongan.index') }}" class="inline-flex items-center gap-1 font-label-md text-label-md text-brand-700 hover:underline self-start">
             <span class="material-symbols-outlined text-[18px]">arrow_back</span>

@@ -10,7 +10,7 @@
     $locationText = $job->location ?: ($job->is_remote ? 'Remote / Jarak Jauh' : 'Lokasi menyusul');
 @endphp
 
-<div class="flex flex-col w-full max-w-6xl mx-auto space-y-6">
+<div class="flex flex-col w-full space-y-6">
 
     <!-- Tombol Kembali -->
     <div class="flex items-center py-2">

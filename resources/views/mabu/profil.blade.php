@@ -45,7 +45,7 @@
     $completion = (int) round(collect($fields)->filter(fn($v) => filled($v))->count() / count($fields) * 100);
 @endphp
 @section('content')
-<div class="max-w-6xl mx-auto space-y-6">
+<div class="space-y-6">
 
     <!-- Header Atas Profil + Tab Navigasi ke Halaman Dwiky -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">

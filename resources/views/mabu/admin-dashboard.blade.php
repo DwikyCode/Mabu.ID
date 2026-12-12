@@ -10,7 +10,7 @@
     $aktivitas = $aktivitas ?? [];
 @endphp
 
-<div class="max-w-[1200px] w-full mx-auto space-y-8">
+<div class="w-full space-y-8">
     <!-- 1. Header Sapaan Ringkas -->
     <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1">

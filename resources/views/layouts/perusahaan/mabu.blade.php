@@ -57,9 +57,9 @@
 
 @section('topbar-actions')
     <a href="{{ Route::has('perusahaan.lowongan.create') ? route('perusahaan.lowongan.create') : '#' }}"
-       class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white font-heading text-xs font-semibold transition-colors shadow-xs">
+       class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white font-heading text-xs font-semibold transition-colors shadow-xs">
         <span class="material-symbols-outlined text-[18px]">add</span>
-        <span class="hidden sm:inline">Buat Lowongan</span>
+        <span>Buat Lowongan</span>
     </a>
 
     <a href="{{ Route::has('perusahaan.notifikasi') ? route('perusahaan.notifikasi') : '#' }}" title="Notifikasi" aria-label="Notifikasi"
