@@ -1,4 +1,4 @@
-@extends('layouts.user.mabu') {{-- ganti dengan layout sisi admin kalau sudah ada --}}
+@extends('layouts.admin.mabu')
 
 @section('title', 'Profil Admin - MABU')
 

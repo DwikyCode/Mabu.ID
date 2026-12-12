@@ -68,7 +68,11 @@ Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusa
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('main');
     Route::get('/kelola-user', [AdminController::class, 'kelolaUser'])->name('kelola-user');
+    Route::put('/kelola-user/{user}', [AdminController::class, 'updateUser'])->name('kelola-user.update');
+    Route::delete('/kelola-user/{user}', [AdminController::class, 'destroyUser'])->name('kelola-user.destroy');
     Route::get('/kelola-perusahaan', [AdminController::class, 'kelolaPerusahaan'])->name('kelola-perusahaan');
+    Route::put('/kelola-perusahaan/{user}', [AdminController::class, 'updatePerusahaan'])->name('kelola-perusahaan.update');
+    Route::delete('/kelola-perusahaan/{user}', [AdminController::class, 'destroyPerusahaan'])->name('kelola-perusahaan.destroy');
     Route::get('/profil', [AdminController::class, 'profil'])->name('profil');
 });
 
