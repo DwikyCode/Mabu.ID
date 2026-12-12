@@ -67,8 +67,15 @@
                 Sign Up
             </a>
             @else
+            <form method="POST" action="{{ route('logout') }}" class="inline">
+                @csrf
+                <button type="submit"
+                    class="hidden sm:inline-flex items-center justify-center text-xs font-semibold px-4 py-2 rounded-full border transition-all hover:border-red-500 hover:text-red-500 btn-outline-theme">
+                    Keluar
+                </button>
+            </form>
             <a class="inline-flex items-center justify-center text-xs font-semibold px-4 sm:px-5 py-2 rounded-full shadow-sm hover:opacity-95 transition-all btn-accent-theme"
-                href="{{ route('mabu.profil') }}">
+                href="{{ auth()->user()->dashboardRoute() }}">
                 Dashboard
             </a>
             @endguest

@@ -54,7 +54,9 @@ class RegisteredUserController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
-        $role = in_array($validated['role'] ?? '', ['employer', 'partner']) ? 'employer' : 'jobseeker';
+        $role = $validated['role'] === User::ROLE_EMPLOYER
+            ? User::ROLE_EMPLOYER
+            : User::ROLE_JOBSEEKER;
 
         $user = User::create([
             'name' => $validated['name'],
@@ -64,11 +66,23 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        if (Auth::check()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
         event(new Registered($user));
 
         Auth::login($user);
         $request->session()->regenerate();
-        return redirect()->route('mabu.profil')
+        $request->session()->forget('url.intended');
+
+        $redirectTo = $user->isEmployer()
+            ? route('perusahaan.dashboard', absolute: false)
+            : route('mabu.profil', absolute: false);
+
+        return redirect($redirectTo)
             ->with('success', 'Pendaftaran akun berhasil! Selamat datang di MABU.');
     }
 }

@@ -20,6 +20,16 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_JOBSEEKER = 'jobseeker';
+    public const ROLE_EMPLOYER  = 'employer';
+    public const ROLE_ADMIN     = 'admin';
+
+    public const ROLES = [
+        self::ROLE_JOBSEEKER,
+        self::ROLE_EMPLOYER,
+        self::ROLE_ADMIN,
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -28,15 +38,20 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::created(function (User $user) {
-            $user->profile()->create([]);
+            if ($user->isJobseeker()) {
+                $user->profile()->create([]);
+            }
         });
     }
+
     protected $fillable = [
-    'name',
-    'email',
-    'phone',      
-    'password',
+        'name',
+        'email',
+        'phone',
+        'role',
+        'password',
     ];
+
     protected function casts(): array
     {
         return [
@@ -44,21 +59,66 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function isJobseeker(): bool
+    {
+        return $this->role === self::ROLE_JOBSEEKER;
+    }
+
+    public function isEmployer(): bool
+    {
+        return $this->role === self::ROLE_EMPLOYER;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    /**
+     * Default dashboard route name for the user's role.
+     */
+    public function dashboardRoute(): string
+    {
+        return match ($this->role) {
+            self::ROLE_ADMIN    => route('admin.main', absolute: false),
+            self::ROLE_EMPLOYER => route('perusahaan.dashboard', absolute: false),
+            default             => route('mabu.dashboard', absolute: false),
+        };
+    }
+
     public function profile(): HasOne
     {
-        
-    return $this->hasOne(Profile::class);
+        return $this->hasOne(Profile::class);
     }
+
     public function dataDiri(): HasOne
     {
         return $this->hasOne(DataDiri::class);
     }
+
     public function pengalaman(): HasMany
     {
         return $this->hasMany(Pengalaman::class)->orderByDesc('start_date');
     }
+
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class);
+    }
+
+    public function jobPostings(): HasMany
+    {
+        return $this->hasMany(JobPosting::class);
+    }
+
+    public function jobApplications(): HasMany
+    {
+        return $this->hasMany(JobApplication::class);
     }
 }

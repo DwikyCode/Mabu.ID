@@ -12,7 +12,30 @@
 @endpush
 
 @section('content')
+@php
+    $firstName = explode(' ', trim($user->name))[0] ?: $user->name;
+    $eduParts = array_filter([
+        $dataDiri?->major ? ($dataDiri?->education_level === 'mahasiswa' ? 'Mahasiswa ' : '') . $dataDiri->major : null,
+        $dataDiri?->campus,
+    ]);
+    $eduSummary = $eduParts ? implode(' • ', $eduParts) : 'Lengkapi data pendidikanmu di halaman Profil';
+@endphp
+
 <div class="space-y-6">
+
+    @if (session('success'))
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
 
     <!-- BARIS 1: HERO SAMBUTAN & PROGRESS PROFIL -->
     <section class="custom-gradient-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-blue-700/20 relative overflow-hidden">
@@ -25,24 +48,25 @@
             <div class="space-y-3 max-w-2xl">
                 <div>
                     <h2 class="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight flex items-center gap-2">
-                        Halo, Andika! <span class="animate-bounce">👋</span>
+                        Halo, {{ $firstName }}! <span class="animate-bounce">👋</span>
                     </h2>
-                    <p class="text-blue-100 text-xs sm:text-sm font-medium">Mahasiswa Teknik Informatika • Institut Teknologi Sepuluh Nopember (ITS), Surabaya</p>
+                    <p class="text-blue-100 text-xs sm:text-sm font-medium">{{ $eduSummary }}</p>
                 </div>
 
                 <p class="text-blue-50 text-sm leading-relaxed">
-                    Profilmu sudah <span class="font-bold text-white">80% lengkap</span>. Lengkapi profil dan keahlianmu agar sistem cerdas MABU dapat otomatis merekomendasikan lowongan part-time warkop, UMKM, dan toko di sekitarmu tanpa bentrok waktu!
+                    Profilmu sudah <span class="font-bold text-white">{{ $completeness }}% lengkap</span>. Lengkapi profil dan jadwalmu agar sistem MABU dapat merekomendasikan lowongan part-time di sekitarmu tanpa bentrok waktu!
                 </p>
 
                 <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span class="text-xs text-blue-100 font-medium mr-1">Keahlianmu:</span>
-                    <span class="bg-white/15 backdrop-blur-xs border border-white/20 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">Barista &amp; F&amp;B</span>
-                    <span class="bg-white/15 backdrop-blur-xs border border-white/20 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">Kasir &amp; Point of Sales</span>
-                    <span class="bg-white/15 backdrop-blur-xs border border-white/20 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">Admin Marketplace</span>
-                    <span class="bg-white/15 backdrop-blur-xs border border-white/20 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">Tutor Matematika</span>
-                    <button type="button" class="text-xs text-white/90 underline font-semibold hover:text-white ml-2 flex items-center gap-1" onclick="openModal('modalEditProfil')">
-                        + Tambah
-                    </button>
+                    <span class="text-xs text-blue-100 font-medium mr-1">Keahlian / Minat:</span>
+                    @forelse ($skills as $skill)
+                        <span class="bg-white/15 backdrop-blur-xs border border-white/20 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">{{ $skill }}</span>
+                    @empty
+                        <span class="text-xs text-blue-100/80 italic">Belum ada minat dipilih</span>
+                    @endforelse
+                    <a href="{{ route('mabu.profil') }}" class="text-xs text-white/90 underline font-semibold hover:text-white ml-2 flex items-center gap-1">
+                        + Kelola
+                    </a>
                 </div>
             </div>
 
@@ -50,41 +74,41 @@
             <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-5 lg:w-80 shrink-0 space-y-4">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-blue-100 uppercase tracking-wider">Kelengkapan Profil</span>
-                    <span class="font-heading font-extrabold text-xl text-white">80%</span>
+                    <span class="font-heading font-extrabold text-xl text-white">{{ $completeness }}%</span>
                 </div>
 
                 <div class="w-full bg-black/20 rounded-full h-2.5 overflow-hidden">
-                    <div class="bg-white h-2.5 rounded-full transition-all duration-700 ease-out" style="width: 80%"></div>
+                    <div class="bg-white h-2.5 rounded-full transition-all duration-700 ease-out" style="width: {{ $completeness }}%"></div>
                 </div>
 
                 <div class="space-y-2 text-xs">
-                    <a class="flex items-center justify-between text-white/90 hover:text-white" href="{{ route('mabu.profil.data-diri') }}">
+                    <a class="flex items-center justify-between {{ $checklist['data_diri'] ? 'text-white/90 hover:text-white' : 'text-amber-200 hover:text-amber-100 font-semibold bg-white/10 px-2 py-1 rounded-lg' }}" href="{{ route('mabu.profil.data-diri') }}">
                         <span class="flex items-center gap-2">
-                            <i data-lucide="check-circle" class="w-4 h-4 text-blue-200"></i>
-                            <span>Data Diri Mahasiswa</span>
+                            <i data-lucide="{{ $checklist['data_diri'] ? 'check-circle' : 'alert-circle' }}" class="w-4 h-4 {{ $checklist['data_diri'] ? 'text-blue-200' : 'text-amber-300' }}"></i>
+                            <span>Data Diri Pelamar</span>
                         </span>
-                        <span class="text-[10px] font-bold text-blue-200">Selesai</span>
+                        <span class="text-[10px] font-bold {{ $checklist['data_diri'] ? 'text-blue-200' : 'uppercase underline' }}">{{ $checklist['data_diri'] ? 'Selesai' : 'Lengkapi' }}</span>
                     </a>
-                    <a class="flex items-center justify-between text-white/90 hover:text-white" href="{{ route('mabu.jadwal') }}">
+                    <a class="flex items-center justify-between {{ $checklist['jadwal'] ? 'text-white/90 hover:text-white' : 'text-amber-200 hover:text-amber-100 font-semibold bg-white/10 px-2 py-1 rounded-lg' }}" href="{{ route('mabu.jadwal') }}">
                         <span class="flex items-center gap-2">
-                            <i data-lucide="check-circle" class="w-4 h-4 text-blue-200"></i>
-                            <span>Jadwal Kuliah Semester Ini</span>
+                            <i data-lucide="{{ $checklist['jadwal'] ? 'check-circle' : 'alert-circle' }}" class="w-4 h-4 {{ $checklist['jadwal'] ? 'text-blue-200' : 'text-amber-300' }}"></i>
+                            <span>Jadwal Aktivitas / Kuliah</span>
                         </span>
-                        <span class="text-[10px] font-bold text-blue-200">Selesai</span>
+                        <span class="text-[10px] font-bold {{ $checklist['jadwal'] ? 'text-blue-200' : 'uppercase underline' }}">{{ $checklist['jadwal'] ? 'Selesai' : 'Isi Jadwal' }}</span>
                     </a>
-                    <a class="flex items-center justify-between text-white/90 hover:text-white" href="{{ route('mabu.profil.pengalaman') }}">
+                    <a class="flex items-center justify-between {{ $checklist['pengalaman'] ? 'text-white/90 hover:text-white' : 'text-amber-200 hover:text-amber-100 font-semibold bg-white/10 px-2 py-1 rounded-lg' }}" href="{{ route('mabu.profil.pengalaman') }}">
                         <span class="flex items-center gap-2">
-                            <i data-lucide="check-circle" class="w-4 h-4 text-blue-200"></i>
-                            <span>Pengalaman Part-Time</span>
+                            <i data-lucide="{{ $checklist['pengalaman'] ? 'check-circle' : 'alert-circle' }}" class="w-4 h-4 {{ $checklist['pengalaman'] ? 'text-blue-200' : 'text-amber-300' }}"></i>
+                            <span>Pengalaman Kerja</span>
                         </span>
-                        <span class="text-[10px] font-bold text-blue-200">Selesai</span>
+                        <span class="text-[10px] font-bold {{ $checklist['pengalaman'] ? 'text-blue-200' : 'uppercase underline' }}">{{ $checklist['pengalaman'] ? 'Selesai' : 'Tambah' }}</span>
                     </a>
-                    <a class="flex items-center justify-between text-amber-200 hover:text-amber-100 font-semibold bg-white/10 px-2 py-1 rounded-lg" href="{{ route('mabu.profil') }}">
+                    <a class="flex items-center justify-between {{ $checklist['portofolio'] ? 'text-white/90 hover:text-white' : 'text-amber-200 hover:text-amber-100 font-semibold bg-white/10 px-2 py-1 rounded-lg' }}" href="{{ route('mabu.profil') }}">
                         <span class="flex items-center gap-2">
-                            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-300"></i>
-                            <span>Sertifikat &amp; Portofolio (Opsional)</span>
+                            <i data-lucide="{{ $checklist['portofolio'] ? 'check-circle' : 'alert-circle' }}" class="w-4 h-4 {{ $checklist['portofolio'] ? 'text-blue-200' : 'text-amber-300' }}"></i>
+                            <span>Tautan &amp; Portofolio (Opsional)</span>
                         </span>
-                        <span class="text-[10px] uppercase underline">+20%</span>
+                        <span class="text-[10px] font-bold {{ $checklist['portofolio'] ? 'text-blue-200' : 'uppercase underline' }}">{{ $checklist['portofolio'] ? 'Selesai' : 'Lengkapi' }}</span>
                     </a>
                 </div>
 
@@ -107,13 +131,19 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2">
-                    <span class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">3</span>
+                    <span class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">{{ $applicationCounts['active'] }}</span>
                     <span class="text-xs text-slate-500 font-medium">Lowongan diajukan</span>
                 </div>
             </div>
             <div class="mt-4 flex items-center gap-1.5 text-xs text-primary font-medium pt-3 border-t border-slate-100">
                 <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                <span class="truncate">2 sedang diproses, 1 wawancara</span>
+                <span class="truncate">
+                    @if ($applicationCounts['active'] > 0)
+                        {{ $applicationCounts['pending'] + $applicationCounts['reviewing'] }} diproses, {{ $applicationCounts['interview'] }} wawancara
+                    @else
+                        Belum ada lamaran aktif
+                    @endif
+                </span>
             </div>
         </div>
 
@@ -126,13 +156,19 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2">
-                    <span class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">1</span>
-                    <span class="text-xs text-slate-500 font-medium">Kontrak aktif</span>
+                    <span class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">{{ $applicationCounts['accepted'] }}</span>
+                    <span class="text-xs text-slate-500 font-medium">Lamaran diterima</span>
                 </div>
             </div>
-            <div class="mt-4 flex items-center gap-1.5 text-xs text-emerald-600 font-medium pt-3 border-t border-slate-100">
+            <div class="mt-4 flex items-center gap-1.5 text-xs {{ $acceptedApplication ? 'text-emerald-600' : 'text-slate-400' }} font-medium pt-3 border-t border-slate-100">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                <span class="truncate">Kopi Kenangan (Shift Sore)</span>
+                <span class="truncate">
+                    @if ($acceptedApplication && $acceptedApplication->jobPosting)
+                        {{ $acceptedApplication->jobPosting->company_label }} ({{ $acceptedApplication->jobPosting->title }})
+                    @else
+                        Belum ada pekerjaan aktif
+                    @endif
+                </span>
             </div>
         </div>
 
@@ -144,17 +180,30 @@
                         <i data-lucide="alarm-clock" class="w-4 h-4"></i>
                         <span>Jadwal Terdekat</span>
                     </span>
-                    <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full">HARI INI</span>
+                    @if ($nextSchedule)
+                        <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                            {{ $nextSchedule->day === $todayName ? 'HARI INI' : $nextSchedule->day }}
+                        </span>
+                    @endif
                 </div>
-                <h4 class="font-heading font-bold text-base text-slate-900 truncate">Shift Barista</h4>
-                <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                    <span class="truncate">Kopi Kenangan, Surabaya</span>
-                </p>
+                @if ($nextSchedule)
+                    <h4 class="font-heading font-bold text-base text-slate-900 truncate">{{ $nextSchedule->title }}</h4>
+                    <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                        <span class="truncate">{{ $nextSchedule->location ?: ucfirst($nextSchedule->category) }}</span>
+                    </p>
+                @else
+                    <h4 class="font-heading font-bold text-base text-slate-900 truncate">Belum ada jadwal</h4>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate">Tambahkan jadwal kuliah atau aktivitasmu</p>
+                @endif
             </div>
             <div class="mt-4 bg-blue-50 text-blue-800 text-xs font-semibold py-2 px-3 rounded-lg flex items-center justify-between gap-1">
-                <span class="truncate">16:00 - 20:00 WIB</span>
-                <span class="text-[11px] text-primary font-medium shrink-0">Mulai dlm 2 jam</span>
+                @if ($nextSchedule)
+                    <span class="truncate">{{ substr($nextSchedule->start_time, 0, 5) }} - {{ substr($nextSchedule->end_time, 0, 5) }} WIB</span>
+                    <span class="text-[11px] text-primary font-medium shrink-0">{{ ucfirst($nextSchedule->category) }}</span>
+                @else
+                    <a href="{{ route('mabu.jadwal') }}" class="text-primary hover:underline w-full text-center">Atur Jadwal Sekarang →</a>
+                @endif
             </div>
         </div>
     </section>
@@ -169,180 +218,80 @@
             <section class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-5" id="rekomendasi">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="font-heading font-extrabold text-lg text-slate-900">Rekomendasi Untukmu</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Disesuaikan otomatis dengan slot waktu luang setelah jam kuliah</p>
+                        <h3 class="font-heading font-extrabold text-lg text-slate-900">Lowongan Tersedia</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Lowongan terbaru dari mitra usaha terdaftar di MABU</p>
                     </div>
-                    <a class="text-xs font-semibold text-primary hover:underline flex items-center gap-1" href="#rekomendasi">
+                    <a class="text-xs font-semibold text-primary hover:underline flex items-center gap-1" href="{{ route('mabu.lowongan') }}">
                         <span>Lihat Semua</span>
                         <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </a>
                 </div>
 
                 <div class="space-y-4" id="recommendationList">
-                    <!-- KARTU 1 -->
-                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 hover:border-primary hover:shadow-md transition-all bg-white relative group">
-                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2 mb-1">
-                                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                                        <i data-lucide="zap" class="w-3 h-3 text-primary"></i>
-                                        Cocok 98% dengan jadwalmu
-                                    </span>
-                                    <span class="bg-slate-100 text-slate-600 text-[10px] font-semibold px-2 py-0.5 rounded-md">Warkop / Kafe</span>
+                    @forelse ($recommendedJobs as $job)
+                        <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 hover:border-primary hover:shadow-md transition-all bg-white relative group">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                                        @foreach ($job->tags as $tag)
+                                            <span class="{{ $tag['class'] }} text-[10px] font-semibold px-2 py-0.5 rounded-md">{{ $tag['label'] }}</span>
+                                        @endforeach
+                                    </div>
+                                    <h4 class="font-heading font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
+                                        {{ $job->title }}
+                                    </h4>
+                                    <p class="text-xs text-slate-600 font-medium mt-0.5">
+                                        {{ $job->company_label }}
+                                        @if ($job->location)
+                                            • <span class="text-slate-400">{{ $job->location }}</span>
+                                        @endif
+                                    </p>
                                 </div>
-                                <h4 class="font-heading font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
-                                    Barista &amp; Kasir Shift Malam
-                                </h4>
-                                <p class="text-xs text-slate-600 font-medium mt-0.5">
-                                    Warkop Titik Kumpul (Sukolilo) • <span class="text-slate-400">800m dari Kampus ITS Surabaya</span>
-                                </p>
+                                <div class="text-left sm:text-right shrink-0">
+                                    <span class="text-xs text-slate-400 block">Upah</span>
+                                    <span class="font-heading font-extrabold text-base text-primary">{{ $job->wage_label }}</span>
+                                    @if ($job->wage_unit)
+                                        <span class="text-[11px] text-slate-500 block">{{ $job->wage_unit }}</span>
+                                    @endif
+                                </div>
                             </div>
-                            <div class="text-left sm:text-right shrink-0">
-                                <span class="text-xs text-slate-400 block">Upah Bersih</span>
-                                <span class="font-heading font-extrabold text-base text-primary">Rp 175.000</span>
-                                <span class="text-[11px] text-slate-500 block">/ shift (5 jam)</span>
-                            </div>
-                        </div>
 
-                        <div class="mt-3.5 pt-3.5 border-t border-slate-100 text-xs text-slate-600 space-y-2">
-                            <p class="line-clamp-2 text-slate-600">
-                                <strong>Tugas &amp; Syarat:</strong> Meracik kopi seduh manual &amp; espresso, input kasir POS sederhana, ramah. Tersedia makan malam &amp; insentif tip harian.
-                            </p>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <div class="flex items-center gap-3 text-slate-500 text-[11px]">
-                                    <span class="flex items-center gap-1">
-                                        <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-primary"></i>
-                                        Kamis &amp; Jumat (18:00 - 23:00)
-                                    </span>
-                                    <span class="flex items-center gap-1 text-emerald-600 font-medium">
-                                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                                        UMKM Terverifikasi
-                                    </span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" class="px-3 py-1.5 text-slate-600 hover:text-slate-900 font-semibold rounded-lg hover:bg-slate-100 transition-colors"
-                                            onclick="openJobDetail('Barista &amp; Kasir Shift Malam', 'Warkop Titik Kumpul (Sukolilo)', 'Rp 175.000 / shift', 'Kamis &amp; Jumat (18:00 - 23:00)', 'Sukolilo, Surabaya (800m dari ITS)', 'Meracik minuman kopi sederhana, melayani kasir POS, menjaga kebersihan bar. Cocok untuk mahasiswa yang kuliah pagi-siang.')">
-                                        Lihat Detail
-                                    </button>
-                                    <button type="button" class="px-4 py-1.5 bg-primary hover:bg-blue-700 text-white font-semibold rounded-xl text-xs shadow-xs transition-transform active:scale-95 flex items-center gap-1"
-                                            onclick="applyJob('Barista &amp; Kasir Shift Malam', 'Warkop Titik Kumpul')">
-                                        <span>Lamar Cepat</span>
-                                        <i data-lucide="send" class="w-3 h-3"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- KARTU 2 -->
-                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 hover:border-primary hover:shadow-md transition-all bg-white relative group">
-                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2 mb-1">
-                                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                                        <i data-lucide="zap" class="w-3 h-3 text-primary"></i>
-                                        Cocok 95% dengan jadwalmu
-                                    </span>
-                                    <span class="bg-slate-100 text-slate-600 text-[10px] font-semibold px-2 py-0.5 rounded-md">Booth UMKM</span>
-                                </div>
-                                <h4 class="font-heading font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
-                                    Penjaga Booth Teh Solo Makmur
-                                </h4>
-                                <p class="text-xs text-slate-600 font-medium mt-0.5">
-                                    Teh Solo Makmur Gebang • <span class="text-slate-400">Jalan Gebang Putih (500m dari asrama ITS)</span>
-                                </p>
-                            </div>
-                            <div class="text-left sm:text-right shrink-0">
-                                <span class="text-xs text-slate-400 block">Upah Harian</span>
-                                <span class="font-heading font-extrabold text-base text-primary">Rp 120.000</span>
-                                <span class="text-[11px] text-slate-500 block">/ hari + bonus cup</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-3.5 pt-3.5 border-t border-slate-100 text-xs text-slate-600 space-y-2">
-                            <p class="line-clamp-2 text-slate-600">
-                                <strong>Tugas &amp; Syarat:</strong> Standby booth, melayani pembeli es teh jumbo, catat stok bahan cup. Waktu kerja fleksibel sore hari tidak bentrok kuliah.
-                            </p>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <div class="flex items-center gap-3 text-slate-500 text-[11px]">
-                                    <span class="flex items-center gap-1">
-                                        <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-primary"></i>
-                                        Senin - Rabu (16:30 - 20:30)
-                                    </span>
-                                    <span class="flex items-center gap-1 text-emerald-600 font-medium">
-                                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                                        Pencairan Harian
-                                    </span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" class="px-3 py-1.5 text-slate-600 hover:text-slate-900 font-semibold rounded-lg hover:bg-slate-100 transition-colors"
-                                            onclick="openJobDetail('Penjaga Booth Teh Solo Makmur', 'Teh Solo Makmur Gebang', 'Rp 120.000 / hari', 'Senin - Rabu (16:30 - 20:30)', 'Gebang Putih, Surabaya', 'Menjaga booth minuman teh viral, membuat racikan cup, melayani pembayaran QRIS/tunai. Ringan dan cocok untuk mahasiswa/pelajar.')">
-                                        Lihat Detail
-                                    </button>
-                                    <button type="button" class="px-4 py-1.5 bg-primary hover:bg-blue-700 text-white font-semibold rounded-xl text-xs shadow-xs transition-transform active:scale-95 flex items-center gap-1"
-                                            onclick="applyJob('Penjaga Booth Teh Solo Makmur', 'Teh Solo Makmur Gebang')">
-                                        <span>Lamar Cepat</span>
-                                        <i data-lucide="send" class="w-3 h-3"></i>
-                                    </button>
+                            <div class="mt-3.5 pt-3.5 border-t border-slate-100 text-xs text-slate-600 space-y-2">
+                                <p class="line-clamp-2 text-slate-600">{{ $job->description }}</p>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                    <div class="flex items-center gap-3 text-slate-500 text-[11px]">
+                                        <span class="flex items-center gap-1">
+                                            <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-primary"></i>
+                                            {{ \App\Models\JobPosting::TIME_SLOTS[$job->time_slot] ?? $job->time_slot }}
+                                        </span>
+                                        <span class="flex items-center gap-1 text-emerald-600 font-medium">
+                                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                            {{ \App\Models\JobPosting::CATEGORIES[$job->category] ?? $job->category }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" class="px-3 py-1.5 text-slate-600 hover:text-slate-900 font-semibold rounded-lg hover:bg-slate-100 transition-colors"
+                                                onclick="openJobDetail(@js(route('mabu.lowongan.lamar', $job)), @js($job->title), @js($job->company_label), @js($job->wage_label . ($job->wage_unit ? ' ' . $job->wage_unit : '')), @js(\App\Models\JobPosting::TIME_SLOTS[$job->time_slot] ?? $job->time_slot), @js($job->location ?: ($job->is_remote ? 'Remote' : 'Lokasi menyusul')), @js($job->description))">
+                                            Lihat Detail
+                                        </button>
+                                        <form method="POST" action="{{ route('mabu.lowongan.lamar', $job) }}" onsubmit="return confirm('Kirim lamaran untuk posisi {{ addslashes($job->title) }}?')">
+                                            @csrf
+                                            <button type="submit" class="px-4 py-1.5 bg-primary hover:bg-blue-700 text-white font-semibold rounded-xl text-xs shadow-xs transition-transform active:scale-95 flex items-center gap-1">
+                                                <span>Lamar Cepat</span>
+                                                <i data-lucide="send" class="w-3 h-3"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- KARTU 3 -->
-                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 hover:border-primary hover:shadow-md transition-all bg-white relative group">
-                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2 mb-1">
-                                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                                        <i data-lucide="zap" class="w-3 h-3 text-primary"></i>
-                                        Cocok 92% dengan jadwalmu
-                                    </span>
-                                    <span class="bg-indigo-100 text-indigo-700 text-[10px] font-semibold px-2 py-0.5 rounded-md">Usaha Rumahan / Olshop</span>
-                                </div>
-                                <h4 class="font-heading font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
-                                    Admin Packing &amp; Balas Chat Olshop
-                                </h4>
-                                <p class="text-xs text-slate-600 font-medium mt-0.5">
-                                    Dapur Bunda Snack &amp; Cookies • <span class="text-slate-400">Mulyorejo, Surabaya (1.8 km)</span>
-                                </p>
-                            </div>
-                            <div class="text-left sm:text-right shrink-0">
-                                <span class="text-xs text-slate-400 block">Kisaran Upah</span>
-                                <span class="font-heading font-extrabold text-base text-primary">Rp 150.000</span>
-                                <span class="text-[11px] text-slate-500 block">/ shift 4 jam</span>
-                            </div>
+                    @empty
+                        <div class="border border-dashed border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500 space-y-2">
+                            <i data-lucide="briefcase" class="w-8 h-8 text-slate-300 mx-auto"></i>
+                            <p class="font-semibold text-slate-700">Belum ada lowongan tersedia saat ini.</p>
+                            <p>Lowongan baru dari perusahaan mitra akan muncul di sini setelah dipublikasikan.</p>
                         </div>
-
-                        <div class="mt-3.5 pt-3.5 border-t border-slate-100 text-xs text-slate-600 space-y-2">
-                            <p class="line-clamp-2 text-slate-600">
-                                <strong>Tugas &amp; Syarat:</strong> Membantu packing pesanan kue kering shopee/tokopedia, tempel resi, balas chat pelanggan secara ramah. Lingkungan santai rumahan.
-                            </p>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <div class="flex items-center gap-3 text-slate-500 text-[11px]">
-                                    <span class="flex items-center gap-1">
-                                        <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-primary"></i>
-                                        Sabtu &amp; Minggu (09:00 - 13:00)
-                                    </span>
-                                    <span class="flex items-center gap-1 text-indigo-700 font-medium">
-                                        <i data-lucide="cookie" class="w-3.5 h-3.5"></i>
-                                        Dapat Snack Gratis
-                                    </span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" class="px-3 py-1.5 text-slate-600 hover:text-slate-900 font-semibold rounded-lg hover:bg-slate-100 transition-colors"
-                                            onclick="openJobDetail('Admin Packing &amp; Balas Chat Olshop', 'Dapur Bunda Snack &amp; Cookies', 'Rp 150.000 / shift', 'Sabtu &amp; Minggu (09:00 - 13:00)', 'Mulyorejo, Surabaya', 'Membantu pengemasan produk makanan ringan, print label alamat pengiriman, dan merespons pertanyaan pembeli online.')">
-                                        Lihat Detail
-                                    </button>
-                                    <button type="button" class="px-4 py-1.5 bg-primary hover:bg-blue-700 text-white font-semibold rounded-xl text-xs shadow-xs transition-transform active:scale-95 flex items-center gap-1"
-                                            onclick="applyJob('Admin Packing &amp; Balas Chat Olshop', 'Dapur Bunda Snack &amp; Cookies')">
-                                        <span>Lamar Cepat</span>
-                                        <i data-lucide="send" class="w-3 h-3"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </section>
 
@@ -351,16 +300,17 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h3 class="font-heading font-extrabold text-lg text-slate-900">Status Lamaran Terbaru</h3>
-                        <p class="text-xs text-slate-400">Pantau progres seleksi dan kontrak dari mitra usaha yang telah Anda lamar</p>
+                        <p class="text-xs text-slate-400">Pantau progres seleksi dari mitra usaha yang telah Anda lamar</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-xs text-slate-500">Filter status:</span>
                         <select class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 focus:outline-none focus:ring-1 focus:ring-primary" onchange="filterApplicationStatus(this.value)">
-                            <option value="semua">Semua (4)</option>
-                            <option value="Diterima">Diterima (1)</option>
-                            <option value="Wawancara">Wawancara (1)</option>
-                            <option value="Diproses">Diproses (1)</option>
-                            <option value="Dikirim">Dikirim (1)</option>
+                            <option value="semua">Semua ({{ $applicationCounts['total'] }})</option>
+                            <option value="accepted">Diterima ({{ $applicationCounts['accepted'] }})</option>
+                            <option value="interview">Wawancara ({{ $applicationCounts['interview'] }})</option>
+                            <option value="reviewing">Diproses ({{ $applicationCounts['reviewing'] }})</option>
+                            <option value="pending">Dikirim ({{ $applicationCounts['pending'] }})</option>
+                            <option value="rejected">Ditolak ({{ $applicationCounts['rejected'] }})</option>
                         </select>
                     </div>
                 </div>
@@ -377,70 +327,48 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100" id="applicationTableBody">
-                            <tr class="hover:bg-slate-50/70 transition-colors app-row" data-status="Diterima">
-                                <td class="py-3.5 px-2">
-                                    <div class="font-bold text-slate-900">Shift Barista</div>
-                                    <div class="text-[11px] text-slate-500">Kopi Kenangan (Klaska/Manyar)</div>
-                                </td>
-                                <td class="py-3.5 px-2 text-slate-600">12 Nov 2026</td>
-                                <td class="py-3.5 px-2 text-slate-600">Hari ini, 16:00 - 20:00</td>
-                                <td class="py-3.5 px-2 text-center">
-                                    <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Diterima
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-2 text-right">
-                                    <a class="text-primary hover:underline font-semibold" href="{{ route('mabu.dokumen') }}">Lihat Kontrak</a>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/70 transition-colors app-row" data-status="Wawancara">
-                                <td class="py-3.5 px-2">
-                                    <div class="font-bold text-slate-900">Staff Packing &amp; Sortir</div>
-                                    <div class="text-[11px] text-slate-500">Toko Berkah Sembako Surabaya</div>
-                                </td>
-                                <td class="py-3.5 px-2 text-slate-600">13 Nov 2026</td>
-                                <td class="py-3.5 px-2 text-slate-600">Sabtu, 08:00 - 12:00</td>
-                                <td class="py-3.5 px-2 text-center">
-                                    <span class="bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Wawancara
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-2 text-right">
-                                    <button type="button" class="text-primary hover:underline font-semibold" onclick="alert('Wawancara singkat via WhatsApp dengan Ibu Ratna besok pukul 10:00.')">Cek Jadwal</button>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/70 transition-colors app-row" data-status="Diproses">
-                                <td class="py-3.5 px-2">
-                                    <div class="font-bold text-slate-900">Crew Event Bazar Kampus</div>
-                                    <div class="text-[11px] text-slate-500">Surabaya Youth Fest (Event Organizer)</div>
-                                </td>
-                                <td class="py-3.5 px-2 text-slate-600">14 Nov 2026</td>
-                                <td class="py-3.5 px-2 text-slate-600">Minggu, 07:00 - 15:00</td>
-                                <td class="py-3.5 px-2 text-center">
-                                    <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Diproses
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-2 text-right">
-                                    <span class="text-slate-400">Review Profil</span>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/70 transition-colors app-row" data-status="Dikirim">
-                                <td class="py-3.5 px-2">
-                                    <div class="font-bold text-slate-900">Tutor Les Privat Matematika SMA</div>
-                                    <div class="text-[11px] text-slate-500">Bimbel Sahabat Prestasi Gebang</div>
-                                </td>
-                                <td class="py-3.5 px-2 text-slate-600">Hari ini</td>
-                                <td class="py-3.5 px-2 text-slate-600">Rabu &amp; Kamis (19:00 - 20:30)</td>
-                                <td class="py-3.5 px-2 text-center">
-                                    <span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Dikirim
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-2 text-right">
-                                    <button type="button" class="text-rose-500 hover:text-rose-700 font-semibold" onclick="cancelApp(this)">Batalkan</button>
-                                </td>
-                            </tr>
+                            @forelse ($applications as $app)
+                                @php
+                                    $job = $app->jobPosting;
+                                    $badge = $app->statusBadge();
+                                @endphp
+                                <tr class="hover:bg-slate-50/70 transition-colors app-row" data-status="{{ $app->status }}">
+                                    <td class="py-3.5 px-2">
+                                        <div class="font-bold text-slate-900">{{ $job?->title ?? 'Lowongan' }}</div>
+                                        <div class="text-[11px] text-slate-500">{{ $job?->company_label ?? 'Perusahaan' }}</div>
+                                    </td>
+                                    <td class="py-3.5 px-2 text-slate-600">
+                                        {{ $app->applied_at?->translatedFormat('d M Y') ?? '-' }}
+                                    </td>
+                                    <td class="py-3.5 px-2 text-slate-600">
+                                        {{ $job ? (\App\Models\JobPosting::TIME_SLOTS[$job->time_slot] ?? $job->time_slot) : '-' }}
+                                    </td>
+                                    <td class="py-3.5 px-2 text-center">
+                                        <span class="{{ $badge['bg'] }} text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span> {{ $app->statusLabel() }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3.5 px-2 text-right">
+                                        @if (in_array($app->status, [\App\Models\JobApplication::STATUS_PENDING, \App\Models\JobApplication::STATUS_REVIEWING], true))
+                                            <form method="POST" action="{{ route('mabu.lamaran.destroy', $app) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan lamaran ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-rose-500 hover:text-rose-700 font-semibold">Batalkan</button>
+                                            </form>
+                                        @elseif ($app->status === \App\Models\JobApplication::STATUS_INTERVIEW && $app->interview_notes)
+                                            <button type="button" class="text-primary hover:underline font-semibold" onclick="alert(@js($app->interview_notes))">Cek Jadwal</button>
+                                        @else
+                                            <span class="text-slate-400">{{ $app->statusLabel() }}</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-slate-400">
+                                        Belum ada lamaran yang diajukan. Jelajahi lowongan yang tersedia dan mulai melamar!
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -448,7 +376,7 @@
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                     <div class="flex items-center gap-2">
                         <i data-lucide="trending-up" class="w-4 h-4 text-primary"></i>
-                        <span>Aktivitas Lamaran Bulan Ini: <strong class="text-slate-800">4 lamaran diajukan</strong></span>
+                        <span>Aktivitas Lamaran Bulan Ini: <strong class="text-slate-800">{{ $applicationCounts['this_month'] }} lamaran diajukan</strong></span>
                     </div>
                 </div>
             </section>
@@ -462,7 +390,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="font-heading font-extrabold text-lg text-slate-900">Jadwal Minggu Ini</h3>
-                        <p class="text-xs text-slate-400">Kuliah vs Waktu Luang Kerja</p>
+                        <p class="text-xs text-slate-400">Kuliah, Kerja &amp; Aktivitas</p>
                     </div>
                     <button type="button" class="text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1 border border-blue-200/60" onclick="openModal('modalInputJadwal')">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -472,101 +400,64 @@
 
                 <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                     <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-md bg-slate-500 inline-block"></span> Jadwal Kuliah ITS
+                        <span class="w-3 h-3 rounded-md bg-slate-500 inline-block"></span> Kuliah
                     </span>
                     <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-md bg-primary inline-block"></span> Shift Kerja Part-Time
+                        <span class="w-3 h-3 rounded-md bg-primary inline-block"></span> Kerja Part-Time
                     </span>
                     <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-md bg-blue-50 border border-blue-300 inline-block"></span> Waktu Luang Siap Kerja
+                        <span class="w-3 h-3 rounded-md bg-blue-50 border border-blue-300 inline-block"></span> Reminder
                     </span>
                 </div>
 
                 <div class="space-y-2.5 text-xs">
-                    <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-colors">
-                        <div class="w-12 text-center shrink-0">
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">SEN</span>
-                            <span class="font-heading font-bold text-sm text-slate-800">17</span>
+                    @php $hasAnySchedule = $weeklySchedules->flatten()->isNotEmpty(); @endphp
+                    @if ($hasAnySchedule)
+                        @foreach (\App\Models\Schedule::DAYS as $day)
+                            @php
+                                $dayItems = $weeklySchedules->get($day, collect());
+                                $isToday = $day === $todayName;
+                            @endphp
+                            @if ($dayItems->isNotEmpty())
+                                <div class="flex items-center gap-3 p-2.5 rounded-xl {{ $isToday ? 'bg-blue-50/70 border border-blue-200 shadow-2xs' : 'hover:bg-slate-50 border border-transparent hover:border-slate-100' }} transition-colors">
+                                    <div class="w-16 text-center shrink-0">
+                                        <span class="block text-[10px] font-bold {{ $isToday ? 'text-blue-700' : 'text-slate-400' }} uppercase">
+                                            {{ mb_strtoupper(mb_substr($day, 0, 3)) }}{{ $isToday ? ' (HARI INI)' : '' }}
+                                        </span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+                                        @foreach ($dayItems as $item)
+                                            @php
+                                                $slotClass = match ($item->category) {
+                                                    'kerja'    => 'bg-primary text-white shadow-xs',
+                                                    'reminder' => 'bg-blue-50 border border-blue-200 text-blue-700',
+                                                    default    => 'bg-slate-100 border border-slate-200 text-slate-700',
+                                                };
+                                            @endphp
+                                            <div class="{{ $slotClass }} px-2.5 py-1 rounded-lg truncate">
+                                                <span class="font-bold">{{ substr($item->start_time, 0, 5) }} - {{ substr($item->end_time, 0, 5) }}</span>
+                                                {{ $item->title }}
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        @endforeach
+                    @else
+                        <div class="py-6 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+                            Belum ada jadwal tersimpan. Klik <strong>Input Jadwal</strong> untuk menambahkan.
                         </div>
-                        <div class="flex-1 grid grid-cols-2 gap-2">
-                            <div class="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg truncate">
-                                <span class="font-bold">08:00 - 12:00</span> Kuliah Basis Data
-                            </div>
-                            <div class="bg-blue-50 border border-blue-200 text-blue-700 px-2 py-1 rounded-lg truncate flex items-center justify-between">
-                                <span><strong>13:00 - 21:00</strong> Waktu Luang</span>
-                                <i data-lucide="check" class="w-3 h-3 text-primary"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-colors">
-                        <div class="w-12 text-center shrink-0">
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">SEL</span>
-                            <span class="font-heading font-bold text-sm text-slate-800">18</span>
-                        </div>
-                        <div class="flex-1 grid grid-cols-2 gap-2">
-                            <div class="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg truncate">
-                                <span class="font-bold">09:00 - 15:00</span> Kuliah Praktikum
-                            </div>
-                            <div class="bg-blue-50 border border-blue-200 text-blue-700 px-2 py-1 rounded-lg truncate flex items-center justify-between">
-                                <span><strong>16:00 - 21:00</strong> Waktu Luang</span>
-                                <i data-lucide="check" class="w-3 h-3 text-primary"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 transition-colors shadow-2xs">
-                        <div class="w-12 text-center shrink-0">
-                            <span class="block text-[10px] font-bold text-blue-700 uppercase">RAB (HARI INI)</span>
-                            <span class="font-heading font-bold text-sm text-blue-800">19</span>
-                        </div>
-                        <div class="flex-1 grid grid-cols-2 gap-2">
-                            <div class="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg truncate">
-                                <span class="font-bold">08:00 - 12:00</span> Kuliah Jaringan
-                            </div>
-                            <div class="bg-primary text-white px-2 py-1 rounded-lg truncate shadow-xs">
-                                <span class="font-bold">16:00 - 20:00</span> Shift Kopi Kenangan
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-colors">
-                        <div class="w-12 text-center shrink-0">
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">KAM</span>
-                            <span class="font-heading font-bold text-sm text-slate-800">20</span>
-                        </div>
-                        <div class="flex-1 grid grid-cols-2 gap-2">
-                            <div class="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg truncate">
-                                <span class="font-bold">10:00 - 14:00</span> Kuliah Algo
-                            </div>
-                            <div class="bg-blue-50 border border-blue-200 text-blue-700 px-2 py-1 rounded-lg truncate flex items-center justify-between">
-                                <span><strong>15:00 - 22:00</strong> Waktu Luang</span>
-                                <i data-lucide="check" class="w-3 h-3 text-primary"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/60 border border-slate-100 text-slate-600">
-                        <div class="w-12 text-center shrink-0">
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">SAB-MIN</span>
-                            <span class="font-heading font-bold text-sm text-slate-700">22-23</span>
-                        </div>
-                        <div class="flex-1 text-xs">
-                            <span class="bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded text-[11px]">Full Weekend Bebas Kuliah</span>
-                            <span class="text-slate-500 ml-1.5">Siap ambil shift harian/event crew</span>
-                        </div>
-                    </div>
+                    @endif
                 </div>
 
-                <div class="pt-2 flex items-center justify-between border-t border-slate-100">
-                    <span class="text-xs text-slate-500">Sinkronisasi Google Calendar: <strong>Aktif</strong></span>
+                <div class="pt-2 flex items-center justify-end border-t border-slate-100">
                     <a href="{{ route('mabu.jadwal') }}" class="text-xs font-semibold text-primary hover:underline">
                         Kelola Kalender Lengkap →
                     </a>
                 </div>
             </section>
 
-            <!-- GENERATE CV OTOMATIS -->
+            <!-- RINGKASAN PROFIL / CV -->
             <section class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4" id="generateCV">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -574,44 +465,37 @@
                             <i data-lucide="file-badge" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="font-heading font-bold text-base text-slate-900">CV Otomatis MABU</h3>
-                            <p class="text-[11px] text-slate-400">Generate CV instan dari profil &amp; keahlianmu</p>
+                            <h3 class="font-heading font-bold text-base text-slate-900">Profil Pelamar MABU</h3>
+                            <p class="text-[11px] text-slate-400">Digunakan otomatis saat melamar ke mitra usaha</p>
                         </div>
                     </div>
-                    <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full">SIAP DOWNLOAD</span>
+                    <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $completeness }}% LENGKAP</span>
                 </div>
 
                 <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex items-center gap-4">
                     <div class="w-16 h-20 bg-white rounded-lg border border-slate-300 shadow-2xs flex flex-col items-center justify-center p-2 text-center shrink-0">
                         <div class="w-6 h-6 rounded-full bg-blue-100 text-primary flex items-center justify-center text-[10px] font-bold mb-1">
-                            AC
+                            {{ $initials }}
                         </div>
                         <div class="w-8 h-1 bg-slate-300 rounded mb-1"></div>
                         <div class="w-10 h-1 bg-slate-200 rounded"></div>
                     </div>
-                    <div class="space-y-1 text-xs">
-                        <p class="font-bold text-slate-800">CV Andika Candra - Edisi Part-Time.pdf</p>
-                        <p class="text-slate-500 text-[11px]">Format: ATS-Friendly Ramah UMKM • Diperbarui hari ini</p>
-                        <div class="flex items-center gap-2 pt-1">
-                            <span class="text-[10px] text-slate-400">Template:</span>
-                            <select class="text-[11px] bg-white border border-slate-200 rounded px-1.5 py-0.5 font-medium text-slate-700" id="cvTemplateSelect">
-                                <option value="modern">Modern F&amp;B &amp; Retail</option>
-                                <option value="minimalist">Minimalis Kasir/Booth</option>
-                                <option value="akademik">Akademik &amp; Tutor</option>
-                            </select>
-                        </div>
+                    <div class="space-y-1 text-xs min-w-0">
+                        <p class="font-bold text-slate-800 truncate">{{ $user->name }}</p>
+                        <p class="text-slate-500 text-[11px] truncate">{{ $user->email }} • {{ $user->phone }}</p>
+                        <p class="text-slate-500 text-[11px] truncate">{{ $dataDiri?->campus ?: 'Belum mengisi asal kampus/sekolah' }}</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" class="w-full py-2 px-3 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5" onclick="previewCVModal()">
-                        <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-400"></i>
-                        <span>Preview CV</span>
-                    </button>
-                    <button type="button" class="w-full py-2 px-3 rounded-xl bg-primary hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-transform active:scale-95 flex items-center justify-center gap-1.5" onclick="downloadCVDummy()">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                        <span>Download PDF</span>
-                    </button>
+                    <a href="{{ route('mabu.profil.data-diri') }}" class="w-full py-2 px-3 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5">
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <span>Data Diri</span>
+                    </a>
+                    <a href="{{ route('mabu.profil.pengalaman') }}" class="w-full py-2 px-3 rounded-xl bg-primary hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-transform active:scale-95 flex items-center justify-center gap-1.5">
+                        <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                        <span>Pengalaman</span>
+                    </a>
                 </div>
             </section>
         </div>
@@ -629,7 +513,7 @@
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
         <div class="flex items-start justify-between border-b border-slate-100 pb-4">
             <div>
-                <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-block mb-1.5">PART-TIME FLEKSIBEL</span>
+                <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-block mb-1.5">DETAIL LOWONGAN</span>
                 <h3 class="font-heading font-extrabold text-xl text-slate-900" id="modalJobTitle">Judul Pekerjaan</h3>
                 <p class="text-xs text-slate-500 font-medium" id="modalJobCompany">Nama Usaha / Mitra</p>
             </div>
@@ -640,7 +524,7 @@
 
         <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
             <div>
-                <span class="text-slate-400 block text-[10px] uppercase font-semibold">Estimasi Upah</span>
+                <span class="text-slate-400 block text-[10px] uppercase font-semibold">Upah</span>
                 <span class="font-bold text-primary text-sm" id="modalJobWage">Rp 0</span>
             </div>
             <div>
@@ -658,18 +542,17 @@
                 <h4 class="font-bold text-slate-900 mb-1">Deskripsi Pekerjaan &amp; Persyaratan:</h4>
                 <p class="leading-relaxed text-slate-600" id="modalJobDesc">Deskripsi lengkap tugas dan lingkungan kerja.</p>
             </div>
-            <div class="bg-blue-50 text-blue-900 p-3 rounded-xl border border-blue-100 flex items-center gap-2">
-                <i data-lucide="sparkles" class="w-5 h-5 text-primary shrink-0"></i>
-                <span class="text-[11px]">Sistem MABU telah memverifikasi bahwa shift ini <strong>100% tidak bertabrakan</strong> dengan jadwal kuliah aktif Andika di ITS.</span>
-            </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
             <button type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50" onclick="closeModal('modalJobDetail')">Tutup</button>
-            <button type="button" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs shadow-md flex items-center gap-1.5" onclick="applyFromModal()">
-                <span>Kirim Lamaran Sekarang</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
+            <form id="modalApplyForm" method="POST" action="#">
+                @csrf
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs shadow-md flex items-center gap-1.5">
+                    <span>Kirim Lamaran Sekarang</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
         </div>
     </div>
 </div>
@@ -682,92 +565,58 @@
                 <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
                     <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                 </div>
-                <h3 class="font-heading font-bold text-base text-slate-900">Input Jadwal Kuliah / Sekolah</h3>
+                <h3 class="font-heading font-bold text-base text-slate-900">Input Jadwal Kuliah / Aktivitas</h3>
             </div>
             <button type="button" class="text-slate-400 hover:text-slate-600 p-1" onclick="closeModal('modalInputJadwal')">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
         <p class="text-xs text-slate-500">
-            Masukkan slot kuliah atau jam sekolah Anda agar slot waktu luang dapat terdeteksi secara presisi.
+            Masukkan slot kuliah atau aktivitas Anda agar jadwal kerja tidak bentrok.
         </p>
-        <form class="space-y-3 text-xs" onsubmit="handleSaveJadwal(event)">
+        <form id="quickScheduleForm" class="space-y-3 text-xs" onsubmit="handleSaveJadwal(event)">
             <div>
-                <label class="block font-semibold text-slate-700 mb-1">Mata Kuliah / Keterangan</label>
-                <input class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Contoh: Pemrograman Web Lanjut" required type="text">
+                <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
+                <select name="category" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary">
+                    <option value="kuliah">Kuliah / Sekolah</option>
+                    <option value="kerja">Kerja Part-Time</option>
+                    <option value="reminder">Reminder</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Mata Kuliah / Aktivitas</label>
+                <input name="title" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Contoh: Pemrograman Web Lanjut" required type="text">
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Hari</label>
-                    <select class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary">
-                        <option>Senin</option>
-                        <option>Selasa</option>
-                        <option>Rabu</option>
-                        <option>Kamis</option>
-                        <option>Jumat</option>
-                        <option>Sabtu</option>
+                    <select name="day" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary">
+                        @foreach (\App\Models\Schedule::DAYS as $dayOption)
+                            <option value="{{ $dayOption }}">{{ $dayOption }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Lokasi Kampus</label>
-                    <input class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" type="text" value="Gedung Informatika ITS">
+                    <label class="block font-semibold text-slate-700 mb-1">Lokasi</label>
+                    <input name="location" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" type="text" placeholder="Opsional">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Jam Mulai</label>
-                    <input class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" type="time" value="08:00">
+                    <input name="start_time" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" type="time" value="08:00" required>
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Jam Selesai</label>
-                    <input class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" type="time" value="11:30">
+                    <input name="end_time" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-primary" type="time" value="11:30" required>
                 </div>
             </div>
+            <p id="scheduleErrorMsg" class="text-rose-600 text-[11px] hidden"></p>
             <div class="pt-2 flex items-center justify-end gap-2">
                 <button type="button" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-semibold hover:bg-slate-50" onclick="closeModal('modalInputJadwal')">Batal</button>
                 <button type="submit" class="px-4 py-2 bg-primary hover:bg-blue-700 text-white rounded-xl font-bold">Simpan Jadwal</button>
             </div>
         </form>
-    </div>
-</div>
-
-<!-- MODAL: KELENGKAPAN PROFIL -->
-<div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="modalEditProfil">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 class="font-heading font-bold text-base text-slate-900">Kelola Data Profil &amp; Keahlian</h3>
-            <button type="button" class="text-slate-400 hover:text-slate-600 p-1" onclick="closeModal('modalEditProfil')">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-        <div class="space-y-3 text-xs">
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap</label>
-                <input class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800" type="text" value="Andika Candra">
-            </div>
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1">Asal Sekolah / Kampus</label>
-                <input class="w-full border border-slate-200 rounded-xl px-3 py-2 text-slate-800" type="text" value="Institut Teknologi Sepuluh Nopember (ITS) Surabaya">
-            </div>
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1">Ringkasan Pengalaman Kerja Part-Time</label>
-                <textarea class="w-full border border-slate-200 rounded-xl p-3 text-slate-800" rows="2">Barista paruh waktu selama 6 bulan di Warkop Mbois Manyar, terbiasa kasir POS &amp; menjaga kebersihan stan.</textarea>
-            </div>
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1">Pilihan Keahlian (Pilih Minat Anda)</label>
-                <div class="flex flex-wrap gap-1.5 pt-1">
-                    <span class="bg-blue-50 border border-blue-300 text-blue-800 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">✓ Barista &amp; Racik Kopi</span>
-                    <span class="bg-blue-50 border border-blue-300 text-blue-800 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">✓ Kasir &amp; Point of Sales</span>
-                    <span class="bg-blue-50 border border-blue-300 text-blue-800 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">✓ Packing Olshop</span>
-                    <span class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">+ Desain Banner Promosi</span>
-                    <span class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">+ Penjaga Stand Makanan</span>
-                </div>
-            </div>
-        </div>
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button type="button" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-semibold text-xs" onclick="closeModal('modalEditProfil')">Batal</button>
-            <button type="button" class="px-4 py-2 bg-primary hover:bg-blue-700 text-white rounded-xl font-bold text-xs" onclick="saveProfilSuccess()">Simpan Perubahan</button>
-        </div>
     </div>
 </div>
 @endsection
@@ -780,10 +629,8 @@
         }
     });
 
-    let currentJobApplying = {};
-
-    function openJobDetail(title, company, wage, schedule, location, desc) {
-        currentJobApplying = { title, company, wage, schedule, location, desc };
+    function openJobDetail(applyUrl, title, company, wage, schedule, location, desc) {
+        document.getElementById('modalApplyForm').action = applyUrl;
         document.getElementById('modalJobTitle').textContent = title;
         document.getElementById('modalJobCompany').textContent = company;
         document.getElementById('modalJobWage').textContent = wage;
@@ -793,62 +640,10 @@
         openModal('modalJobDetail');
     }
 
-    function applyJob(title, company) {
-        const confirmApply = confirm(`Kirimkan lamaran cepat untuk posisi "${title}" di ${company} menggunakan profil terverifikasi Andika Candra?`);
-        if (confirmApply) {
-            addApplicationToTable(title, company);
-            alert(`Lamaran untuk ${title} berhasil dikirim ke pemilik usaha! Pantau statusnya di tabel Status Lamaran.`);
-        }
-    }
-
-    function applyFromModal() {
-        closeModal('modalJobDetail');
-        applyJob(currentJobApplying.title, currentJobApplying.company);
-    }
-
-    function addApplicationToTable(title, company) {
-        const tableBody = document.getElementById('applicationTableBody');
-        const newRow = document.createElement('tr');
-        newRow.className = "hover:bg-slate-50/70 transition-colors app-row";
-        newRow.setAttribute('data-status', 'Dikirim');
-        newRow.innerHTML = `
-            <td class="py-3.5 px-2">
-                <div class="font-bold text-slate-900">${title}</div>
-                <div class="text-[11px] text-slate-500">${company}</div>
-            </td>
-            <td class="py-3.5 px-2 text-slate-600">Baru saja</td>
-            <td class="py-3.5 px-2 text-slate-600">Sesuai Waktu Luang</td>
-            <td class="py-3.5 px-2 text-center">
-                <span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Dikirim
-                </span>
-            </td>
-            <td class="py-3.5 px-2 text-right">
-                <button type="button" onclick="cancelApp(this)" class="text-rose-500 hover:text-rose-700 font-semibold">Batalkan</button>
-            </td>
-        `;
-        tableBody.prepend(newRow);
-    }
-
-    function cancelApp(btn) {
-        if (confirm('Apakah Anda yakin ingin membatalkan lamaran ini?')) {
-            btn.closest('tr').remove();
-        }
-    }
-
     function filterApplicationStatus(status) {
         document.querySelectorAll('.app-row').forEach(row => {
             row.style.display = (status === 'semua' || row.getAttribute('data-status') === status) ? '' : 'none';
         });
-    }
-
-    function previewCVModal() {
-        const template = document.getElementById('cvTemplateSelect').value;
-        alert(`Membuka Pratinjau CV Interaktif (Template: ${template.toUpperCase()}) untuk Andika Candra.`);
-    }
-
-    function downloadCVDummy() {
-        alert('Membuat dan mengunduh berkas "CV_Andika_Candra_MABU.pdf" langsung dari data profil...');
     }
 
     function openModal(id) {
@@ -864,15 +659,45 @@
         if (modal) modal.classList.add('hidden');
     }
 
-    function handleSaveJadwal(e) {
+    async function handleSaveJadwal(e) {
         e.preventDefault();
-        closeModal('modalInputJadwal');
-        alert('Jadwal kuliah baru berhasil disimpan! Slot waktu luang Anda telah diperbarui secara otomatis.');
-    }
+        const form = e.target;
+        const errEl = document.getElementById('scheduleErrorMsg');
+        errEl.classList.add('hidden');
 
-    function saveProfilSuccess() {
-        closeModal('modalEditProfil');
-        alert('Data profil dan keahlian berhasil diperbarui!');
+        const payload = {
+            category: form.category.value,
+            title: form.title.value,
+            day: form.day.value,
+            location: form.location.value || null,
+            start_time: form.start_time.value,
+            end_time: form.end_time.value,
+        };
+
+        try {
+            const res = await fetch(@json(route('mabu.schedule.store')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': @json(csrf_token()),
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                const firstError = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Gagal menyimpan jadwal.');
+                errEl.textContent = firstError;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            window.location.reload();
+        } catch (err) {
+            errEl.textContent = 'Terjadi kesalahan jaringan. Silakan coba lagi.';
+            errEl.classList.remove('hidden');
+        }
     }
 </script>
 @endpush

@@ -29,6 +29,40 @@ class ProfilController extends Controller
         ]);
     }
 
+    /** Simpan ringkasan minat & tautan profil. */
+    public function update(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'interests'     => ['nullable', 'array', 'max:10'],
+            'interests.*'   => ['string', 'max:50'],
+            'linkedin_url'  => ['nullable', 'url', 'max:255'],
+            'instagram_url' => ['nullable', 'url', 'max:255'],
+            'portfolio_url' => ['nullable', 'url', 'max:255'],
+            'custom_urls'   => ['nullable', 'array', 'max:5'],
+            'custom_urls.*' => ['nullable', 'url', 'max:255'],
+        ]);
+
+        $customUrls = collect($data['custom_urls'] ?? [])
+            ->filter(fn ($url) => filled($url))
+            ->values()
+            ->all();
+
+        $request->user()->profile()->updateOrCreate(
+            ['user_id' => $request->user()->id],
+            [
+                'interests'     => $data['interests'] ?? [],
+                'linkedin_url'  => $data['linkedin_url'] ?? null,
+                'instagram_url' => $data['instagram_url'] ?? null,
+                'portfolio_url' => $data['portfolio_url'] ?? null,
+                'custom_urls'   => $customUrls,
+            ]
+        );
+
+        return redirect()
+            ->route('mabu.profil')
+            ->with('success', 'Profil berhasil diperbarui.');
+    }
+
     /** Form "Data Diri Lengkap". */
     public function dataDiri(Request $request): View
     {

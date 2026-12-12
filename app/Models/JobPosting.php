@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JobPosting extends Model
 {
@@ -21,6 +22,18 @@ class JobPosting extends Model
         'part-time' => 'Paruh Waktu (Part-Time)',
         'harian'    => 'Harian / Kasual Event',
         'magang'    => 'Magang UMKM',
+    ];
+
+    public const STATUS_DRAFT     = 'draft';
+    public const STATUS_PUBLISHED = 'published';
+    public const STATUS_CLOSED    = 'closed';
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUSES = [
+        self::STATUS_DRAFT,
+        self::STATUS_PUBLISHED,
+        self::STATUS_CLOSED,
+        self::STATUS_COMPLETED,
     ];
 
     public const TIME_SLOTS = [
@@ -56,6 +69,11 @@ class JobPosting extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(JobApplication::class);
     }
 
     /** Hanya lowongan yang sudah dipublikasikan perusahaan. */

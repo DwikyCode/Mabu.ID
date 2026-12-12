@@ -46,8 +46,13 @@ class LowonganController extends Controller
         };
         $query->orderByDesc('id');
 
+        $appliedJobIds = $request->user()
+            ? $request->user()->jobApplications()->pluck('job_posting_id')->all()
+            : [];
+
         return view('mabu.lowongan', [
-            'jobs'   => $query->paginate(self::PER_PAGE)->withQueryString(),
+            'jobs'          => $query->paginate(self::PER_PAGE)->withQueryString(),
+            'appliedJobIds' => $appliedJobIds,
             // Jumlah lowongan per bidang untuk angka di panel filter
             'counts' => JobPosting::published()
                 ->selectRaw('category, count(*) as total')
