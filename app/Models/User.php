@@ -121,4 +121,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(JobApplication::class);
     }
+
+    public function usaha(): HasOne
+    {
+        return $this->hasOne(Usaha::class);
+    }
+
+    public function profilUsaha(): HasOne
+    {
+        return $this->hasOne(ProfilUsaha::class);
+    }
 }

@@ -52,6 +52,8 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
 Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusahaan.')->group(function () {
     Route::get('/dashboard', [PerusahaanController::class, 'dashboard'])->name('dashboard');
     Route::get('/profil', [PerusahaanController::class, 'profil'])->name('profil');
+    Route::get('/informasi-perusahaan', [PerusahaanController::class, 'informasiPerusahaan'])->name('informasi-perusahaan');
+    Route::put('/informasi-perusahaan', [PerusahaanController::class, 'updateInformasiPerusahaan'])->name('informasi-perusahaan.update');
     Route::get('/lowongan', [PerusahaanController::class, 'lowonganIndex'])->name('lowongan.index');
     Route::get('/lowongan/create', [PerusahaanController::class, 'lowonganCreate'])->name('lowongan.create');
     Route::post('/lowongan', [PerusahaanController::class, 'lowonganStore'])->name('lowongan.store');

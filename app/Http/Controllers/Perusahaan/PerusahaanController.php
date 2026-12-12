@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Perusahaan;
 use App\Http\Controllers\Controller;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
+use App\Models\ProfilUsaha;
+use App\Models\Usaha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -51,6 +54,73 @@ class PerusahaanController extends Controller
     public function profil(): View
     {
         return view('mabu.profil-perusahaan');
+    }
+
+    public function informasiPerusahaan(): View
+    {
+        return view('mabu.informasi-perusahaan');
+    }
+
+    public function updateInformasiPerusahaan(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'nama_usaha'    => ['required', 'string', 'max:100'],
+            'jenis_usaha'   => ['required', Rule::in(array_keys(Usaha::JENIS_USAHA))],
+            'alamat'        => ['required', 'string', 'max:150'],
+            'deskripsi'     => ['nullable', 'string', 'max:500'],
+            'logo'          => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'bidang_usaha'  => ['nullable', 'array', 'max:5'],
+            'bidang_usaha.*' => ['string', 'max:50'],
+            'instagram_url' => ['nullable', 'url', 'max:255'],
+            'website_url'   => ['nullable', 'url', 'max:255'],
+            'custom_urls'   => ['nullable', 'array', 'max:3'],
+            'custom_urls.*' => ['nullable', 'url', 'max:255'],
+        ]);
+
+        $usahaAttributes = [
+            'nama_usaha'  => $data['nama_usaha'],
+            'jenis_usaha' => $data['jenis_usaha'],
+            'alamat'      => $data['alamat'],
+            'deskripsi'   => $data['deskripsi'] ?? null,
+        ];
+
+        if ($request->hasFile('logo')) {
+            $oldLogo = $user->usaha?->logo_path;
+            if ($oldLogo) {
+                Storage::disk('public')->delete($oldLogo);
+            }
+            $usahaAttributes['logo_path'] = $request->file('logo')->store('logos', 'public');
+        }
+
+        $customUrls = collect($data['custom_urls'] ?? [])
+            ->filter(fn ($url) => filled($url))
+            ->values()
+            ->all();
+
+        $bidangUsaha = collect($data['bidang_usaha'] ?? [])
+            ->filter(fn ($item) => filled($item))
+            ->values()
+            ->all();
+
+        DB::transaction(function () use ($user, $usahaAttributes, $data, $bidangUsaha, $customUrls) {
+            Usaha::updateOrCreate(['user_id' => $user->id], $usahaAttributes);
+
+            ProfilUsaha::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'bidang_usaha'  => $bidangUsaha,
+                    'instagram_url' => $data['instagram_url'] ?? null,
+                    'website_url'   => $data['website_url'] ?? null,
+                    'custom_urls'   => $customUrls,
+                ]
+            );
+        });
+
+        return redirect()
+            ->route('perusahaan.informasi-perusahaan')
+            ->with('success', 'Informasi perusahaan berhasil disimpan.');
     }
 
     public function lowonganIndex(Request $request): View
