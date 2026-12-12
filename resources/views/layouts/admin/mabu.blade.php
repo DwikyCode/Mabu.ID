@@ -87,22 +87,31 @@
             ->implode('') ?: 'AD';
     @endphp
 
+    <!-- BACKDROP SIDEBAR MOBILE -->
+    <div id="adminSidebarBackdrop" onclick="closeAdminSidebar()" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+
     <!-- SIDEBAR KIRI ADMIN -->
-    <aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-lowest z-50 hidden lg:flex flex-col justify-between border-r border-slate-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div class="flex flex-col">
+    <aside id="adminSidebar" class="fixed left-0 top-0 h-screen w-72 bg-surface-container-lowest z-50 flex flex-col justify-between border-r border-slate-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div class="flex flex-col overflow-y-auto">
             <!-- Brand Logo -->
-            <a href="{{ route('admin.main') }}" class="px-6 pt-6 pb-4 flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm">
-                    <span class="material-symbols-outlined text-[24px]">bolt</span>
-                </div>
-                <div class="flex flex-col">
-                    <div class="flex items-center gap-0.5">
-                        <span class="font-heading text-lg font-extrabold text-ink tracking-tight">MABU</span>
-                        <span class="font-heading text-lg font-extrabold text-primary">.</span>
+            <div class="px-6 pt-6 pb-4 flex items-center justify-between gap-2">
+                <a href="{{ route('admin.main') }}" class="flex items-center gap-2.5">
+                    <div class="w-11 h-11 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm shrink-0">
+                        <span class="material-symbols-outlined text-[24px]">bolt</span>
                     </div>
-                    <span class="font-heading text-[11px] font-bold uppercase tracking-wider text-outline">ADMIN PORTAL</span>
-                </div>
-            </a>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-0.5">
+                            <span class="font-heading text-lg font-extrabold text-ink tracking-tight">MABU</span>
+                            <span class="font-heading text-lg font-extrabold text-primary">.</span>
+                        </div>
+                        <span class="font-heading text-[11px] font-bold uppercase tracking-wider text-outline">ADMIN PORTAL</span>
+                    </div>
+                </a>
+                <button type="button" onclick="closeAdminSidebar()" aria-label="Tutup menu"
+                        class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
 
             <!-- Menu Navigasi Sidebar Admin -->
             <div class="px-4 py-2">
@@ -159,26 +168,29 @@
     <div class="lg:pl-72 flex flex-col min-h-screen">
         <!-- TOPBAR -->
         <header class="sticky top-0 z-40 h-16 bg-surface-container-lowest/85 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between border-b border-slate-200/70">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button type="button" onclick="openAdminSidebar()" aria-label="Buka menu sidebar"
+                        class="lg:hidden p-2 -ml-1 rounded-xl text-slate-600 hover:bg-surface-container-high hover:text-ink transition-colors">
+                    <span class="material-symbols-outlined text-[24px]">menu</span>
+                </button>
                 <a href="{{ route('admin.main') }}" class="flex lg:hidden items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">bolt</span>
                     </div>
                     <span class="font-heading font-extrabold text-base text-ink">MABU ADMIN</span>
                 </a>
-                <nav class="flex lg:hidden items-center gap-2 text-xs font-semibold">
+                <nav class="hidden sm:flex lg:hidden items-center gap-2 text-xs font-semibold">
                     <a href="{{ route('admin.kelola-user') }}" class="px-2.5 py-1 rounded-lg {{ request()->routeIs('admin.kelola-user*') ? 'bg-primary-light text-primary' : 'text-slate-600' }}">User</a>
                     <a href="{{ route('admin.kelola-perusahaan') }}" class="px-2.5 py-1 rounded-lg {{ request()->routeIs('admin.kelola-perusahaan*') ? 'bg-primary-light text-primary' : 'text-slate-600' }}">Perusahaan</a>
                 </nav>
             </div>
 
             <div class="flex items-center gap-3">
-                <a href="{{ route('admin.profil') }}"
-                   class="flex items-center gap-2 px-2.5 py-1.5 rounded-full transition {{ request()->routeIs('admin.profil*') ? 'bg-surface-container-high text-primary' : 'hover:bg-slate-100 text-ink' }}">
-                    <div class="w-7 h-7 rounded-full bg-primary text-white font-heading font-bold text-[11px] flex items-center justify-center">
+                <a href="{{ route('admin.profil') }}" title="Profil Admin" aria-label="Profil Admin"
+                   class="flex items-center justify-center p-1 rounded-full transition {{ request()->routeIs('admin.profil*') ? 'ring-2 ring-primary/30 bg-surface-container-high' : 'hover:bg-slate-100' }}">
+                    <div class="w-8 h-8 rounded-full bg-primary text-white font-heading font-bold text-xs flex items-center justify-center">
                         {{ $initials }}
                     </div>
-                    <span class="text-xs font-semibold">Profil</span>
                 </a>
             </div>
         </header>
@@ -189,6 +201,29 @@
         </main>
     </div>
 
+    <script>
+        function openAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+        }
+
+        function closeAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAdminSidebar();
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

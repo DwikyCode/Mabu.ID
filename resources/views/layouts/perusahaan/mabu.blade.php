@@ -110,21 +110,30 @@
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased">
 
+    {{-- Backdrop Sidebar Mobile --}}
+    <div id="companySidebarBackdrop" onclick="closeCompanySidebar()" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+
     {{-- Sidebar Navigasi Perusahaan --}}
-    <aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between p-space-lg">
-        <div class="flex flex-col gap-space-lg">
+    <aside id="companySidebar" class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between p-space-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div class="flex flex-col gap-space-lg overflow-y-auto">
             {{-- Brand Logo MABU Mitra UMKM --}}
-            <div class="flex items-center gap-space-sm px-space-xs">
-                <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">school</span>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <div class="flex items-center gap-space-xs">
-                        <span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface leading-none">MABU</span>
-                        <span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold border border-brand-100 whitespace-nowrap leading-none">MITRA UMKM</span>
+            <div class="flex items-center justify-between gap-space-sm px-space-xs">
+                <div class="flex items-center gap-space-sm">
+                    <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
+                        <span class="material-symbols-outlined text-[24px]">school</span>
                     </div>
-                    <span class="font-body-xs text-body-xs text-text-faint-light leading-tight">Portal Partner Kerja Fleksibel</span>
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center gap-space-xs">
+                            <span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface leading-none">MABU</span>
+                            <span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold border border-brand-100 whitespace-nowrap leading-none">MITRA UMKM</span>
+                        </div>
+                        <span class="font-body-xs text-body-xs text-text-faint-light leading-tight">Portal Partner Kerja Fleksibel</span>
+                    </div>
                 </div>
+                <button type="button" onclick="closeCompanySidebar()" aria-label="Tutup menu"
+                        class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-on-surface transition-colors shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
             </div>
 
             {{-- Menu Utama Flowchart POV Perusahaan --}}
@@ -184,11 +193,21 @@
     </aside>
 
     {{-- Area Konten Utama --}}
-    <div class="pl-72">
+    <div class="lg:pl-72">
         {{-- Top Header Bar --}}
-        <header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-xl">
-            <div class="flex items-center gap-space-md flex-1 max-w-md">
-                <div class="relative w-full">
+        <header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-4 sm:px-space-xl gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-space-md flex-1 max-w-md">
+                <button type="button" onclick="openCompanySidebar()" aria-label="Buka menu sidebar"
+                        class="lg:hidden p-2 -ml-1 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">menu</span>
+                </button>
+                <a href="{{ Route::has('perusahaan.dashboard') ? route('perusahaan.dashboard') : '#' }}" class="flex lg:hidden items-center gap-2 shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]">school</span>
+                    </div>
+                    <span class="font-headline-md font-bold text-base text-on-surface">MABU</span>
+                </a>
+                <div class="relative w-full hidden sm:block">
                     <span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
                     <input type="text"
                            placeholder="Cari pelamar, posisi kerja, atau shift..."
@@ -196,14 +215,14 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-space-md">
+            <div class="flex items-center gap-2 sm:gap-space-md">
                 <a href="{{ Route::has('perusahaan.lowongan.create') ? route('perusahaan.lowongan.create') : '#' }}"
-                   class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 transition-colors shadow-sm">
+                   class="inline-flex items-center gap-space-xs px-3 sm:px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 transition-colors shadow-sm">
                     <span class="material-symbols-outlined text-[18px]">add</span>
-                    <span>Buat Lowongan</span>
+                    <span class="hidden sm:inline">Buat Lowongan</span>
                 </a>
 
-                <button type="button" aria-label="Bantuan" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+                <button type="button" aria-label="Bantuan" class="hidden sm:inline-flex relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
                     <span class="material-symbols-outlined text-[22px]">help_outline</span>
                 </button>
 
@@ -215,19 +234,43 @@
 
                 <div class="h-6 w-px bg-outline-variant/30"></div>
 
-                <div class="flex items-center gap-space-xs">
+                <a href="{{ Route::has('perusahaan.profil') ? route('perusahaan.profil') : '#' }}" title="Profil Usaha" aria-label="Profil Usaha" class="flex items-center">
                     <div class="w-8 h-8 rounded-full overflow-hidden border border-brand-100 bg-brand-50 flex items-center justify-center shadow-sm">
                         <span class="font-bold text-xs text-brand-700">SN</span>
                     </div>
-                </div>
+                </a>
             </div>
         </header>
 
         {{-- Isi Halaman Dinamis --}}
-        <main class="w-full pt-24 px-space-xl pb-space-2xl bg-surface min-h-screen">
+        <main class="w-full pt-24 px-4 sm:px-space-xl pb-space-2xl bg-surface min-h-screen">
             @yield('content')
         </main>
     </div>
+
+    <script>
+        function openCompanySidebar() {
+            const sidebar = document.getElementById('companySidebar');
+            const backdrop = document.getElementById('companySidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+        }
+
+        function closeCompanySidebar() {
+            const sidebar = document.getElementById('companySidebar');
+            const backdrop = document.getElementById('companySidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeCompanySidebar();
+        });
+    </script>
 
     @stack('scripts')
 </body>
