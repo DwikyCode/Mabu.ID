@@ -1,18 +1,11 @@
 <header class="fixed top-0 w-full z-50 backdrop-blur-xl border-b border-border-light transition-colors duration-200 theme-nav">
     <div class="h-20 max-w-[1200px] mx-auto px-margin flex items-center justify-between gap-space-md">
         <div class="flex items-center gap-space-lg">
-            <a class="flex items-center gap-space-xs group" href="{{ url('/') }}">
-                <div
-                    class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition-colors">
-                    <span class="material-symbols-outlined text-white text-[24px]">school</span>
-                </div>
-                <div class="flex flex-col">
-                    <span
-                        class="font-headline-md text-headline-md text-on-surface tracking-tight group-hover:text-primary transition-colors">MABU</span>
-                    <span
-                        class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider -mt-1">MAHASISWA
-                        BUTUH UANG</span>
-                </div>
+            <a class="flex items-center group" href="{{ url('/') }}">
+                <img src="{{ asset('images/logo%20mabu%20ikon.png') }}" alt="MABU"
+                    class="sm:hidden h-12 w-12 object-contain">
+                <img src="{{ asset('images/logo%20mabu%20teks.png') }}" alt="MABU"
+                    class="hidden sm:block h-20 w-auto -my-3 object-contain">
             </a>
             <div class="hidden sm:block h-6 w-[1px] bg-border-light"></div>
             <a class="inline-flex items-center gap-space-xxs text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors"
