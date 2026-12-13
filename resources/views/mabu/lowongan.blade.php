@@ -2,12 +2,35 @@
 @section('title', 'Cari Lowongan Kerja - MABU')
 @section('content')
     @php
+        $provinceOptions = collect($provinces ?? [])
+            ->mapWithKeys(fn($label, $key) => [is_int($key) ? $label : $key => $label])
+            ->all();
+
+        $cityOptions = collect($cities ?? [])
+            ->mapWithKeys(fn($label, $key) => [is_int($key) ? $label : $key => $label])
+            ->all();
+
+        $selectedLocationLabel = collect([
+            $cityOptions[request('kota')] ?? request('kota'),
+            $provinceOptions[request('provinsi')] ?? request('provinsi'),
+        ])->filter()->implode(', ');
+
+        $hasLocationFilter =
+            filled(request('provinsi')) ||
+            filled(request('kota')) ||
+            (filled(request('lat')) && filled(request('lng')));
+
         $activeFilterCount =
             count((array) request('bidang', [])) +
             count((array) request('waktu', [])) +
             count((array) request('kontrak', [])) +
-            (request('wage_range', 'semua') !== 'semua' ? 1 : 0);
+            (request('wage_range', 'semua') !== 'semua' ? 1 : 0) +
+            ($hasLocationFilter ? 1 : 0) +
+            (filled(request('radius')) && request('radius') !== 'semua' ? 1 : 0);
     @endphp
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 
     <div class="space-y-5 sm:space-y-6">
         <!-- Breadcrumb -->
@@ -28,97 +51,72 @@
         </div>
 
         @if (session('success'))
-            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+            <div
+                class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span>
                 <span>{{ session('success') }}</span>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+            <div
+                class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px] text-rose-600">error</span>
                 <span>{{ session('error') }}</span>
             </div>
         @endif
 
-        <!-- Search Bar (Rounded card di mobile, pill di desktop) -->
+        <!-- Search Bar -->
         <form id="lowongan-form" method="GET" action="{{ route('mabu.lowongan.search') }}"
-            class="bg-white p-3 sm:p-2 rounded-2xl sm:rounded-full border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
-            <div class="flex items-center gap-2.5 sm:gap-3 px-2 sm:pl-4 sm:pr-2 w-full flex-1 min-w-0">
+            class="bg-white p-3 sm:p-2.5 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+            <!-- Hidden inputs lokasi untuk dikirim ke backend -->
+            <input type="hidden" id="input-provinsi" name="provinsi" value="{{ request('provinsi') }}">
+            <input type="hidden" id="input-kota" name="kota" value="{{ request('kota') }}">
+            <input type="hidden" id="input-lat" name="lat" value="{{ request('lat') }}">
+            <input type="hidden" id="input-lng" name="lng" value="{{ request('lng') }}">
+            <input type="hidden" id="radius-input" name="radius" value="{{ request('radius', '') }}">
+
+            <div class="flex items-center gap-2.5 sm:gap-3 px-2 sm:pl-3 sm:pr-2 w-full flex-1 min-w-0">
                 <span class="material-symbols-outlined text-outline text-[20px] sm:text-[22px] shrink-0">search</span>
                 <input id="job-search-input" name="q" value="{{ request('q') }}"
                     class="w-full min-w-0 bg-transparent border-0 outline-none text-sm text-ink placeholder:text-outline focus:ring-0 py-1.5 sm:py-0"
-                    placeholder="Cari posisi, kafe, UMKM, atau kata kunci..." type="text">
+                    placeholder="Cari posisi" type="text">
             </div>
-
-            <div class="hidden sm:block h-6 w-px bg-slate-200 shrink-0"></div>
-
-            <div
-                class="flex items-center justify-between sm:justify-start gap-2 px-2 sm:px-3 py-2 border-t border-slate-100 sm:border-t-0 shrink-0 text-muted text-xs font-semibold cursor-pointer hover:text-primary transition-colors">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[18px] text-outline">location_on</span>
-                    <span>Sekitar Kampus ITS</span>
-                </div>
-                <span class="material-symbols-outlined text-[18px]">expand_more</span>
-            </div>
-
             <button
-                class="w-full sm:w-auto px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-primary-container hover:bg-primary text-white text-sm font-semibold transition-all shadow-xs flex items-center justify-center gap-2 shrink-0"
+                class="w-full sm:w-auto px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-primary-container hover:bg-primary text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 shrink-0"
                 type="submit">
                 <span>Cari Pekerjaan</span>
                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
         </form>
 
+        <!-- Bar Jumlah Hasil & Tombol Filter Mobile -->
+        <div class="flex items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-1.5 text-sm text-muted">
+                <span class="font-heading font-extrabold text-ink">{{ $jobs->total() }}</span>
+                <span>lowongan ditemukan</span>
+            </div>
+
+            <!-- Tombol Buka Drawer Filter (Hanya tampil di < lg) -->
+            <button type="button" onclick="toggleFilterDrawer(true)"
+                class="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/80 text-ink text-xs font-semibold hover:border-slate-300 transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-ink">tune</span>
+                <span>Filter</span>
+                @if ($activeFilterCount > 0)
+                    <span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-primary text-white text-[10px] font-bold">
+                        {{ $activeFilterCount }}
+                    </span>
+                @endif
+            </button>
+        </div>
+
         <!-- Grid: hasil + filter -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- Kolom hasil -->
             <div class="lg:col-span-8 flex flex-col gap-4 min-w-0">
-                <!-- Bar Jumlah Hasil, Tombol Filter Mobile, & Urutkan -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-                    <div class="flex items-center gap-1.5 text-sm text-muted">
-                        <span class="font-heading font-extrabold text-ink">{{ $jobs->total() }}</span>
-                        <span>lowongan ditemukan</span>
-                    </div>
-
-                    <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-                        <!-- Tombol Buka Drawer Filter (Hanya tampil di < lg) -->
-                        <button type="button" onclick="toggleFilterDrawer(true)"
-                            class="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-ink text-xs font-semibold shadow-2xs hover:border-primary hover:text-primary transition-colors">
-                            <span class="material-symbols-outlined text-[16px] text-primary">tune</span>
-                            <span>Filter</span>
-                            @if ($activeFilterCount > 0)
-                                <span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-primary text-white text-[10px] font-bold">
-                                    {{ $activeFilterCount }}
-                                </span>
-                            @endif
-                        </button>
-
-                        <!-- Dropdown Urutkan -->
-                        <div class="flex items-center gap-2 text-xs ml-auto sm:ml-0">
-                            <span class="text-outline hidden xs:inline">Urutkan:</span>
-                            <div class="relative inline-block">
-                                <select form="lowongan-form" name="sort" onchange="this.form.requestSubmit()"
-                                    class="bg-surface-container-high text-ink font-semibold rounded-full px-3.5 py-1.5 pr-8 text-xs outline-none cursor-pointer appearance-none max-w-[190px] sm:max-w-none truncate">
-                                    <option value="match" @selected(request('sort', 'match') === 'match')>Paling Sesuai Jadwal
-                                    </option>
-                                    <option value="wage" @selected(request('sort', 'match') === 'wage')>Upah Tertinggi
-                                    </option>
-                                    <option value="nearest" @selected(request('sort', 'match') === 'nearest')>Terdekat dari
-                                        Kampus</option>
-                                    <option value="newest" @selected(request('sort', 'match') === 'newest')>Terbaru
-                                        Ditambahkan</option>
-                                </select>
-                                <span
-                                    class="material-symbols-outlined absolute right-2.5 top-1.5 text-[16px] text-outline pointer-events-none">expand_more</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 @forelse ($jobs as $job)
                     <article
-                        class="group bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-lg hover:shadow-blue-600/10 transition-all duration-200 overflow-hidden">
+                        class="group bg-white rounded-2xl border border-slate-200/80 hover:border-primary/40 transition-all duration-200 overflow-hidden">
                         <div class="relative h-24 sm:h-28 overflow-hidden">
                             @if ($job->cover_image)
                                 <img src="{{ asset('storage/' . $job->cover_image) }}" alt="{{ $job->title }}"
@@ -135,7 +133,7 @@
                             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4">
                                 <div class="flex items-start gap-3 sm:gap-3.5 min-w-0">
                                     <div
-                                        class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg font-heading font-bold text-sm sm:text-base flex items-center justify-center shrink-0 bg-surface-container-high text-primary">
+                                        class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl font-heading font-bold text-sm sm:text-base flex items-center justify-center shrink-0 bg-surface-container-high text-primary">
                                         {{ $job->initials }}
                                     </div>
                                     <div class="min-w-0 flex-1">
@@ -144,7 +142,8 @@
                                                 class="font-heading font-bold text-sm sm:text-base text-ink group-hover:text-primary transition-colors line-clamp-2 sm:truncate">
                                                 {{ $job->title }}
                                             </h2>
-                                            <p class="text-xs text-muted hover:text-primary transition-colors truncate mt-0.5 sm:mt-1">
+                                            <p
+                                                class="text-xs text-muted hover:text-primary transition-colors truncate mt-0.5 sm:mt-1">
                                                 {{ $job->company_label }}@if ($job->location) • {{ $job->location }}@endif
                                             </p>
                                         </a>
@@ -179,7 +178,7 @@
 
                                 <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                                     <button
-                                        class="w-10 h-10 sm:w-9 sm:h-9 rounded-full border border-slate-200 sm:border-transparent flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-low transition-colors shrink-0"
+                                        class="w-10 h-10 sm:w-9 sm:h-9 rounded-full border border-slate-200/80 sm:border-transparent flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-low transition-colors shrink-0"
                                         title="Simpan Lowongan" type="button">
                                         <span class="material-symbols-outlined text-[18px]">bookmark</span>
                                     </button>
@@ -189,11 +188,12 @@
                                             Sudah Dilamar
                                         </span>
                                     @else
-                                        <form method="POST" action="{{ route('mabu.lowongan.lamar', $job) }}" class="flex-1 sm:flex-initial"
-                                              onsubmit="return confirm('Kirim lamaran untuk posisi {{ addslashes($job->title) }}?')">
+                                        <form method="POST" action="{{ route('mabu.lowongan.lamar', $job) }}"
+                                            class="flex-1 sm:flex-initial"
+                                            onsubmit="return confirm('Kirim lamaran untuk posisi {{ addslashes($job->title) }}?')">
                                             @csrf
                                             <button
-                                                class="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-all shadow-xs text-center"
+                                                class="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-all text-center"
                                                 type="submit">
                                                 Lamar
                                             </button>
@@ -205,11 +205,11 @@
                     </article>
                 @empty
                     <div
-                        class="flex flex-col items-center text-center gap-2 py-12 sm:py-16 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+                        class="flex flex-col items-center text-center gap-2 py-12 sm:py-16 px-4 rounded-2xl border border-slate-200/80 bg-white">
                         <span class="material-symbols-outlined text-[36px] text-slate-400">work_off</span>
                         <p class="text-sm font-bold text-ink">Belum Ada Lowongan</p>
                         <p class="text-xs text-muted max-w-sm">
-                            @if (request()->hasAny(['q', 'bidang', 'waktu', 'kontrak', 'wage_range']))
+                            @if (request()->hasAny(['q', 'bidang', 'waktu', 'kontrak', 'wage_range', 'provinsi', 'kota', 'lat', 'lng', 'radius']))
                                 Tidak ada lowongan yang cocok dengan pencarian atau filtermu. Coba ubah kata kunci atau reset
                                 filter.
                             @else
@@ -222,7 +222,8 @@
                 @if ($jobs->hasPages())
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 px-1">
                         <span class="text-xs text-muted text-center sm:text-left">
-                            Menampilkan {{ $jobs->firstItem() }}-{{ $jobs->lastItem() }} dari {{ $jobs->total() }} lowongan
+                            Menampilkan {{ $jobs->firstItem() }}-{{ $jobs->lastItem() }} dari {{ $jobs->total() }}
+                            lowongan
                         </span>
                         <div class="max-w-full overflow-x-auto">
                             {{ $jobs->onEachSide(1)->links() }}
@@ -235,10 +236,10 @@
             <div id="filter-backdrop" onclick="toggleFilterDrawer(false)"
                 class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity"></div>
 
-            <!-- Panel Filter (Slide-over drawer di < lg, Sticky sidebar di lg+) -->
+            <!-- Panel Filter (Tanpa shadow) -->
             <aside id="filter-drawer" aria-label="Filter Lowongan"
-                class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-out overflow-y-auto p-5 flex flex-col gap-6
-                           lg:static lg:inset-auto lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:col-span-4 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:shadow-xs lg:p-6 lg:sticky lg:top-20">
+                class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white border-l border-slate-200/80 shadow-none transform translate-x-full transition-transform duration-300 ease-out overflow-y-auto p-5 flex flex-col gap-6
+                               lg:static lg:inset-auto lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:col-span-4 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:shadow-none lg:p-6 lg:sticky lg:top-20">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div class="flex items-center gap-2.5">
                         <span class="material-symbols-outlined text-[20px] text-primary">tune</span>
@@ -326,12 +327,41 @@
 
                 <div class="h-px w-full bg-slate-100"></div>
 
-                <!-- Waktu & Jadwal Kuliah -->
+                <!-- Lokasi / Wilayah (Netral tanpa warna biru) -->
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Waktu &amp; Jadwal
-                            Kuliah</span>
-                        <span class="text-[11px] text-tertiary-container font-bold">Sinkron KRS</span>
+                        <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Lokasi / Wilayah</span>
+                        @if ($hasLocationFilter)
+                            <button type="button" onclick="resetLocationFilter(true)"
+                                class="text-[11px] text-muted hover:text-ink font-semibold hover:underline">
+                                Reset
+                            </button>
+                        @endif
+                    </div>
+
+                    <button type="button" onclick="openLocationModal()"
+                        class="w-full p-3 rounded-xl border border-slate-200/80 hover:border-slate-300 bg-white hover:bg-slate-50 text-left transition-colors flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="material-symbols-outlined text-[18px] text-outline shrink-0">map</span>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-semibold text-ink truncate">
+                                    {{ $selectedLocationLabel ?: ($hasLocationFilter ? 'Titik Peta Dipilih' : 'Semua Lokasi') }}
+                                </span>
+                                <span class="block text-[11px] text-muted truncate">
+                                    {{ $hasLocationFilter ? 'Klik untuk ubah provinsi, kota, atau pin peta' : 'Pilih provinsi, kota & peta' }}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="material-symbols-outlined text-[18px] text-outline shrink-0">chevron_right</span>
+                    </button>
+                </div>
+
+                <div class="h-px w-full bg-slate-100"></div>
+
+                <!-- Waktu -->
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Waktu</span>
                     </div>
                     <div class="flex flex-col gap-2.5">
                         <label class="flex items-center gap-3 cursor-pointer group py-0.5">
@@ -367,9 +397,9 @@
 
                 <div class="h-px w-full bg-slate-100"></div>
 
-                <!-- Tipe Kontrak -->
+                <!-- Tipe Pekerjaan -->
                 <div class="flex flex-col gap-3">
-                    <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Tipe Kontrak</span>
+                    <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Tipe Pekerjaan</span>
                     <div class="flex flex-col gap-2.5">
                         <label class="flex items-center gap-3 cursor-pointer group py-0.5">
                             <input form="lowongan-form" name="kontrak[]" value="part-time"
@@ -421,38 +451,10 @@
                     </div>
                 </div>
 
-                <div class="h-px w-full bg-slate-100"></div>
-
-                <!-- Radius dari Kampus ITS -->
-                <div class="flex flex-col gap-3">
-                    <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Radius dari Kampus ITS</span>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button
-                            class="py-2 px-2.5 rounded-lg bg-surface-container-high text-primary text-[11px] font-bold text-center"
-                            type="button">&lt; 2 km</button>
-                        <button
-                            class="py-2 px-2.5 rounded-lg bg-surface-container-low text-muted text-[11px] font-semibold text-center hover:bg-surface-container-high transition-colors"
-                            type="button">&lt; 5 km</button>
-                        <button
-                            class="py-2 px-2.5 rounded-lg bg-surface-container-low text-muted text-[11px] font-semibold text-center hover:bg-surface-container-high transition-colors"
-                            type="button">Semua</button>
-                    </div>
-                </div>
-
-                <!-- Tips -->
-                <div class="p-4 rounded-xl bg-surface-container-low flex items-start gap-3">
-                    <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">tips_and_updates</span>
-                    <div class="flex flex-col">
-                        <span class="text-[11px] text-ink font-semibold">Tips Mahasiswa MABU</span>
-                        <span class="text-xs text-muted mt-1 leading-normal">Pilihlah pekerjaan berjarak &lt; 2 km agar
-                            hemat bensin dan waktu transit kuliah.</span>
-                    </div>
-                </div>
-
                 <!-- Tombol Terapkan di Mobile Drawer -->
                 <div class="lg:hidden sticky bottom-0 bg-white pt-3 pb-1 border-t border-slate-100 mt-auto">
                     <button type="button" onclick="toggleFilterDrawer(false)"
-                        class="w-full py-2.5 rounded-xl bg-primary-container hover:bg-primary text-white text-xs font-semibold transition-colors">
+                        class="w-full py-2.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
                         Tampilkan {{ $jobs->total() }} Lowongan
                     </button>
                 </div>
@@ -460,7 +462,132 @@
         </div>
     </div>
 
+    <!-- Popup UI: Pilih Lokasi & Peta Interaktif (Tanpa Kecamatan & tanpa warna biru) -->
+    <div id="location-modal" role="dialog" aria-modal="true" aria-labelledby="location-modal-title"
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs hidden">
+        <div
+            class="bg-white w-full max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+            <!-- Header Popup -->
+            <div
+                class="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70 shrink-0">
+                <div class="flex items-start gap-3 min-w-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/80 text-ink flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">location_on</span>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 id="location-modal-title"
+                            class="font-heading font-bold text-base sm:text-lg text-ink leading-snug">
+                            Pilih Lokasi Pekerjaan
+                        </h2>
+                        <p class="text-xs text-muted mt-0.5">
+                            Tentukan provinsi, kota, atau tandai titik lokasi langsung pada peta.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeLocationModal()" aria-label="Tutup Popup Lokasi"
+                    class="text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 p-1.5 rounded-lg transition-colors shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Body Popup: Form Wilayah + Maps -->
+            <div class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                <!-- Kolom Kiri: Field Provinsi & Kota -->
+                <div class="md:col-span-5 flex flex-col gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="modal-provinsi"
+                            class="text-[11px] uppercase tracking-wider text-outline font-bold">Provinsi</label>
+                        <div class="relative">
+                            <select id="modal-provinsi"
+                                class="w-full px-3.5 py-2.5 pr-9 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none transition">
+                                <option value="">Semua Provinsi</option>
+                                @foreach ($provinceOptions as $val => $label)
+                                    <option value="{{ $val }}" @selected((string) request('provinsi') === (string) $val)>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span
+                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">expand_more</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="modal-kota" class="text-[11px] uppercase tracking-wider text-outline font-bold">Kota /
+                            Kabupaten</label>
+                        <div class="relative">
+                            <select id="modal-kota"
+                                class="w-full px-3.5 py-2.5 pr-9 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none transition">
+                                <option value="">Semua Kota / Kabupaten</option>
+                                @foreach ($cityOptions as $val => $label)
+                                    <option value="{{ $val }}" @selected((string) request('kota') === (string) $val)>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span
+                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">expand_more</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="useCurrentGeolocation()"
+                        class="mt-auto w-full py-2.5 px-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-ink transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px] text-ink">my_location</span>
+                        <span>Gunakan Lokasi Saat Ini</span>
+                    </button>
+                </div>
+
+                <!-- Kolom Kanan: Preview & Pin Maps -->
+                <div class="md:col-span-7 flex flex-col gap-2 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Tampilan Peta</span>
+                        <span id="map-coord-badge" class="text-[11px] text-muted font-medium">
+                            @if (filled(request('lat')) && filled(request('lng')))
+                                {{ number_format((float) request('lat'), 5) }}, {{ number_format((float) request('lng'), 5) }}
+                            @else
+                                Klik pada peta untuk menandai titik
+                            @endif
+                        </span>
+                    </div>
+
+                    <div
+                        class="relative w-full h-56 sm:h-64 md:h-full md:min-h-[240px] rounded-xl border border-slate-200/80 overflow-hidden bg-slate-100">
+                        <div id="location-map" class="w-full h-full z-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Popup -->
+            <div
+                class="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-slate-100 bg-slate-50/80 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+                <button type="button" onclick="resetLocationFilter(false)"
+                    class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-ink hover:bg-slate-200/60 transition-colors text-center">
+                    Reset Lokasi
+                </button>
+
+                <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
+                    <button type="button" onclick="closeLocationModal()"
+                        class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-slate-200/80 bg-white text-ink font-semibold text-xs hover:bg-slate-100 transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" onclick="applyLocationFilter()"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-xs transition-all">
+                        <span class="material-symbols-outlined text-[16px]">check</span>
+                        <span>Terapkan Lokasi</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
     <script>
+        let locationMap = null;
+        let locationMarker = null;
+
         function toggleFilterDrawer(open) {
             const drawer = document.getElementById('filter-drawer');
             const backdrop = document.getElementById('filter-backdrop');
@@ -477,8 +604,169 @@
             }
         }
 
+        function initLocationMap() {
+            const mapContainer = document.getElementById('location-map');
+            if (!mapContainer || typeof L === 'undefined') return;
+
+            const savedLat = parseFloat(document.getElementById('input-lat')?.value);
+            const savedLng = parseFloat(document.getElementById('input-lng')?.value);
+            const hasSavedCoords = !Number.isNaN(savedLat) && !Number.isNaN(savedLng);
+
+            const defaultCenter = hasSavedCoords ? [savedLat, savedLng] : [-2.5489, 118.0149];
+            const defaultZoom = hasSavedCoords ? 14 : 5;
+
+            if (!locationMap) {
+                locationMap = L.map('location-map').setView(defaultCenter, defaultZoom);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(locationMap);
+
+                if (hasSavedCoords) {
+                    setMapPin(savedLat, savedLng, false);
+                }
+
+                locationMap.on('click', function (e) {
+                    setMapPin(e.latlng.lat, e.latlng.lng, false);
+                });
+            }
+
+            setTimeout(() => {
+                locationMap.invalidateSize();
+            }, 120);
+        }
+
+        function setMapPin(lat, lng, centerMap = true) {
+            if (!locationMap) return;
+
+            if (!locationMarker) {
+                locationMarker = L.marker([lat, lng], { draggable: true }).addTo(locationMap);
+                locationMarker.on('dragend', function (e) {
+                    const pos = e.target.getLatLng();
+                    updateTempCoords(pos.lat, pos.lng);
+                });
+            } else {
+                locationMarker.setLatLng([lat, lng]);
+            }
+
+            if (centerMap) {
+                locationMap.setView([lat, lng], 14);
+            }
+
+            updateTempCoords(lat, lng);
+        }
+
+        function updateTempCoords(lat, lng) {
+            const modal = document.getElementById('location-modal');
+            const badge = document.getElementById('map-coord-badge');
+            if (modal) {
+                modal.dataset.tempLat = lat.toFixed(6);
+                modal.dataset.tempLng = lng.toFixed(6);
+            }
+            if (badge) {
+                badge.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            }
+        }
+
+        function openLocationModal() {
+            const modal = document.getElementById('location-modal');
+            if (!modal) return;
+
+            modal.dataset.tempLat = document.getElementById('input-lat')?.value || '';
+            modal.dataset.tempLng = document.getElementById('input-lng')?.value || '';
+
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            initLocationMap();
+        }
+
+        function closeLocationModal() {
+            const modal = document.getElementById('location-modal');
+            if (!modal) return;
+
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function useCurrentGeolocation() {
+            const badge = document.getElementById('map-coord-badge');
+            if (!navigator.geolocation) {
+                if (badge) badge.textContent = 'Browser tidak mendukung GPS';
+                return;
+            }
+
+            if (badge) badge.textContent = 'Mendeteksi lokasi...';
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    initLocationMap();
+                    setMapPin(position.coords.latitude, position.coords.longitude, true);
+                },
+                function () {
+                    if (badge) badge.textContent = 'Izin lokasi ditolak / tidak tersedia';
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        function applyLocationFilter() {
+            const modal = document.getElementById('location-modal');
+            const form = document.getElementById('lowongan-form');
+
+            document.getElementById('input-provinsi').value = document.getElementById('modal-provinsi')?.value || '';
+            document.getElementById('input-kota').value = document.getElementById('modal-kota')?.value || '';
+            document.getElementById('input-lat').value = modal?.dataset.tempLat || '';
+            document.getElementById('input-lng').value = modal?.dataset.tempLng || '';
+
+            closeLocationModal();
+            if (form) form.requestSubmit();
+        }
+
+        function resetLocationFilter(submitImmediately = false) {
+            const modal = document.getElementById('location-modal');
+            const badge = document.getElementById('map-coord-badge');
+
+            ['modal-provinsi', 'modal-kota', 'input-provinsi', 'input-kota', 'input-lat', 'input-lng'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+
+            if (modal) {
+                modal.dataset.tempLat = '';
+                modal.dataset.tempLng = '';
+            }
+            if (badge) {
+                badge.textContent = 'Klik pada peta untuk menandai titik';
+            }
+            if (locationMarker && locationMap) {
+                locationMap.removeLayer(locationMarker);
+                locationMarker = null;
+            }
+
+            if (submitImmediately) {
+                const form = document.getElementById('lowongan-form');
+                if (form) form.requestSubmit();
+            }
+        }
+
+        // Event hook untuk backend AJAX cascading dropdown (Provinsi -> Kota)
+        document.getElementById('modal-provinsi')?.addEventListener('change', function (e) {
+            document.dispatchEvent(new CustomEvent('location:province-changed', {
+                detail: { province: e.target.value }
+            }));
+        });
+
+        // Tutup modal saat klik backdrop luar
+        document.getElementById('location-modal')?.addEventListener('click', function (e) {
+            if (e.target === this) closeLocationModal();
+        });
+
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') toggleFilterDrawer(false);
+            if (e.key === 'Escape') {
+                toggleFilterDrawer(false);
+                closeLocationModal();
+            }
         });
     </script>
 @endsection
