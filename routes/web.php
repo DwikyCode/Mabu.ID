@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\CvController;
+use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\LowonganController;
 use App\Http\Controllers\MabuDashboardController;
@@ -50,7 +51,9 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
     Route::get('/generate-cv', [CvController::class, 'index'])->name('generate-cv');
     Route::post('/cv/generate', [CvController::class, 'generate'])->name('cv.generate');
     Route::get('/cv/download', [CvController::class, 'download'])->name('cv.download');
-    Route::redirect('/dokumen', '/dashboard/dashboard')->name('dokumen');
+    Route::get('/dokumen', [DokumenController::class, 'index'])->name('dokumen');
+    Route::post('/dokumen', [DokumenController::class, 'store'])->name('dokumen.store');
+    Route::delete('/dokumen/{userDocument}', [DokumenController::class, 'destroy'])->name('dokumen.destroy');
 });
 
 // Dashboard MABU - POV Perusahaan / Employer (butuh login & role employer)
