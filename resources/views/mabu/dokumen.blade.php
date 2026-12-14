@@ -3,6 +3,9 @@
 @section('title', 'Dokumen Saya - MABU')
 
 @section('content')
+@php
+    $contracts = $contracts ?? collect();
+@endphp
 <div class="space-y-6">
 
     <!-- Header Halaman -->
@@ -42,6 +45,95 @@
             @endforeach
         </div>
     @endif
+
+    <!-- Kontrak Kerja dari Perusahaan -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-primary">history_edu</span>
+                <h2 class="font-heading font-bold text-sm sm:text-base text-ink">Kontrak Kerja dari Perusahaan</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px]">{{ $contracts->count() }} Kontrak</span>
+            </div>
+            <p class="text-[11px] text-muted">Otomatis tampil saat perusahaan menerbitkan kontrak dari lamaran yang diterima</p>
+        </div>
+
+        @if ($contracts->isEmpty())
+            <div class="px-6 py-10 text-center flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-2xl bg-surface-container-low text-primary flex items-center justify-center mb-3">
+                    <span class="material-symbols-outlined text-[26px]">assignment_turned_in</span>
+                </div>
+                <p class="font-heading font-bold text-sm text-ink">Belum ada kontrak kerja aktif</p>
+                <p class="text-xs text-muted max-w-md mt-1">
+                    Kontrak kerja resmi akan muncul secara otomatis di sini setelah perusahaan menerima lamaranmu dan menerbitkan kontrak.
+                </p>
+            </div>
+        @else
+            <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach ($contracts as $contract)
+                    @php
+                        $issuedDate = $contract->issued_at?->translatedFormat('d M Y') ?? '-';
+                        $periodText = ($contract->start_date?->translatedFormat('d M Y') ?? '-')
+                            . ($contract->end_date ? ' s/d ' . $contract->end_date->translatedFormat('d M Y') : ' (Hingga disepakati berakhir)');
+                        $contractTypeText = \App\Models\JobPosting::CONTRACTS[$contract->contract_type] ?? $contract->contract_type;
+                    @endphp
+                    <article class="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-mono text-[11px] font-bold text-primary bg-blue-50 px-2.5 py-0.5 rounded-md">
+                                    {{ $contract->contract_number }}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                                    {{ $contract->statusLabel() }}
+                                </span>
+                            </div>
+
+                            <div>
+                                <h3 class="font-heading font-bold text-base text-ink">{{ $contract->position_title }}</h3>
+                                <p class="text-xs text-muted mt-0.5">{{ $contract->company_name }}</p>
+                            </div>
+
+                            <div class="space-y-1.5 text-[11px] bg-slate-50 rounded-xl p-3 border border-slate-100">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">Jadwal</span>
+                                    <span class="font-semibold text-ink text-right">{{ $contract->schedule_summary }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">Gaji</span>
+                                    <span class="font-bold text-primary text-right">{{ $contract->wageLabel() }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">Tanggal Terbit</span>
+                                    <span class="font-medium text-ink text-right">{{ $issuedDate }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                onclick="openContractModal(@js([
+                                    'number'          => $contract->contract_number,
+                                    'issued'          => $issuedDate,
+                                    'company_name'    => $contract->company_name,
+                                    'company_address' => $contract->company_address ?: '-',
+                                    'worker_name'     => $contract->worker_name,
+                                    'worker_email'    => $contract->worker_email ?: '-',
+                                    'worker_phone'    => $contract->worker_phone ?: '-',
+                                    'worker_address'  => $contract->worker_address ?: '-',
+                                    'position'        => $contract->position_title,
+                                    'contract_type'   => $contractTypeText,
+                                    'schedule'        => $contract->schedule_summary,
+                                    'period'          => $periodText,
+                                    'wage'            => $contract->wageLabel(),
+                                    'terms'           => $contract->additional_terms ?: '',
+                                ]))"
+                                class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white font-heading text-xs font-semibold transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">visibility</span>
+                            <span>Buka Kontrak Kerja</span>
+                        </button>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
 
     <!-- Konten Arsip Surat -->
     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
@@ -161,6 +253,70 @@
             </div>
         @endif
     </section>
+</div>
+
+<!-- Modal Lihat Kontrak Kerja -->
+<div id="viewContractModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-3">
+            <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Surat Perjanjian Kerja</span>
+                <h3 id="cModalPosition" class="font-heading font-extrabold text-lg sm:text-xl text-ink mt-1">Posisi</h3>
+                <p class="text-xs text-muted">Nomor: <strong id="cModalNumber" class="text-ink">-</strong> • Terbit <span id="cModalIssued">-</span></p>
+            </div>
+            <button type="button" onclick="closeContractModal()" aria-label="Tutup"
+                    class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-slate-200/70 space-y-1">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-primary">Pihak Pertama (Perusahaan)</p>
+                    <p id="cModalCompanyName" class="font-heading font-bold text-sm text-ink">-</p>
+                    <p id="cModalCompanyAddress" class="text-slate-600">-</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-slate-200/70 space-y-1">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-primary">Pihak Kedua (Pekerja)</p>
+                    <p id="cModalWorkerName" class="font-heading font-bold text-sm text-ink">-</p>
+                    <p id="cModalWorkerContact" class="text-muted">-</p>
+                    <p id="cModalWorkerAddress" class="text-slate-600">-</p>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 p-3 bg-slate-50/60">
+                    <span class="font-semibold text-muted">Jenis Kontrak</span>
+                    <span id="cModalType" class="sm:col-span-2 font-semibold text-ink">-</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 p-3">
+                    <span class="font-semibold text-muted">Jadwal Kerja</span>
+                    <span id="cModalSchedule" class="sm:col-span-2 font-semibold text-ink">-</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 p-3 bg-slate-50/60">
+                    <span class="font-semibold text-muted">Periode Kontrak</span>
+                    <span id="cModalPeriod" class="sm:col-span-2 font-medium text-ink">-</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 p-3 bg-blue-50/40">
+                    <span class="font-semibold text-muted">Gaji / Honorarium</span>
+                    <span id="cModalWage" class="sm:col-span-2 font-heading font-extrabold text-sm text-primary">-</span>
+                </div>
+            </div>
+
+            <div id="cModalTermsWrap" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <p class="font-bold text-ink mb-1">Ketentuan Tambahan:</p>
+                <p id="cModalTerms" class="whitespace-pre-line text-slate-600"></p>
+            </div>
+        </div>
+
+        <div class="p-4 sm:px-6 border-t border-slate-100 flex items-center justify-end gap-2 bg-white">
+            <button type="button" onclick="closeContractModal()"
+                    class="px-4 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white font-heading text-xs font-semibold transition-colors">
+                Tutup
+            </button>
+        </div>
+    </div>
 </div>
 
 <!-- Modal Baca / Buka Surat -->
@@ -342,10 +498,45 @@
         modal.classList.remove('flex');
     }
 
+    function openContractModal(data) {
+        const modal = document.getElementById('viewContractModal');
+        if (!modal || !data) return;
+        document.getElementById('cModalPosition').textContent = data.position || '-';
+        document.getElementById('cModalNumber').textContent = data.number || '-';
+        document.getElementById('cModalIssued').textContent = data.issued || '-';
+        document.getElementById('cModalCompanyName').textContent = data.company_name || '-';
+        document.getElementById('cModalCompanyAddress').textContent = data.company_address || '-';
+        document.getElementById('cModalWorkerName').textContent = data.worker_name || '-';
+        document.getElementById('cModalWorkerContact').textContent = `${data.worker_email || '-'} • ${data.worker_phone || '-'}`;
+        document.getElementById('cModalWorkerAddress').textContent = data.worker_address || '-';
+        document.getElementById('cModalType').textContent = data.contract_type || '-';
+        document.getElementById('cModalSchedule').textContent = data.schedule || '-';
+        document.getElementById('cModalPeriod').textContent = data.period || '-';
+        document.getElementById('cModalWage').textContent = data.wage || '-';
+
+        const termsWrap = document.getElementById('cModalTermsWrap');
+        const termsEl = document.getElementById('cModalTerms');
+        if (termsWrap && termsEl) {
+            termsEl.textContent = data.terms || '';
+            termsWrap.classList.toggle('hidden', !data.terms);
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeContractModal() {
+        const modal = document.getElementById('viewContractModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeViewDocumentModal();
             closeCreateDocumentModal();
+            closeContractModal();
         }
     });
 </script>

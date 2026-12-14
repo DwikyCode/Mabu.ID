@@ -239,6 +239,12 @@
                                             </button>
                                         </form>
                                     </div>
+                                @elseif ($app->status === \App\Models\JobApplication::STATUS_ACCEPTED)
+                                    <a href="{{ route('perusahaan.kontrak.index', ['application' => $app->id]) }}"
+                                       class="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-lg py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 shadow-sm transition-all">
+                                        <span class="material-symbols-outlined text-[18px]">history_edu</span>
+                                        <span>Buat Kontrak Kerja</span>
+                                    </a>
                                 @endif
                             </div>
                         </div>

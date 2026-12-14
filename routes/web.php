@@ -69,6 +69,7 @@ Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusa
     Route::delete('/lowongan/{jobPosting}', [PerusahaanController::class, 'lowonganDestroy'])->name('lowongan.destroy');
     Route::get('/pelamar', fn () => redirect()->to(route('perusahaan.dashboard') . '#daftar-pelamar'))->name('pelamar.index');
     Route::patch('/pelamar/{jobApplication}/status', [PerusahaanController::class, 'updateApplicationStatus'])->name('pelamar.status');
+    Route::view('/kontrak', 'mabu.perusahaan-generate-kontrak')->name('kontrak.index');
 });
 
 // Dashboard MABU - POV Admin (butuh login & role admin; siap untuk Laravel Filament)
