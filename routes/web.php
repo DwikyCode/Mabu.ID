@@ -45,7 +45,7 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
 
     // Redirect sementara untuk route yang file view-nya belum lengkap
     Route::get('/rekomendasi', RekomendasiController::class)->name('rekomendasi');
-    Route::redirect('/lamaran', '/dashboard/dashboard#statusLamaran')->name('lamaran');
+    Route::get('/lamaran', [JobApplicationController::class, 'index'])->name('lamaran');
     Route::get('/cv', [CvController::class, 'index'])->name('cv');
     Route::get('/generate-cv', [CvController::class, 'index'])->name('generate-cv');
     Route::post('/cv/generate', [CvController::class, 'generate'])->name('cv.generate');

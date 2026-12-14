@@ -7,9 +7,42 @@ use App\Models\JobPosting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class JobApplicationController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $applications = $request->user()
+            ->jobApplications()
+            ->with('jobPosting.user')
+            ->latest('applied_at')
+            ->latest('id')
+            ->get();
+
+        $applicationCounts = [
+            'total'      => $applications->count(),
+            'active'     => $applications->whereIn('status', [
+                JobApplication::STATUS_PENDING,
+                JobApplication::STATUS_REVIEWING,
+                JobApplication::STATUS_INTERVIEW,
+            ])->count(),
+            'pending'    => $applications->where('status', JobApplication::STATUS_PENDING)->count(),
+            'reviewing'  => $applications->where('status', JobApplication::STATUS_REVIEWING)->count(),
+            'interview'  => $applications->where('status', JobApplication::STATUS_INTERVIEW)->count(),
+            'accepted'   => $applications->where('status', JobApplication::STATUS_ACCEPTED)->count(),
+            'rejected'   => $applications->where('status', JobApplication::STATUS_REJECTED)->count(),
+            'this_month' => $applications->filter(
+                fn (JobApplication $app) => $app->applied_at && $app->applied_at->isCurrentMonth()
+            )->count(),
+        ];
+
+        return view('mabu.status-lamaran', [
+            'applications'      => $applications,
+            'applicationCounts' => $applicationCounts,
+        ]);
+    }
+
     public function store(Request $request, JobPosting $jobPosting): RedirectResponse|JsonResponse
     {
         if ($jobPosting->status !== 'published') {
@@ -74,8 +107,7 @@ class JobApplicationController extends Controller
             return response()->json(['message' => 'Lamaran berhasil dibatalkan.']);
         }
 
-        return redirect()
-            ->route('mabu.dashboard')
+        return back()
             ->with('success', 'Lamaran berhasil dibatalkan.');
     }
 }
