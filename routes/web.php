@@ -45,7 +45,8 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
     // Redirect sementara untuk route yang file view-nya belum lengkap
     Route::get('/rekomendasi', RekomendasiController::class)->name('rekomendasi');
     Route::redirect('/lamaran', '/dashboard/dashboard#statusLamaran')->name('lamaran');
-    Route::redirect('/cv', '/dashboard/dashboard')->name('cv');
+    Route::view('/cv', 'mabu.generate-cv')->name('cv');
+    Route::view('/generate-cv', 'mabu.generate-cv')->name('generate-cv');
     Route::redirect('/dokumen', '/dashboard/dashboard')->name('dokumen');
 });
 

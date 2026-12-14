@@ -14,6 +14,8 @@ test('jobseeker can access mabu routes but not employer or admin routes', functi
 
     $this->actingAs($jobseeker)->get(route('mabu.dashboard'))->assertOk();
     $this->actingAs($jobseeker)->get(route('mabu.profil'))->assertOk();
+    $this->actingAs($jobseeker)->get(route('mabu.cv'))->assertOk()->assertSee('Generate CV');
+    $this->actingAs($jobseeker)->get(route('mabu.generate-cv'))->assertOk()->assertSee('Generate CV');
     $this->actingAs($jobseeker)->get(route('perusahaan.dashboard'))->assertForbidden();
     $this->actingAs($jobseeker)->get(route('admin.main'))->assertForbidden();
 });

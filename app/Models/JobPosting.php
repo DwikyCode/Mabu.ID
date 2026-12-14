@@ -54,6 +54,8 @@ class JobPosting extends Model
         'wage',
         'wage_unit',
         'location',
+        'latitude',
+        'longitude',
         'is_remote',
         'cover_image',
         'status',
@@ -62,6 +64,8 @@ class JobPosting extends Model
 
     protected $casts = [
         'wage'         => 'integer',
+        'latitude'     => 'float',
+        'longitude'    => 'float',
         'is_remote'    => 'boolean',
         'published_at' => 'datetime',
     ];

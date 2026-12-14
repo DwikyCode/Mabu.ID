@@ -10,6 +10,7 @@ class Profile extends Model
     protected $fillable = [
         'user_id',
         'interests',
+        'skills',
         'linkedin_url',
         'instagram_url',
         'portfolio_url',
@@ -18,6 +19,7 @@ class Profile extends Model
 
     protected $casts = [
         'interests'   => 'array',
+        'skills'      => 'array',
         'custom_urls' => 'array',
     ];
 
