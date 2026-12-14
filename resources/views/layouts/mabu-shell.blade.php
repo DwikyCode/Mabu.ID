@@ -139,21 +139,12 @@
     <aside id="mabuSidebar" class="fixed left-0 top-0 h-screen w-72 bg-surface-container-lowest z-50 flex flex-col justify-between border-r border-slate-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
         <div class="flex flex-col overflow-y-auto">
             <!-- Brand Logo -->
-            <div class="px-6 pt-6 pb-4 flex items-center justify-between gap-2">
-                <a href="{{ $shellHomeUrl }}" class="flex items-center gap-2.5">
-                    <div class="w-11 h-11 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm shrink-0">
-                        <span class="material-symbols-outlined text-[24px]">{{ $shellBrandIcon }}</span>
-                    </div>
-                    <div class="flex flex-col">
-                        <div class="flex items-center gap-0.5">
-                            <span class="font-heading text-lg font-extrabold text-ink tracking-tight">MABU</span>
-                            <span class="font-heading text-lg font-extrabold text-primary">.</span>
-                        </div>
-                        <span class="font-heading text-[11px] font-bold uppercase tracking-wider text-outline">{{ $shellBrandSubtitle }}</span>
-                    </div>
+            <div class="px-5 pt-4 pb-3 flex items-center justify-between gap-2">
+                <a href="{{ $shellHomeUrl }}" class="flex items-center overflow-hidden">
+                    <img src="{{ asset('images/logo%20mabu%20teks.png') }}" alt="MABU" class="h-24 w-auto -my-5 object-contain">
                 </a>
                 <button type="button" onclick="closeMabuSidebar()" aria-label="Tutup menu"
-                        class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink transition-colors">
+                        class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink transition-colors shrink-0">
                     <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
             </div>
@@ -198,12 +189,10 @@
                     <span class="material-symbols-outlined text-[24px]">menu</span>
                 </button>
 
-                <!-- Logo untuk layar kecil (Mobile) -->
-                <a href="{{ $shellHomeUrl }}" class="flex lg:hidden items-center gap-2 shrink-0">
-                    <div class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[18px]">{{ $shellBrandIcon }}</span>
-                    </div>
-                    <span class="font-heading font-extrabold text-base text-ink">{{ $shellMobileBrand }}</span>
+                <!-- Logo untuk layar kecil (Mobile & Tablet) -->
+                <a href="{{ $shellHomeUrl }}" class="flex lg:hidden items-center shrink-0">
+                    <img src="{{ asset('images/logo%20mabu%20ikon.png') }}" alt="MABU" class="sm:hidden h-11 w-11 object-contain">
+                    <img src="{{ asset('images/logo%20mabu%20teks.png') }}" alt="MABU" class="hidden sm:block h-20 w-auto -my-4 object-contain">
                 </a>
 
                 @yield('topbar-left')

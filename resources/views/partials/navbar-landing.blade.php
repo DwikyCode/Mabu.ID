@@ -4,22 +4,11 @@
     style="background-color: var(--nav-bg); border-color: var(--border); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
     <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <!-- Brand Logo -->
-        <a class="flex items-center gap-3 group" href="{{ url('/') }}#beranda">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105"
-                style="background-color: var(--accent);">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path d="M12 14l9-5-9-5-9 5 9 5z" stroke-linecap="round" stroke-linejoin="round"></path>
-                    <path
-                        d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
-                        stroke-linecap="round" stroke-linejoin="round"></path>
-                    <path d="M12 14l-4.5 2.5v3" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
-            </div>
-            <div class="flex flex-col">
-                <span class="text-xl font-extrabold tracking-wider leading-none" style="color: var(--text);">MABU</span>
-                <span class="text-[10px] font-semibold tracking-wider uppercase mt-1"
-                    style="color: var(--text-faint);">MAHASISWA BUTUH UANG</span>
-            </div>
+        <a class="flex items-center group" href="{{ url('/') }}#beranda">
+            <img src="{{ asset('images/logo%20mabu%20ikon.png') }}" alt="MABU"
+                class="sm:hidden h-12 w-12 object-contain transition-transform group-hover:scale-105">
+            <img src="{{ asset('images/logo%20mabu%20teks.png') }}" alt="MABU"
+                class="hidden sm:block h-20 w-auto -my-4 object-contain transition-transform group-hover:scale-105">
         </a>
 
         <!-- Center Navigation Links -->

@@ -5,19 +5,8 @@
         <div class="grid grid-cols-1 md:grid-cols-5 gap-10 mb-12">
             <!-- Brand Info -->
             <div class="md:col-span-2">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white"
-                        style="background-color: var(--accent);">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path d="M12 14l9-5-9-5-9 5 9 5z" stroke-linecap="round" stroke-linejoin="round"></path>
-                            <path
-                                d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
-                                stroke-linecap="round" stroke-linejoin="round"></path>
-                            <path d="M12 14l-4.5 2.5v3" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </div>
-                    <span class="text-lg font-black tracking-wider" style="color: var(--text);">MABU</span>
+                <div class="flex items-center mb-4">
+                    <img src="{{ asset('images/logo%20mabu%20teks.png') }}" alt="MABU" class="h-24 w-auto -my-5 object-contain">
                 </div>
                 <p class="text-xs leading-relaxed max-w-sm" style="color: var(--text-muted);">
                     MABU (Mahasiswa Butuh Uang) adalah platform penghubung inklusif bagi mahasiswa, pelajar SMA/SMK, dan
