@@ -426,9 +426,9 @@
 
                 <div class="h-px w-full bg-slate-100"></div>
 
-                <!-- Kisaran Upah -->
+                <!-- Kisaran Gaji -->
                 <div class="flex flex-col gap-3">
-                    <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Kisaran Upah / Shift</span>
+                    <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Kisaran Gaji / Shift</span>
                     <div class="flex flex-col gap-2.5">
                         <label class="flex items-center gap-3 cursor-pointer py-0.5">
                             <input form="lowongan-form" name="wage_range" value="semua"
