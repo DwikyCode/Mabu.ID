@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\CvController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\LowonganController;
 use App\Http\Controllers\MabuDashboardController;
@@ -45,8 +46,10 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
     // Redirect sementara untuk route yang file view-nya belum lengkap
     Route::get('/rekomendasi', RekomendasiController::class)->name('rekomendasi');
     Route::redirect('/lamaran', '/dashboard/dashboard#statusLamaran')->name('lamaran');
-    Route::view('/cv', 'mabu.generate-cv')->name('cv');
-    Route::view('/generate-cv', 'mabu.generate-cv')->name('generate-cv');
+    Route::get('/cv', [CvController::class, 'index'])->name('cv');
+    Route::get('/generate-cv', [CvController::class, 'index'])->name('generate-cv');
+    Route::post('/cv/generate', [CvController::class, 'generate'])->name('cv.generate');
+    Route::get('/cv/download', [CvController::class, 'download'])->name('cv.download');
     Route::redirect('/dokumen', '/dashboard/dashboard')->name('dokumen');
 });
 

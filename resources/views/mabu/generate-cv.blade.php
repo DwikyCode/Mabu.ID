@@ -104,6 +104,29 @@
         </div>
     @endif
 
+    <!-- Tombol Download CV (besar, setengah layar) - langsung unduh PDF dari data profil -->
+    {{-- <a href="{{ $link('mabu.cv.download') }}" data-tombol-download-besar
+        class="w-full min-h-[50vh] flex flex-col items-center justify-center gap-4 rounded-3xl bg-primary hover:bg-blue-700 text-white shadow-lg transition-colors">
+        <span class="material-symbols-outlined text-[120px] leading-none">download</span>
+        <span class="font-heading text-4xl md:text-6xl font-extrabold tracking-tight">Download CV</span>
+        <span class="text-sm md:text-base text-white/80">Klik untuk langsung mengunduh CV kamu dalam format PDF</span>
+    </a> --}}
+    <a href="{{ $link('mabu.cv.download') }}" data-tombol-download-besar
+    class="w-full min-h-screen flex flex-col items-center justify-center gap-6 rounded-3xl bg-primary hover:bg-blue-700 text-white shadow-lg transition-colors">
+
+    <span class="material-symbols-outlined text-[160px] leading-none">
+        download
+    </span>
+
+    <span class="font-heading text-5xl md:text-7xl font-extrabold tracking-tight">
+        Download CV
+    </span>
+
+    <span class="text-sm md:text-lg text-white/80 text-center px-4">
+        Klik untuk langsung mengunduh CV kamu dalam format PDF
+    </span>
+    </a>
+
     <!-- Peringatan: hanya muncul kalau masih ada data yang kosong -->
     @if ($profilBelumLengkap)
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
