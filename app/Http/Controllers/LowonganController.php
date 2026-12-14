@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JobPosting;
+use App\Services\JobLocationFilterService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -11,9 +12,10 @@ class LowonganController extends Controller
 {
     private const PER_PAGE = 6;
 
-    public function index(Request $request): View
+    public function index(Request $request, JobLocationFilterService $locationFilter): View
     {
-        $query = JobPosting::query()->published()->with('user');
+        $worker = $request->user();
+        $query = JobPosting::query()->published()->with(['user.usaha']);
 
         // Kata kunci: judul, deskripsi, nama perusahaan, lokasi
         $q = trim((string) $request->query('q'));
@@ -39,19 +41,22 @@ class LowonganController extends Controller
             default  => null,
         };
 
-        // Urutan. "match" & "nearest" butuh data jadwal/koordinat, sementara jatuh ke yang terbaru.
+        // Filter lokasi (kata kunci lokasi, remote, area pekerja)
+        $locationFilter->applyFilters($query, $request, $worker);
+
+        // Urutan default & upah; "nearest" ditangani oleh service jarak di bawah.
         match ($request->query('sort')) {
             'wage'  => $query->orderByDesc('wage'),
             default => $query->orderByDesc('published_at'),
         };
         $query->orderByDesc('id');
 
-        $appliedJobIds = $request->user()
-            ? $request->user()->jobApplications()->pluck('job_posting_id')->all()
+        $appliedJobIds = $worker
+            ? $worker->jobApplications()->pluck('job_posting_id')->all()
             : [];
 
         return view('mabu.lowongan', [
-            'jobs'          => $query->paginate(self::PER_PAGE)->withQueryString(),
+            'jobs'          => $locationFilter->paginateWithDistance($query, $request, self::PER_PAGE, $worker),
             'appliedJobIds' => $appliedJobIds,
             // Jumlah lowongan per bidang untuk angka di panel filter
             'counts' => JobPosting::published()

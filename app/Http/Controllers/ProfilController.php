@@ -103,16 +103,22 @@ class ProfilController extends Controller
         return view('mabu.profil.pengalaman', [
             // Setelah validasi gagal, tampilkan isian user; kalau tidak, data dari database.
             'experiences' => old('experiences') ?: ($dariDatabase ?: [[]]),
-            'skills'      => [], // isi nanti sesuai tempat penyimpanan keahlian
+            'skills'      => old('skills', auth()->user()->profile?->skills ?? []),
         ]);
     }
 
     public function updatePengalaman(Request $request)
     {
-        // Buang blok yang kosong (posisi dan tempat kerja sama-sama tidak diisi).
+        // Buang blok pengalaman & tag keahlian yang kosong sebelum validasi.
         $request->merge([
             'experiences' => collect($request->input('experiences', []))
                 ->filter(fn ($e) => filled($e['position'] ?? null) || filled($e['company'] ?? null))
+                ->values()
+                ->all(),
+            'skills' => collect($request->input('skills', []))
+                ->map(fn ($s) => trim((string) $s))
+                ->filter(fn ($s) => $s !== '')
+                ->unique()
                 ->values()
                 ->all(),
         ]);
@@ -166,6 +172,11 @@ class ProfilController extends Controller
                     'description' => $e['description'] ?? null,
                 ]);
             }
+
+            $user->profile()->updateOrCreate(
+                ['user_id' => $user->id],
+                ['skills' => $data['skills'] ?? []]
+            );
         });
 
         return redirect()
