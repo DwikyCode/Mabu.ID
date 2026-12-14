@@ -4,7 +4,7 @@
 
 @php
     $user = auth()->user();
-    $profile = $user->profile;   // minat, tautan, keahlian
+    $profile = $user->profile;   // tautan, keahlian
     $dataDiri = $user->dataDiri; // foto, alamat, pendidikan, tentang saya
     $pengalaman = $user->pengalaman; // sudah urut dari yang terbaru (lihat model User)
 
@@ -15,12 +15,8 @@
 
     $labelStatus = ['mahasiswa' => 'Mahasiswa', 'pelajar' => 'Pelajar SMA/SMK', 'umum' => 'Umum'];
 
-    $interests = $profile?->interests ?? [];
-    // Keahlian belum disimpan di database (menunggu backend), jadi untuk sekarang selalu kosong
+    // Keahlian dari kolom skills di tabel profiles
     $skills = $profile?->skills ?? [];
-
-    // Hasil CV dari AI, dikirim backend setelah tombol Generate ditekan (nama sementara)
-    $hasilCv = session('cv_hasil');
 
     $kontak = [
         ['icon' => 'mail', 'value' => $user->email],
@@ -58,8 +54,8 @@
     $caraKerja = [
         'Lengkapi data profilmu',
         'Periksa data untuk CV',
-        'Klik Generate CV dengan AI',
-        'Periksa hasilnya, lalu download',
+        'Klik Download CV',
+        'Buka file PDF yang terunduh',
     ];
 @endphp
 
@@ -76,17 +72,14 @@
                     <span class="text-ink font-semibold">Generate CV</span>
                 </div>
                 <h1 class="font-heading text-2xl font-extrabold text-ink tracking-tight">Generate CV</h1>
-                <p class="text-xs text-muted">CV disusun oleh AI dari data profilmu.</p>
+                <p class="text-xs text-muted">CV dibuat otomatis dari data profilmu.</p>
             </div>
 
-            <form action="{{ $link('mabu.cv.generate') }}" method="POST" data-form-generate>
-                @csrf
-                <button type="submit" data-tombol-generate
-                    class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 disabled:cursor-wait">
-                    <span class="material-symbols-outlined text-[17px]">auto_awesome</span>
-                    <span data-teks-generate>Generate CV dengan AI</span>
-                </button>
-            </form>
+            <a href="{{ $link('mabu.cv.download') }}"
+                class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors">
+                <span class="material-symbols-outlined text-[17px]">download</span>
+                <span>Download CV</span>
+            </a>
         </div>
     </div>
 
@@ -104,29 +97,6 @@
         </div>
     @endif
 
-    <!-- Tombol Download CV (besar, setengah layar) - langsung unduh PDF dari data profil -->
-    {{-- <a href="{{ $link('mabu.cv.download') }}" data-tombol-download-besar
-        class="w-full min-h-[50vh] flex flex-col items-center justify-center gap-4 rounded-3xl bg-primary hover:bg-blue-700 text-white shadow-lg transition-colors">
-        <span class="material-symbols-outlined text-[120px] leading-none">download</span>
-        <span class="font-heading text-4xl md:text-6xl font-extrabold tracking-tight">Download CV</span>
-        <span class="text-sm md:text-base text-white/80">Klik untuk langsung mengunduh CV kamu dalam format PDF</span>
-    </a> --}}
-    <a href="{{ $link('mabu.cv.download') }}" data-tombol-download-besar
-    class="w-full min-h-screen flex flex-col items-center justify-center gap-6 rounded-3xl bg-primary hover:bg-blue-700 text-white shadow-lg transition-colors">
-
-    <span class="material-symbols-outlined text-[160px] leading-none">
-        download
-    </span>
-
-    <span class="font-heading text-5xl md:text-7xl font-extrabold tracking-tight">
-        Download CV
-    </span>
-
-    <span class="text-sm md:text-lg text-white/80 text-center px-4">
-        Klik untuk langsung mengunduh CV kamu dalam format PDF
-    </span>
-    </a>
-
     <!-- Peringatan: hanya muncul kalau masih ada data yang kosong -->
     @if ($profilBelumLengkap)
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
@@ -137,7 +107,7 @@
                     </span>
                     <div>
                         <h2 class="font-heading text-base font-bold text-amber-950">Profilmu belum lengkap</h2>
-                        <p class="text-xs text-amber-800 mt-0.5">AI hanya menyusun CV dari data yang sudah kamu isi. Lengkapi profilmu agar hasilnya lebih baik.</p>
+                        <p class="text-xs text-amber-800 mt-0.5">CV hanya berisi data yang sudah kamu isi. Lengkapi profilmu agar hasilnya lebih baik.</p>
                     </div>
                 </div>
                 <a href="{{ route('mabu.profil.data-diri') }}"
@@ -154,8 +124,8 @@
         <!-- KIRI (8/12) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
 
-            <!-- Ringkasan data yang dipakai AI -->
-            <x-mabu.card title="Data untuk CV" description="Data ini diambil dari profilmu dan dipakai AI untuk menyusun CV" icon="badge">
+            <!-- Ringkasan data untuk CV -->
+            <x-mabu.card title="Data untuk CV" description="Data ini diambil dari profilmu dan dipakai untuk membuat CV" icon="badge">
                 <div class="space-y-6">
 
                     <!-- Identitas -->
@@ -245,20 +215,6 @@
                         @endif
                     </div>
 
-                    <!-- Minat -->
-                    <div class="space-y-2">
-                        <h3 class="text-[11px] font-bold uppercase tracking-widest text-primary border-b border-slate-200 pb-1">Minat</h3>
-                        @if (! empty($interests))
-                            <div class="flex flex-wrap gap-2">
-                                @foreach ($interests as $minat)
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-light text-primary text-xs font-semibold">{{ $minat }}</span>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 text-sm italic text-muted">Belum ada minat.</div>
-                        @endif
-                    </div>
-
                     <!-- Tautan -->
                     <div class="space-y-2">
                         <h3 class="text-[11px] font-bold uppercase tracking-widest text-primary border-b border-slate-200 pb-1">Tautan</h3>
@@ -272,26 +228,6 @@
                         </div>
                     </div>
                 </div>
-            </x-mabu.card>
-
-            <!-- Hasil CV dari AI -->
-            <x-mabu.card title="Hasil CV" description="CV yang disusun AI dari data profilmu" icon="auto_awesome">
-                @if (filled($hasilCv))
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-ink leading-relaxed whitespace-pre-line">{{ $hasilCv }}</div>
-                    <div class="flex items-center justify-end">
-                        <a href="{{ $link('mabu.cv.download') }}"
-                            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors">
-                            <span class="material-symbols-outlined text-[17px]">download</span>
-                            <span>Download CV</span>
-                        </a>
-                    </div>
-                @else
-                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center space-y-1.5">
-                        <span class="material-symbols-outlined text-[28px] text-muted">description</span>
-                        <p class="text-sm italic text-muted">CV belum dibuat.</p>
-                        <p class="text-xs text-muted">Periksa datamu di atas, lalu klik <span class="font-semibold text-ink">Generate CV dengan AI</span>.</p>
-                    </div>
-                @endif
             </x-mabu.card>
         </div>
 
@@ -309,12 +245,6 @@
                 </ol>
             </x-mabu.card>
 
-            <x-mabu.card title="Tentang AI" icon="auto_awesome">
-                <p class="text-xs text-muted leading-relaxed">
-                    Data profilmu dikirim ke layanan AI untuk menyusun CV. AI tidak menambah pengalaman atau keahlian yang tidak kamu isi, tapi tetap periksa hasilnya sebelum dipakai.
-                </p>
-            </x-mabu.card>
-
             <x-mabu.card title="Sumber Data" icon="database">
                 <p class="text-xs text-muted leading-relaxed">
                     Isi CV diambil dari halaman Profil, Data Diri, dan Pengalaman.
@@ -328,18 +258,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-    <script>
-        // Saat Generate ditekan: tombol dikunci dan teksnya berubah, supaya tidak ditekan dua kali
-        // selama AI menyusun CV (bisa butuh beberapa detik).
-        document.querySelectorAll('[data-form-generate]').forEach((form) => {
-            form.addEventListener('submit', () => {
-                const tombol = form.querySelector('[data-tombol-generate]');
-                const teks = form.querySelector('[data-teks-generate]');
-                tombol.disabled = true;
-                teks.textContent = 'AI sedang menyusun CV...';
-            });
-        });
-    </script>
-@endpush
