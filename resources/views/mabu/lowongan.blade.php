@@ -10,7 +10,17 @@
             ->mapWithKeys(fn($label, $key) => [is_int($key) ? $label : $key => $label])
             ->all();
 
+        $districtOptions = collect($districts ?? ($kecamatans ?? []))
+            ->mapWithKeys(fn($label, $key) => [is_int($key) ? $label : $key => $label])
+            ->all();
+
+        $villageOptions = collect($villages ?? ($desas ?? []))
+            ->mapWithKeys(fn($label, $key) => [is_int($key) ? $label : $key => $label])
+            ->all();
+
         $selectedLocationLabel = collect([
+            $villageOptions[request('desa')] ?? request('desa'),
+            $districtOptions[request('kecamatan')] ?? request('kecamatan'),
             $cityOptions[request('kota')] ?? request('kota'),
             $provinceOptions[request('provinsi')] ?? request('provinsi'),
         ])->filter()->implode(', ');
@@ -18,6 +28,8 @@
         $hasLocationFilter =
             filled(request('provinsi')) ||
             filled(request('kota')) ||
+            filled(request('kecamatan')) ||
+            filled(request('desa')) ||
             (filled(request('lat')) && filled(request('lng')));
 
         $activeFilterCount =
@@ -72,6 +84,8 @@
             <!-- Hidden inputs lokasi untuk dikirim ke backend -->
             <input type="hidden" id="input-provinsi" name="provinsi" value="{{ request('provinsi') }}">
             <input type="hidden" id="input-kota" name="kota" value="{{ request('kota') }}">
+            <input type="hidden" id="input-kecamatan" name="kecamatan" value="{{ request('kecamatan') }}">
+            <input type="hidden" id="input-desa" name="desa" value="{{ request('desa') }}">
             <input type="hidden" id="input-lat" name="lat" value="{{ request('lat') }}">
             <input type="hidden" id="input-lng" name="lng" value="{{ request('lng') }}">
             <input type="hidden" id="radius-input" name="radius" value="{{ request('radius', '') }}">
@@ -209,7 +223,7 @@
                         <span class="material-symbols-outlined text-[36px] text-slate-400">work_off</span>
                         <p class="text-sm font-bold text-ink">Belum Ada Lowongan</p>
                         <p class="text-xs text-muted max-w-sm">
-                            @if (request()->hasAny(['q', 'bidang', 'waktu', 'kontrak', 'wage_range', 'provinsi', 'kota', 'lat', 'lng', 'radius']))
+                            @if (request()->hasAny(['q', 'bidang', 'waktu', 'kontrak', 'wage_range', 'provinsi', 'kota', 'kecamatan', 'desa', 'lat', 'lng', 'radius']))
                                 Tidak ada lowongan yang cocok dengan pencarian atau filtermu. Coba ubah kata kunci atau reset
                                 filter.
                             @else
@@ -339,20 +353,20 @@
                         @endif
                     </div>
 
-                    <button type="button" onclick="openLocationModal()"
-                        class="w-full p-3 rounded-xl border border-slate-200/80 hover:border-slate-300 bg-white hover:bg-slate-50 text-left transition-colors flex items-center justify-between gap-2.5">
+                    <button type="button" id="location-modal-trigger" onclick="openLocationModal()"
+                        class="w-full min-h-[44px] p-3 rounded-xl border border-slate-200/80 hover:border-slate-300 bg-white hover:bg-slate-50 text-left transition-colors flex items-center justify-between gap-2.5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="material-symbols-outlined text-[18px] text-outline shrink-0">map</span>
+                            <span class="material-symbols-outlined text-[18px] text-slate-600 shrink-0" aria-hidden="true">map</span>
                             <div class="min-w-0">
                                 <span class="block text-xs font-semibold text-ink truncate">
                                     {{ $selectedLocationLabel ?: ($hasLocationFilter ? 'Titik Peta Dipilih' : 'Semua Lokasi') }}
                                 </span>
-                                <span class="block text-[11px] text-muted truncate">
-                                    {{ $hasLocationFilter ? 'Klik untuk ubah provinsi, kota, atau pin peta' : 'Pilih provinsi, kota & peta' }}
+                                <span class="block text-[11px] text-slate-600 truncate">
+                                    {{ $hasLocationFilter ? 'Klik untuk ubah wilayah atau pin peta' : 'Pilih provinsi, kota, kecamatan & desa' }}
                                 </span>
                             </div>
                         </div>
-                        <span class="material-symbols-outlined text-[18px] text-outline shrink-0">chevron_right</span>
+                        <span class="material-symbols-outlined text-[18px] text-slate-600 shrink-0" aria-hidden="true">chevron_right</span>
                     </button>
                 </div>
 
@@ -462,7 +476,7 @@
         </div>
     </div>
 
-    <!-- Popup UI: Pilih Lokasi & Peta Interaktif (Tanpa Kecamatan & tanpa warna biru) -->
+    <!-- Popup UI: Pilih Lokasi & Peta Interaktif -->
     <div id="location-modal" role="dialog" aria-modal="true" aria-labelledby="location-modal-title"
         class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs hidden">
         <div
@@ -473,34 +487,33 @@
                 <div class="flex items-start gap-3 min-w-0">
                     <div
                         class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/80 text-ink flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-[22px]">location_on</span>
+                        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">location_on</span>
                     </div>
                     <div class="min-w-0">
                         <h2 id="location-modal-title"
                             class="font-heading font-bold text-base sm:text-lg text-ink leading-snug">
                             Pilih Lokasi Pekerjaan
                         </h2>
-                        <p class="text-xs text-muted mt-0.5">
-                            Tentukan provinsi, kota, atau tandai titik lokasi langsung pada peta.
+                        <p class="text-xs text-slate-600 mt-0.5">
+                            Tentukan provinsi, kota, kecamatan, desa, atau tandai titik lokasi langsung pada peta.
                         </p>
                     </div>
                 </div>
-                <button type="button" onclick="closeLocationModal()" aria-label="Tutup Popup Lokasi"
-                    class="text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 p-1.5 rounded-lg transition-colors shrink-0">
-                    <span class="material-symbols-outlined text-[20px]">close</span>
+                <button type="button" onclick="closeLocationModal(true)" aria-label="Tutup Popup Lokasi"
+                    class="min-w-[44px] min-h-[44px] -mr-2 -mt-1 inline-flex items-center justify-center text-slate-600 hover:text-ink hover:bg-slate-200/60 rounded-lg transition-colors shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
                 </button>
             </div>
 
             <!-- Body Popup: Form Wilayah + Maps -->
             <div class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-                <!-- Kolom Kiri: Field Provinsi & Kota -->
-                <div class="md:col-span-5 flex flex-col gap-4">
+                <!-- Kolom Kiri: Field Provinsi, Kota, Kecamatan & Desa -->
+                <div class="md:col-span-5 flex flex-col gap-3.5">
                     <div class="flex flex-col gap-1.5">
-                        <label for="modal-provinsi"
-                            class="text-[11px] uppercase tracking-wider text-outline font-bold">Provinsi</label>
+                        <label for="modal-provinsi" class="text-xs font-semibold text-slate-700">Provinsi</label>
                         <div class="relative">
-                            <select id="modal-provinsi"
-                                class="w-full px-3.5 py-2.5 pr-9 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none transition">
+                            <select id="modal-provinsi" style="background-image: none;"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 bg-none border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none cursor-pointer transition">
                                 <option value="">Semua Provinsi</option>
                                 @foreach ($provinceOptions as $val => $label)
                                     <option value="{{ $val }}" @selected((string) request('provinsi') === (string) $val)>
@@ -509,16 +522,16 @@
                                 @endforeach
                             </select>
                             <span
-                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">expand_more</span>
+                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[20px] leading-none text-slate-600 pointer-events-none select-none"
+                                aria-hidden="true">expand_more</span>
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <label for="modal-kota" class="text-[11px] uppercase tracking-wider text-outline font-bold">Kota /
-                            Kabupaten</label>
+                        <label for="modal-kota" class="text-xs font-semibold text-slate-700">Kota / Kabupaten</label>
                         <div class="relative">
-                            <select id="modal-kota"
-                                class="w-full px-3.5 py-2.5 pr-9 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none transition">
+                            <select id="modal-kota" style="background-image: none;"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 bg-none border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none cursor-pointer transition">
                                 <option value="">Semua Kota / Kabupaten</option>
                                 @foreach ($cityOptions as $val => $label)
                                     <option value="{{ $val }}" @selected((string) request('kota') === (string) $val)>
@@ -527,22 +540,59 @@
                                 @endforeach
                             </select>
                             <span
-                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">expand_more</span>
+                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[20px] leading-none text-slate-600 pointer-events-none select-none"
+                                aria-hidden="true">expand_more</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="modal-kecamatan" class="text-xs font-semibold text-slate-700">Kecamatan</label>
+                        <div class="relative">
+                            <select id="modal-kecamatan" style="background-image: none;"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 bg-none border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none cursor-pointer transition">
+                                <option value="">Semua Kecamatan</option>
+                                @foreach ($districtOptions as $val => $label)
+                                    <option value="{{ $val }}" @selected((string) request('kecamatan') === (string) $val)>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span
+                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[20px] leading-none text-slate-600 pointer-events-none select-none"
+                                aria-hidden="true">expand_more</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="modal-desa" class="text-xs font-semibold text-slate-700">Desa / Kelurahan</label>
+                        <div class="relative">
+                            <select id="modal-desa" style="background-image: none;"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 bg-none border border-slate-200/80 text-xs sm:text-sm text-ink font-medium focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-slate-200/60 outline-none appearance-none cursor-pointer transition">
+                                <option value="">Semua Desa / Kelurahan</option>
+                                @foreach ($villageOptions as $val => $label)
+                                    <option value="{{ $val }}" @selected((string) request('desa') === (string) $val)>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span
+                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[20px] leading-none text-slate-600 pointer-events-none select-none"
+                                aria-hidden="true">expand_more</span>
                         </div>
                     </div>
 
                     <button type="button" onclick="useCurrentGeolocation()"
-                        class="mt-auto w-full py-2.5 px-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-ink transition-colors flex items-center justify-center gap-2">
-                        <span class="material-symbols-outlined text-[18px] text-ink">my_location</span>
+                        class="mt-auto w-full min-h-[44px] py-2.5 px-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-ink transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        <span class="material-symbols-outlined text-[18px] text-ink" aria-hidden="true">my_location</span>
                         <span>Gunakan Lokasi Saat Ini</span>
                     </button>
                 </div>
 
                 <!-- Kolom Kanan: Preview & Pin Maps -->
                 <div class="md:col-span-7 flex flex-col gap-2 min-w-0">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Tampilan Peta</span>
-                        <span id="map-coord-badge" class="text-[11px] text-muted font-medium">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-700">Tampilan Peta</span>
+                        <span id="map-coord-badge" class="text-[11px] text-slate-600 font-medium">
                             @if (filled(request('lat')) && filled(request('lng')))
                                 {{ number_format((float) request('lat'), 5) }}, {{ number_format((float) request('lng'), 5) }}
                             @else
@@ -552,7 +602,7 @@
                     </div>
 
                     <div
-                        class="relative w-full h-56 sm:h-64 md:h-full md:min-h-[240px] rounded-xl border border-slate-200/80 overflow-hidden bg-slate-100">
+                        class="relative w-full h-56 sm:h-64 md:h-full md:min-h-[300px] rounded-xl border border-slate-200/80 overflow-hidden bg-slate-100">
                         <div id="location-map" class="w-full h-full z-0"></div>
                     </div>
                 </div>
@@ -562,18 +612,18 @@
             <div
                 class="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-slate-100 bg-slate-50/80 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
                 <button type="button" onclick="resetLocationFilter(false)"
-                    class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-ink hover:bg-slate-200/60 transition-colors text-center">
+                    class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-ink hover:bg-slate-200/60 transition-colors text-center cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     Reset Lokasi
                 </button>
 
                 <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
-                    <button type="button" onclick="closeLocationModal()"
-                        class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-slate-200/80 bg-white text-ink font-semibold text-xs hover:bg-slate-100 transition-colors">
+                    <button type="button" onclick="closeLocationModal(true)"
+                        class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 sm:py-2 rounded-xl border border-slate-200/80 bg-white text-ink font-semibold text-xs hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         Batal
                     </button>
                     <button type="button" onclick="applyLocationFilter()"
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-xs transition-all">
-                        <span class="material-symbols-outlined text-[16px]">check</span>
+                        class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-xs transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
                         <span>Terapkan Lokasi</span>
                     </button>
                 </div>
@@ -681,12 +731,17 @@
             initLocationMap();
         }
 
-        function closeLocationModal() {
+        function closeLocationModal(restoreFocus = false) {
             const modal = document.getElementById('location-modal');
             if (!modal) return;
 
-            modal.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
+            if (!modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+                if (restoreFocus) {
+                    document.getElementById('location-modal-trigger')?.focus();
+                }
+            }
         }
 
         function useCurrentGeolocation() {
@@ -716,10 +771,12 @@
 
             document.getElementById('input-provinsi').value = document.getElementById('modal-provinsi')?.value || '';
             document.getElementById('input-kota').value = document.getElementById('modal-kota')?.value || '';
+            document.getElementById('input-kecamatan').value = document.getElementById('modal-kecamatan')?.value || '';
+            document.getElementById('input-desa').value = document.getElementById('modal-desa')?.value || '';
             document.getElementById('input-lat').value = modal?.dataset.tempLat || '';
             document.getElementById('input-lng').value = modal?.dataset.tempLng || '';
 
-            closeLocationModal();
+            closeLocationModal(false);
             if (form) form.requestSubmit();
         }
 
@@ -727,7 +784,18 @@
             const modal = document.getElementById('location-modal');
             const badge = document.getElementById('map-coord-badge');
 
-            ['modal-provinsi', 'modal-kota', 'input-provinsi', 'input-kota', 'input-lat', 'input-lng'].forEach(id => {
+            [
+                'modal-provinsi',
+                'modal-kota',
+                'modal-kecamatan',
+                'modal-desa',
+                'input-provinsi',
+                'input-kota',
+                'input-kecamatan',
+                'input-desa',
+                'input-lat',
+                'input-lng',
+            ].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
@@ -750,22 +818,40 @@
             }
         }
 
-        // Event hook untuk backend AJAX cascading dropdown (Provinsi -> Kota)
+        // Event hook untuk backend AJAX cascading dropdown (Provinsi -> Kota -> Kecamatan -> Desa)
         document.getElementById('modal-provinsi')?.addEventListener('change', function (e) {
             document.dispatchEvent(new CustomEvent('location:province-changed', {
                 detail: { province: e.target.value }
             }));
         });
 
+        document.getElementById('modal-kota')?.addEventListener('change', function (e) {
+            document.dispatchEvent(new CustomEvent('location:city-changed', {
+                detail: { city: e.target.value }
+            }));
+        });
+
+        document.getElementById('modal-kecamatan')?.addEventListener('change', function (e) {
+            document.dispatchEvent(new CustomEvent('location:district-changed', {
+                detail: { district: e.target.value }
+            }));
+        });
+
+        document.getElementById('modal-desa')?.addEventListener('change', function (e) {
+            document.dispatchEvent(new CustomEvent('location:village-changed', {
+                detail: { village: e.target.value }
+            }));
+        });
+
         // Tutup modal saat klik backdrop luar
         document.getElementById('location-modal')?.addEventListener('click', function (e) {
-            if (e.target === this) closeLocationModal();
+            if (e.target === this) closeLocationModal(true);
         });
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 toggleFilterDrawer(false);
-                closeLocationModal();
+                closeLocationModal(true);
             }
         });
     </script>
