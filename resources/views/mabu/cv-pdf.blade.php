@@ -261,11 +261,7 @@
     @if (! empty($skills))
         <div class="section">
             <h2 class="section-title">Keahlian</h2>
-            <div>
-                @foreach ($skills as $skill)
-                    <span class="badge">{{ $skill }}</span>
-                @endforeach
-            </div>
+            <p class="bio">{{ implode(', ', $skills) }}</p>
         </div>
     @endif
 
