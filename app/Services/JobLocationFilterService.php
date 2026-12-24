@@ -77,11 +77,13 @@ class JobLocationFilterService
     {
         $this->applyRemoteFilter($query, $request->query('remote'));
 
-        // Provinsi & kota dari popup "Pilih Lokasi Pekerjaan" (berbasis data lowongan tersimpan)
+        // Provinsi, kota, kecamatan & desa dari popup "Pilih Lokasi Pekerjaan" (API wilayah.id)
         $this->regions->applyRegionFilter(
             $query,
             $this->stringQuery($request, 'provinsi'),
             $this->stringQuery($request, 'kota'),
+            $this->stringQuery($request, 'kecamatan'),
+            $this->stringQuery($request, 'desa'),
         );
 
         $lokasi = trim((string) $request->query('lokasi', ''));

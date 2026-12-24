@@ -52,6 +52,28 @@ function fakeWilayahIdApi(): void
                 ['code' => '35.78', 'name' => 'Kota Surabaya'],
             ],
         ]),
+        'https://wilayah.id/api/districts/35.78.json' => Http::response([
+            'data' => [
+                ['code' => '35.78.08', 'name' => 'Gubeng'],
+                ['code' => '35.78.09', 'name' => 'Sukolilo'],
+            ],
+        ]),
+        'https://wilayah.id/api/districts/32.04.json' => Http::response([
+            'data' => [
+                ['code' => '32.04.12', 'name' => 'Dayeuhkolot'],
+            ],
+        ]),
+        'https://wilayah.id/api/villages/35.78.09.json' => Http::response([
+            'data' => [
+                ['code' => '35.78.09.1001', 'name' => 'Keputih'],
+                ['code' => '35.78.09.1002', 'name' => 'Gebang Putih'],
+            ],
+        ]),
+        'https://wilayah.id/api/villages/35.78.08.json' => Http::response([
+            'data' => [
+                ['code' => '35.78.08.1001', 'name' => 'Airlangga'],
+            ],
+        ]),
     ]);
 }
 
@@ -207,12 +229,89 @@ test('guests and non-jobseekers cannot access the lokasi api', function () {
         ->assertForbidden();
 });
 
-test('lowongan page connects cascading city dropdown to lokasi api', function () {
+test('lowongan page connects cascading location dropdowns to lokasi api', function () {
     $this->actingAs($this->jobseeker)
         ->get(route('mabu.lowongan'))
         ->assertOk()
         ->assertSee('citiesApiUrl', false)
-        ->assertSee('lokasi\/kota', false);
+        ->assertSee('districtsApiUrl', false)
+        ->assertSee('villagesApiUrl', false)
+        ->assertSee('lokasi\/kota', false)
+        ->assertSee('lokasi\/kecamatan', false)
+        ->assertSee('lokasi\/desa', false);
+});
+
+test('lokasi api proxies cascading districts and villages from wilayah.id', function () {
+    $this->getJson(route('mabu.api.lokasi.kecamatan', ['kota' => '35.78']))->assertUnauthorized();
+    $this->getJson(route('mabu.api.lokasi.desa', ['kecamatan' => '35.78.09']))->assertUnauthorized();
+
+    $this->actingAs($this->jobseeker)
+        ->getJson(route('mabu.api.lokasi.kecamatan', ['kota' => '35.78']))
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonFragment(['code' => '35.78.09', 'value' => '35.78.09', 'label' => 'Sukolilo', 'kota' => '35.78']);
+
+    $this->actingAs($this->jobseeker)
+        ->getJson(route('mabu.api.lokasi.desa', ['kecamatan' => '35.78.09']))
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonFragment(['code' => '35.78.09.1001', 'value' => '35.78.09.1001', 'label' => 'Keputih', 'kecamatan' => '35.78.09']);
+
+    $this->actingAs($this->employer)
+        ->getJson(route('mabu.api.lokasi.desa', ['kecamatan' => '35.78.09']))
+        ->assertForbidden();
+});
+
+test('filter kecamatan and desa using wilayah.id codes narrows down jobs accurately', function () {
+    regionJob($this->employer, 'Kasir Gebang Putih', 'Gebang Putih, Sukolilo, Surabaya');
+    regionJob($this->employer, 'Admin Airlangga', 'Airlangga, Gubeng, Surabaya');
+
+    // Kecamatan Sukolilo (35.78.09) menampilkan Keputih & Gebang Putih, tidak menampilkan Gubeng/Sidoarjo
+    $kecResponse = $this->actingAs($this->jobseeker)
+        ->get(route('mabu.lowongan.search', [
+            'provinsi'  => '35',
+            'kota'      => '35.78',
+            'kecamatan' => '35.78.09',
+        ]))
+        ->assertOk()
+        ->assertSee('Barista Keputih')
+        ->assertSee('Kasir Gebang Putih')
+        ->assertDontSee('Admin Airlangga')
+        ->assertDontSee('Kasir Waru');
+
+    expect($kecResponse->viewData('districts'))->toBe([
+        '35.78.08' => 'Gubeng',
+        '35.78.09' => 'Sukolilo',
+    ]);
+    expect($kecResponse->viewData('villages'))->toBe([
+        '35.78.09.1002' => 'Gebang Putih',
+        '35.78.09.1001' => 'Keputih',
+    ]);
+
+    // Desa Keputih (35.78.09.1001) hanya menampilkan Barista Keputih
+    $this->actingAs($this->jobseeker)
+        ->get(route('mabu.lowongan.search', [
+            'provinsi'  => '35',
+            'kota'      => '35.78',
+            'kecamatan' => '35.78.09',
+            'desa'      => '35.78.09.1001',
+        ]))
+        ->assertOk()
+        ->assertSee('Barista Keputih')
+        ->assertDontSee('Kasir Gebang Putih')
+        ->assertDontSee('Admin Airlangga');
+
+    // Kecamatan atau desa yang tidak cocok dengan kota/kecamatan induk mengembalikan 0 lowongan
+    $mismatch = $this->actingAs($this->jobseeker)
+        ->get(route('mabu.lowongan.search', [
+            'provinsi'  => '35',
+            'kota'      => '35.78',
+            'kecamatan' => '35.78.08',
+            'desa'      => '35.78.09.1001',
+        ]))
+        ->assertOk();
+
+    expect($mismatch->viewData('jobs')->total())->toBe(0);
 });
 
 test('employer can create job posting with map coordinates and jobseeker can find it via map pin', function () {

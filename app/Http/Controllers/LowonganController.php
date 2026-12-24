@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JobPosting;
 use App\Services\JobLocationFilterService;
+use App\Services\JobTypeFilterService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,67 +14,96 @@ class LowonganController extends Controller
 {
     private const PER_PAGE = 6;
 
-    public function index(Request $request, JobLocationFilterService $locationFilter): View
-    {
+    public function index(
+        Request $request,
+        JobLocationFilterService $locationFilter,
+        JobTypeFilterService $jobTypeFilter,
+    ): View {
         $worker = $request->user();
-        $query = $this->filteredQuery($request, $locationFilter);
+        $query = $this->filteredQuery($request, $locationFilter, $jobTypeFilter);
         $regions = $locationFilter->regions();
 
         $appliedJobIds = $worker
             ? $worker->jobApplications()->pluck('job_posting_id')->all()
             : [];
 
+        $selectedProvinsi = $this->stringQuery($request, 'provinsi');
+        $selectedKota = $this->stringQuery($request, 'kota');
+        $selectedKecamatan = $this->stringQuery($request, 'kecamatan');
+
         return view('mabu.lowongan', [
-            'jobs'          => $locationFilter->paginateWithDistance($query, $request, self::PER_PAGE, $worker),
-            'appliedJobIds' => $appliedJobIds,
-            // Jumlah lowongan per bidang untuk angka di panel filter
-            'counts' => JobPosting::published()
-                ->selectRaw('category, count(*) as total')
-                ->groupBy('category')
-                ->pluck('total', 'category'),
-            // Opsi popup lokasi: hanya provinsi/kota yang punya lowongan aktif di database
-            'provinces' => $regions->availableProvinces(),
-            'cities'    => $regions->availableCities($this->stringQuery($request, 'provinsi')),
+            'jobs'           => $locationFilter->paginateWithDistance($query, $request, self::PER_PAGE, $worker),
+            'appliedJobIds'  => $appliedJobIds,
+            // Jumlah lowongan per bidang & tipe pekerjaan untuk panel filter
+            'counts'         => $jobTypeFilter->categoryCounts(),
+            'contractCounts' => $jobTypeFilter->contractTypeCounts(),
+            // Opsi popup lokasi dari public API wilayah.id
+            'provinces'      => $regions->availableProvinces(),
+            'cities'         => $regions->availableCities($selectedProvinsi),
+            'districts'      => $regions->availableDistricts($selectedKota, $selectedProvinsi),
+            'villages'       => $regions->availableVillages($selectedKecamatan, $selectedKota, $selectedProvinsi),
         ]);
     }
 
     /**
      * API: daftar lowongan (JSON) dengan filter yang sama seperti halaman Cari Lowongan,
-     * termasuk filter lokasi (provinsi, kota, lat/lng + radius, remote, sekitar_saya).
+     * termasuk filter jenis pekerjaan, bidang pekerjaan, dan lokasi.
      */
-    public function apiIndex(Request $request, JobLocationFilterService $locationFilter): JsonResponse
-    {
-        $query = $this->filteredQuery($request, $locationFilter);
+    public function apiIndex(
+        Request $request,
+        JobLocationFilterService $locationFilter,
+        JobTypeFilterService $jobTypeFilter,
+    ): JsonResponse {
+        $query = $this->filteredQuery($request, $locationFilter, $jobTypeFilter);
         $jobs = $locationFilter->paginateWithDistance($query, $request, self::PER_PAGE, $request->user());
 
         return response()->json([
             'data' => collect($jobs->items())->map(fn (JobPosting $job) => [
-                'id'            => $job->id,
-                'title'         => $job->title,
-                'company'       => $job->company_label,
-                'category'      => $job->category,
-                'contract_type' => $job->contract_type,
-                'time_slot'     => $job->time_slot,
-                'wage'          => $job->wage,
-                'wage_label'    => $job->wage_label,
-                'location'      => $job->location,
-                'province_code' => $job->province_code ?? $job->user?->usaha?->province_code,
-                'province_name' => $job->province_name ?? $job->user?->usaha?->province_name,
-                'regency_code'  => $job->regency_code ?? $job->user?->usaha?->regency_code,
-                'regency_name'  => $job->regency_name ?? $job->user?->usaha?->regency_name,
-                'region'        => $locationFilter->regions()->detect($job->location),
-                'latitude'      => $job->latitude,
-                'longitude'     => $job->longitude,
-                'distance_km'   => $job->getAttribute('distance_km'),
-                'is_remote'     => $job->is_remote,
-                'published_at'  => $job->published_at?->toIso8601String(),
-                'detail_url'    => route('mabu.lowongan.detail', $job),
+                'id'                  => $job->id,
+                'title'               => $job->title,
+                'company'             => $job->company_label,
+                'category'            => $job->category,
+                'category_label'      => JobPosting::CATEGORIES[$job->category] ?? $job->category,
+                'contract_type'       => $job->contract_type,
+                'contract_type_label' => JobPosting::CONTRACTS[$job->contract_type] ?? $job->contract_type,
+                'time_slot'           => $job->time_slot,
+                'wage'                => $job->wage,
+                'wage_label'          => $job->wage_label,
+                'location'            => $job->location,
+                'province_code'       => $job->province_code ?? $job->user?->usaha?->province_code,
+                'province_name'       => $job->province_name ?? $job->user?->usaha?->province_name,
+                'regency_code'        => $job->regency_code ?? $job->user?->usaha?->regency_code,
+                'regency_name'        => $job->regency_name ?? $job->user?->usaha?->regency_name,
+                'region'              => $locationFilter->regions()->detect($job->location),
+                'latitude'            => $job->latitude,
+                'longitude'           => $job->longitude,
+                'distance_km'         => $job->getAttribute('distance_km'),
+                'is_remote'           => $job->is_remote,
+                'published_at'        => $job->published_at?->toIso8601String(),
+                'detail_url'          => route('mabu.lowongan.detail', $job),
             ])->values(),
             'meta' => [
                 'current_page' => $jobs->currentPage(),
                 'last_page'    => $jobs->lastPage(),
                 'per_page'     => $jobs->perPage(),
                 'total'        => $jobs->total(),
+                'filters'      => [
+                    'kontrak' => $jobTypeFilter->selectedContractTypes($request),
+                    'bidang'  => $jobTypeFilter->selectedCategories($request),
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * API: daftar opsi jenis pekerjaan (kontrak & bidang) beserta jumlah lowongan aktif dari database.
+     */
+    public function apiJobTypes(JobTypeFilterService $jobTypeFilter): JsonResponse
+    {
+        return response()->json([
+            'data' => [
+                'kontrak' => $jobTypeFilter->contractTypeOptions(),
+                'bidang'  => $jobTypeFilter->categoryOptions(),
             ],
         ]);
     }
@@ -89,12 +119,39 @@ class LowonganController extends Controller
     }
 
     /**
-     * API: kota yang memiliki lowongan aktif, opsional ?provinsi=slug (dropdown Kota bertingkat).
+     * API: kota/kabupaten dari wilayah.id berdasarkan ?provinsi=kode.
      */
     public function apiCities(Request $request, JobLocationFilterService $locationFilter): JsonResponse
     {
         return response()->json([
             'data' => $locationFilter->regions()->cityOptions($this->stringQuery($request, 'provinsi')),
+        ]);
+    }
+
+    /**
+     * API: kecamatan dari wilayah.id berdasarkan ?kota=kode.
+     */
+    public function apiDistricts(Request $request, JobLocationFilterService $locationFilter): JsonResponse
+    {
+        return response()->json([
+            'data' => $locationFilter->regions()->districtOptions(
+                $this->stringQuery($request, 'kota'),
+                $this->stringQuery($request, 'provinsi'),
+            ),
+        ]);
+    }
+
+    /**
+     * API: desa/kelurahan dari wilayah.id berdasarkan ?kecamatan=kode.
+     */
+    public function apiVillages(Request $request, JobLocationFilterService $locationFilter): JsonResponse
+    {
+        return response()->json([
+            'data' => $locationFilter->regions()->villageOptions(
+                $this->stringQuery($request, 'kecamatan'),
+                $this->stringQuery($request, 'kota'),
+                $this->stringQuery($request, 'provinsi'),
+            ),
         ]);
     }
 
@@ -117,8 +174,11 @@ class LowonganController extends Controller
     /**
      * Query lowongan aktif dengan semua filter dari request (dipakai halaman & API).
      */
-    private function filteredQuery(Request $request, JobLocationFilterService $locationFilter): Builder
-    {
+    private function filteredQuery(
+        Request $request,
+        JobLocationFilterService $locationFilter,
+        JobTypeFilterService $jobTypeFilter,
+    ): Builder {
         $query = JobPosting::query()->published()->with(['user.usaha']);
 
         // Kata kunci: judul, deskripsi, nama perusahaan, lokasi
@@ -140,10 +200,11 @@ class LowonganController extends Controller
             });
         }
 
-        // Filter panel
-        $this->whereInAllowed($query, 'category', $request->query('bidang'), array_keys(JobPosting::CATEGORIES));
+        // Filter jenis pekerjaan (kontrak) & bidang pekerjaan (category)
+        $jobTypeFilter->applyFilters($query, $request);
+
+        // Filter panel waktu
         $this->whereInAllowed($query, 'time_slot', $request->query('waktu'), array_keys(JobPosting::TIME_SLOTS));
-        $this->whereInAllowed($query, 'contract_type', $request->query('kontrak'), array_keys(JobPosting::CONTRACTS));
 
         match ($request->query('wage_range')) {
             '80-150' => $query->whereBetween('wage', [80000, 150000]),

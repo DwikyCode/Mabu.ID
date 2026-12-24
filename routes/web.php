@@ -44,11 +44,14 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
     Route::post('/lowongan/{jobPosting}/lamar', [JobApplicationController::class, 'store'])->name('lowongan.lamar');
     Route::delete('/lamaran/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('lamaran.destroy');
 
-    // API JSON untuk filter lokasi (data dari lowongan tersimpan)
+    // API JSON untuk pencarian lowongan, filter jenis pekerjaan & filter lokasi
     Route::prefix('api')->name('api.')->group(function () {
         Route::get('/lowongan', [LowonganController::class, 'apiIndex'])->name('lowongan');
+        Route::get('/jenis-pekerjaan', [LowonganController::class, 'apiJobTypes'])->name('jenis-pekerjaan');
         Route::get('/lokasi/provinsi', [LowonganController::class, 'apiProvinces'])->name('lokasi.provinsi');
         Route::get('/lokasi/kota', [LowonganController::class, 'apiCities'])->name('lokasi.kota');
+        Route::get('/lokasi/kecamatan', [LowonganController::class, 'apiDistricts'])->name('lokasi.kecamatan');
+        Route::get('/lokasi/desa', [LowonganController::class, 'apiVillages'])->name('lokasi.desa');
     });
 
     // Redirect sementara untuk route yang file view-nya belum lengkap

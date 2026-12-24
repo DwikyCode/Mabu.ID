@@ -847,6 +847,178 @@
             }));
         });
 
+        let cityFetchSeq = 0;
+        let districtFetchSeq = 0;
+        let villageFetchSeq = 0;
+        const citiesApiUrl = @js(route('mabu.api.lokasi.kota'));
+        const districtsApiUrl = @js(route('mabu.api.lokasi.kecamatan'));
+        const villagesApiUrl = @js(route('mabu.api.lokasi.desa'));
+
+        function resetRegionSelect(selectEl, placeholder) {
+            if (!selectEl) return;
+            selectEl.innerHTML = '';
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = placeholder;
+            selectEl.appendChild(defaultOption);
+            selectEl.value = '';
+        }
+
+        function populateRegionSelect(selectEl, placeholder, items, previousValue = '') {
+            if (!selectEl) return;
+            resetRegionSelect(selectEl, placeholder);
+
+            let stillAvailable = false;
+            items.forEach((item) => {
+                const opt = document.createElement('option');
+                opt.value = item.value;
+                opt.textContent = item.label;
+                if (previousValue !== '' && String(item.value) === String(previousValue)) {
+                    opt.selected = true;
+                    stillAvailable = true;
+                }
+                selectEl.appendChild(opt);
+            });
+
+            if (!stillAvailable) {
+                selectEl.value = '';
+            }
+        }
+
+        document.addEventListener('location:province-changed', async function (e) {
+            const citySelect = document.getElementById('modal-kota');
+            const districtSelect = document.getElementById('modal-kecamatan');
+            const villageSelect = document.getElementById('modal-desa');
+            if (!citySelect) return;
+
+            const province = (e.detail?.province || '').trim();
+            const previousCity = citySelect.value;
+            const seq = ++cityFetchSeq;
+            districtFetchSeq++;
+            villageFetchSeq++;
+
+            resetRegionSelect(districtSelect, 'Semua Kecamatan');
+            resetRegionSelect(villageSelect, 'Semua Desa / Kelurahan');
+
+            if (province === '') {
+                resetRegionSelect(citySelect, 'Semua Kota / Kabupaten');
+                return;
+            }
+
+            const url = new URL(citiesApiUrl, window.location.origin);
+            url.searchParams.set('provinsi', province);
+
+            citySelect.disabled = true;
+
+            try {
+                const response = await fetch(url.toString(), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (!response.ok || seq !== cityFetchSeq) return;
+
+                const payload = await response.json();
+                const cities = Array.isArray(payload.data) ? payload.data : [];
+                populateRegionSelect(citySelect, 'Semua Kota / Kabupaten', cities, previousCity);
+            } catch (_) {
+                // Biarkan opsi yang sudah ada jika permintaan gagal
+            } finally {
+                if (seq === cityFetchSeq) {
+                    citySelect.disabled = false;
+                }
+            }
+        });
+
+        document.addEventListener('location:city-changed', async function (e) {
+            const provinceSelect = document.getElementById('modal-provinsi');
+            const districtSelect = document.getElementById('modal-kecamatan');
+            const villageSelect = document.getElementById('modal-desa');
+            if (!districtSelect) return;
+
+            const city = (e.detail?.city || '').trim();
+            const province = (provinceSelect?.value || '').trim();
+            const previousDistrict = districtSelect.value;
+            const seq = ++districtFetchSeq;
+            villageFetchSeq++;
+
+            resetRegionSelect(villageSelect, 'Semua Desa / Kelurahan');
+
+            if (city === '') {
+                resetRegionSelect(districtSelect, 'Semua Kecamatan');
+                return;
+            }
+
+            const url = new URL(districtsApiUrl, window.location.origin);
+            url.searchParams.set('kota', city);
+            if (province !== '') {
+                url.searchParams.set('provinsi', province);
+            }
+
+            districtSelect.disabled = true;
+
+            try {
+                const response = await fetch(url.toString(), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (!response.ok || seq !== districtFetchSeq) return;
+
+                const payload = await response.json();
+                const districts = Array.isArray(payload.data) ? payload.data : [];
+                populateRegionSelect(districtSelect, 'Semua Kecamatan', districts, previousDistrict);
+            } catch (_) {
+                // Biarkan opsi yang sudah ada jika permintaan gagal
+            } finally {
+                if (seq === districtFetchSeq) {
+                    districtSelect.disabled = false;
+                }
+            }
+        });
+
+        document.addEventListener('location:district-changed', async function (e) {
+            const provinceSelect = document.getElementById('modal-provinsi');
+            const citySelect = document.getElementById('modal-kota');
+            const villageSelect = document.getElementById('modal-desa');
+            if (!villageSelect) return;
+
+            const district = (e.detail?.district || '').trim();
+            const city = (citySelect?.value || '').trim();
+            const province = (provinceSelect?.value || '').trim();
+            const previousVillage = villageSelect.value;
+            const seq = ++villageFetchSeq;
+
+            if (district === '') {
+                resetRegionSelect(villageSelect, 'Semua Desa / Kelurahan');
+                return;
+            }
+
+            const url = new URL(villagesApiUrl, window.location.origin);
+            url.searchParams.set('kecamatan', district);
+            if (city !== '') {
+                url.searchParams.set('kota', city);
+            }
+            if (province !== '') {
+                url.searchParams.set('provinsi', province);
+            }
+
+            villageSelect.disabled = true;
+
+            try {
+                const response = await fetch(url.toString(), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (!response.ok || seq !== villageFetchSeq) return;
+
+                const payload = await response.json();
+                const villages = Array.isArray(payload.data) ? payload.data : [];
+                populateRegionSelect(villageSelect, 'Semua Desa / Kelurahan', villages, previousVillage);
+            } catch (_) {
+                // Biarkan opsi yang sudah ada jika permintaan gagal
+            } finally {
+                if (seq === villageFetchSeq) {
+                    villageSelect.disabled = false;
+                }
+            }
+        });
+
         // Tutup modal saat klik backdrop luar
         document.getElementById('location-modal')?.addEventListener('click', function (e) {
             if (e.target === this) closeLocationModal(true);

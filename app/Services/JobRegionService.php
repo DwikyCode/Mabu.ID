@@ -52,6 +52,26 @@ class JobRegionService
     }
 
     /**
+     * Daftar kecamatan dari wilayah.id untuk kota/kabupaten terpilih (code => name).
+     *
+     * @return array<string, string>
+     */
+    public function availableDistricts(?string $kota = null, ?string $provinsi = null): array
+    {
+        return $this->wilayah->districts($kota, $provinsi);
+    }
+
+    /**
+     * Daftar desa/kelurahan dari wilayah.id untuk kecamatan terpilih (code => name).
+     *
+     * @return array<string, string>
+     */
+    public function availableVillages(?string $kecamatan = null, ?string $kota = null, ?string $provinsi = null): array
+    {
+        return $this->wilayah->villages($kecamatan, $kota, $provinsi);
+    }
+
+    /**
      * Opsi provinsi dari wilayah.id untuk endpoint API JSON.
      *
      * @return array<int, array{code: string, value: string, name: string, label: string}>
@@ -69,6 +89,26 @@ class JobRegionService
     public function cityOptions(?string $provinsi = null): array
     {
         return $this->wilayah->regencyOptions($provinsi);
+    }
+
+    /**
+     * Opsi kecamatan dari wilayah.id untuk endpoint API JSON.
+     *
+     * @return array<int, array{code: string, value: string, name: string, label: string, kota: string}>
+     */
+    public function districtOptions(?string $kota = null, ?string $provinsi = null): array
+    {
+        return $this->wilayah->districtOptions($kota, $provinsi);
+    }
+
+    /**
+     * Opsi desa/kelurahan dari wilayah.id untuk endpoint API JSON.
+     *
+     * @return array<int, array{code: string, value: string, name: string, label: string, kecamatan: string}>
+     */
+    public function villageOptions(?string $kecamatan = null, ?string $kota = null, ?string $provinsi = null): array
+    {
+        return $this->wilayah->villageOptions($kecamatan, $kota, $provinsi);
     }
 
     /**
@@ -113,25 +153,43 @@ class JobRegionService
     }
 
     /**
-     * Batasi query hanya ke lowongan yang lokasinya berada di provinsi/kota terpilih.
-     * Mendukung kode wilayah.id ("35", "35.78"), nama ("Jawa Timur", "Kota Surabaya"),
+     * Batasi query hanya ke lowongan yang lokasinya berada di provinsi/kota/kecamatan/desa terpilih.
+     * Mendukung kode wilayah.id ("35", "35.78", "35.78.09", "35.78.09.1001"), nama,
      * maupun slug ("jawa-timur", "surabaya").
      *
      * Nilai yang tidak dikenali menghasilkan daftar kosong supaya lokasi lain tidak bocor.
      */
-    public function applyRegionFilter(Builder $query, ?string $provinsi, ?string $kota): void
-    {
+    public function applyRegionFilter(
+        Builder $query,
+        ?string $provinsi,
+        ?string $kota,
+        ?string $kecamatan = null,
+        ?string $desa = null,
+    ): void {
         $hasProvinsi = filled($provinsi);
         $hasKota = filled($kota);
+        $hasKecamatan = filled($kecamatan);
+        $hasDesa = filled($desa);
 
-        if (! $hasProvinsi && ! $hasKota) {
+        if (! $hasProvinsi && ! $hasKota && ! $hasKecamatan && ! $hasDesa) {
             return;
         }
 
         $provinceCode = $hasProvinsi ? $this->wilayah->resolveProvinceCode($provinsi) : null;
         $regency = $hasKota ? $this->wilayah->resolveRegency($kota, $provinceCode) : null;
+        $district = $hasKecamatan
+            ? $this->wilayah->resolveDistrict($kecamatan, $regency['code'] ?? $kota, $provinceCode)
+            : null;
+        $village = $hasDesa
+            ? $this->wilayah->resolveVillage($desa, $district['code'] ?? $kecamatan, $regency['code'] ?? $kota, $provinceCode)
+            : null;
 
-        if (($hasProvinsi && $provinceCode === null) || ($hasKota && $regency === null)) {
+        if (
+            ($hasProvinsi && $provinceCode === null) ||
+            ($hasKota && $regency === null) ||
+            ($hasKecamatan && $district === null) ||
+            ($hasDesa && $village === null)
+        ) {
             $query->whereRaw('1 = 0');
 
             return;
@@ -143,11 +201,126 @@ class JobRegionService
             return;
         }
 
-        $targetProvinceCode = $provinceCode ?? $regency['province_code'];
+        if ($district !== null) {
+            if ($provinceCode !== null && $district['province_code'] !== $provinceCode) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+            if ($regency !== null && $district['regency_code'] !== $regency['code']) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+        }
+
+        if ($village !== null) {
+            if ($provinceCode !== null && $village['province_code'] !== $provinceCode) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+            if ($regency !== null && $village['regency_code'] !== $regency['code']) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+            if ($district !== null && $village['district_code'] !== $district['code']) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+        }
+
+        $targetProvinceCode = $provinceCode
+            ?? $regency['province_code']
+            ?? $district['province_code']
+            ?? $village['province_code'];
         $provinceName = $this->wilayah->provinceName($targetProvinceCode) ?? '';
         $provinceRegencies = $this->wilayah->regencies($targetProvinceCode);
 
         $candidates = $this->publishedJobRegionRecords();
+
+        if ($village !== null) {
+            $targetRegency = $regency ?? $this->wilayah->resolveRegency($village['regency_code'], $targetProvinceCode);
+            $siblingBaseNames = $targetRegency !== null
+                ? $this->buildSiblingBaseNames($provinceRegencies, $targetRegency['base_name'])
+                : [];
+            $villagePattern = $this->wordPattern($village['name']);
+
+            $ids = $candidates
+                ->filter(function (array $record) use ($village, $targetRegency, $siblingBaseNames, $villagePattern) {
+                    if ($record['regency_code'] !== null && $record['regency_code'] !== $village['regency_code']) {
+                        return false;
+                    }
+                    if ($record['province_code'] !== null && $record['province_code'] !== $village['province_code']) {
+                        return false;
+                    }
+                    if ($record['text'] === '' || preg_match($villagePattern, $record['text']) !== 1) {
+                        return false;
+                    }
+                    if ($record['regency_code'] === null && $targetRegency !== null) {
+                        // Jika teks menyebut kota lain dalam provinsi, hindari kecocokan nama desa yang sama di kota lain.
+                        $mentionsAnotherRegency = $this->mentionsDifferentRegency($record['text'], $targetRegency, $siblingBaseNames);
+                        if ($mentionsAnotherRegency) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                })
+                ->keys()
+                ->all();
+
+            $query->whereKey($ids);
+
+            return;
+        }
+
+        if ($district !== null) {
+            $targetRegency = $regency ?? $this->wilayah->resolveRegency($district['regency_code'], $targetProvinceCode);
+            $siblingBaseNames = $targetRegency !== null
+                ? $this->buildSiblingBaseNames($provinceRegencies, $targetRegency['base_name'])
+                : [];
+
+            $patterns = [$this->wordPattern($district['name'])];
+            foreach ($this->wilayah->villages($district['code'], $district['regency_code'], $targetProvinceCode) as $villageName) {
+                $patterns[] = $this->wordPattern($villageName);
+            }
+            $patterns = array_values(array_unique($patterns));
+
+            $ids = $candidates
+                ->filter(function (array $record) use ($district, $targetRegency, $siblingBaseNames, $patterns) {
+                    if ($record['regency_code'] !== null && $record['regency_code'] !== $district['regency_code']) {
+                        return false;
+                    }
+                    if ($record['province_code'] !== null && $record['province_code'] !== $district['province_code']) {
+                        return false;
+                    }
+                    if ($record['text'] === '') {
+                        return false;
+                    }
+                    if ($record['regency_code'] === null && $targetRegency !== null) {
+                        if ($this->mentionsDifferentRegency($record['text'], $targetRegency, $siblingBaseNames)) {
+                            return false;
+                        }
+                    }
+
+                    foreach ($patterns as $pattern) {
+                        if (preg_match($pattern, $record['text']) === 1) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                })
+                ->keys()
+                ->all();
+
+            $query->whereKey($ids);
+
+            return;
+        }
 
         if ($regency !== null) {
             $siblingBaseNames = $this->buildSiblingBaseNames($provinceRegencies, $regency['base_name']);
@@ -293,6 +466,28 @@ class JobRegionService
         }
 
         return true;
+    }
+
+    /**
+     * Cek apakah teks lokasi secara eksplisit menyebut kota/kabupaten lain selain target.
+     *
+     * @param  array{code: string, name: string, base_name: string, province_code: string}  $target
+     * @param  array<int, string>  $siblingBaseNames
+     */
+    private function mentionsDifferentRegency(string $text, array $target, array $siblingBaseNames): bool
+    {
+        $targetBaseSlug = Str::slug($target['base_name']);
+
+        foreach ($siblingBaseNames as $baseName) {
+            if (Str::slug($baseName) === $targetBaseSlug) {
+                continue;
+            }
+            if (preg_match($this->wordPattern($baseName), $text) === 1) {
+                return ! $this->matchesRegency($text, $target, $siblingBaseNames);
+            }
+        }
+
+        return false;
     }
 
     /**

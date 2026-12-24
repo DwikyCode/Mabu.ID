@@ -24,6 +24,12 @@ class WilayahIdService
     /** @var array<string, array<string, string>> */
     private array $regenciesCache = [];
 
+    /** @var array<string, array<string, string>> */
+    private array $districtsCache = [];
+
+    /** @var array<string, array<string, string>> */
+    private array $villagesCache = [];
+
     /**
      * Daftar seluruh provinsi dari wilayah.id (code => name), urut abjad.
      *
@@ -86,6 +92,78 @@ class WilayahIdService
     }
 
     /**
+     * Daftar kecamatan untuk satu kota/kabupaten dari wilayah.id (code => name), urut abjad.
+     *
+     * @return array<string, string>
+     */
+    public function districts(?string $regencyInput, ?string $provinceInput = null): array
+    {
+        $regency = $this->resolveRegency($regencyInput, $provinceInput);
+        if ($regency === null) {
+            return [];
+        }
+
+        $code = $regency['code'];
+        if (isset($this->districtsCache[$code])) {
+            return $this->districtsCache[$code];
+        }
+
+        // Kode kota/kabupaten wilayah.id berupa "XX.YY" (mis. "32.73", "35.78").
+        if (preg_match('/^\d{2}\.\d{2}$/', $code) !== 1) {
+            return $this->districtsCache[$code] = [];
+        }
+
+        $cacheKey = "wilayah_id:districts:{$code}";
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && $cached !== []) {
+            return $this->districtsCache[$code] = $cached;
+        }
+
+        $fetched = $this->fetchFromApi("/districts/{$code}.json");
+        if ($fetched !== []) {
+            Cache::put($cacheKey, $fetched, self::CACHE_TTL_SECONDS);
+        }
+
+        return $this->districtsCache[$code] = $fetched;
+    }
+
+    /**
+     * Daftar desa/kelurahan untuk satu kecamatan dari wilayah.id (code => name), urut abjad.
+     *
+     * @return array<string, string>
+     */
+    public function villages(?string $districtInput, ?string $regencyInput = null, ?string $provinceInput = null): array
+    {
+        $district = $this->resolveDistrict($districtInput, $regencyInput, $provinceInput);
+        if ($district === null) {
+            return [];
+        }
+
+        $code = $district['code'];
+        if (isset($this->villagesCache[$code])) {
+            return $this->villagesCache[$code];
+        }
+
+        // Kode kecamatan wilayah.id berupa "XX.YY.ZZ" (mis. "35.78.09").
+        if (preg_match('/^\d{2}\.\d{2}\.\d{2}$/', $code) !== 1) {
+            return $this->villagesCache[$code] = [];
+        }
+
+        $cacheKey = "wilayah_id:villages:{$code}";
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && $cached !== []) {
+            return $this->villagesCache[$code] = $cached;
+        }
+
+        $fetched = $this->fetchFromApi("/villages/{$code}.json");
+        if ($fetched !== []) {
+            Cache::put($cacheKey, $fetched, self::CACHE_TTL_SECONDS);
+        }
+
+        return $this->villagesCache[$code] = $fetched;
+    }
+
+    /**
      * Format opsi provinsi untuk response API JSON.
      *
      * @return array<int, array{code: string, value: string, name: string, label: string}>
@@ -122,6 +200,54 @@ class WilayahIdService
                 'name'     => $name,
                 'label'    => $name,
                 'provinsi' => $provinceCode,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Format opsi kecamatan untuk response API JSON.
+     *
+     * @return array<int, array{code: string, value: string, name: string, label: string, kota: string}>
+     */
+    public function districtOptions(?string $regencyInput, ?string $provinceInput = null): array
+    {
+        $regency = $this->resolveRegency($regencyInput, $provinceInput);
+        if ($regency === null) {
+            return [];
+        }
+
+        return collect($this->districts($regency['code'], $regency['province_code']))
+            ->map(fn (string $name, string $code) => [
+                'code'  => (string) $code,
+                'value' => (string) $code,
+                'name'  => $name,
+                'label' => $name,
+                'kota'  => $regency['code'],
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Format opsi desa/kelurahan untuk response API JSON.
+     *
+     * @return array<int, array{code: string, value: string, name: string, label: string, kecamatan: string}>
+     */
+    public function villageOptions(?string $districtInput, ?string $regencyInput = null, ?string $provinceInput = null): array
+    {
+        $district = $this->resolveDistrict($districtInput, $regencyInput, $provinceInput);
+        if ($district === null) {
+            return [];
+        }
+
+        return collect($this->villages($district['code'], $district['regency_code'], $district['province_code']))
+            ->map(fn (string $name, string $code) => [
+                'code'      => (string) $code,
+                'value'     => (string) $code,
+                'name'      => $name,
+                'label'     => $name,
+                'kecamatan' => $district['code'],
             ])
             ->values()
             ->all();
@@ -206,6 +332,100 @@ class WilayahIdService
                         'province_code' => $resolvedProvCode,
                     ];
                 }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Cari data kecamatan dari kode wilayah.id ("35.78.09"), nama ("Sukolilo"), atau slug.
+     *
+     * @return array{code: string, name: string, regency_code: string, province_code: string}|null
+     */
+    public function resolveDistrict(?string $districtInput, ?string $regencyInput = null, ?string $provinceInput = null): ?array
+    {
+        $raw = trim((string) $districtInput);
+        if ($raw === '') {
+            return null;
+        }
+
+        $regency = $this->resolveRegency($regencyInput, $provinceInput);
+        if ($regency === null && preg_match('/^(\d{2}\.\d{2})\.\d{2}$/', $raw, $m) === 1) {
+            $regency = $this->resolveRegency($m[1], $provinceInput);
+        }
+
+        if ($regency === null) {
+            return null;
+        }
+
+        $districts = $this->districts($regency['code'], $regency['province_code']);
+        if (array_key_exists($raw, $districts)) {
+            return [
+                'code'          => $raw,
+                'name'          => $districts[$raw],
+                'regency_code'  => $regency['code'],
+                'province_code' => $regency['province_code'],
+            ];
+        }
+
+        $inputSlug = Str::slug($raw);
+        foreach ($districts as $code => $name) {
+            if (Str::slug($name) === $inputSlug) {
+                return [
+                    'code'          => (string) $code,
+                    'name'          => $name,
+                    'regency_code'  => $regency['code'],
+                    'province_code' => $regency['province_code'],
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Cari data desa/kelurahan dari kode wilayah.id ("35.78.09.1001"), nama ("Keputih"), atau slug.
+     *
+     * @return array{code: string, name: string, district_code: string, regency_code: string, province_code: string}|null
+     */
+    public function resolveVillage(?string $villageInput, ?string $districtInput = null, ?string $regencyInput = null, ?string $provinceInput = null): ?array
+    {
+        $raw = trim((string) $villageInput);
+        if ($raw === '') {
+            return null;
+        }
+
+        $district = $this->resolveDistrict($districtInput, $regencyInput, $provinceInput);
+        if ($district === null && preg_match('/^(\d{2}\.\d{2}\.\d{2})\.\d{4}$/', $raw, $m) === 1) {
+            $district = $this->resolveDistrict($m[1], $regencyInput, $provinceInput);
+        }
+
+        if ($district === null) {
+            return null;
+        }
+
+        $villages = $this->villages($district['code'], $district['regency_code'], $district['province_code']);
+        if (array_key_exists($raw, $villages)) {
+            return [
+                'code'          => $raw,
+                'name'          => $villages[$raw],
+                'district_code' => $district['code'],
+                'regency_code'  => $district['regency_code'],
+                'province_code' => $district['province_code'],
+            ];
+        }
+
+        $inputSlug = Str::slug($raw);
+        foreach ($villages as $code => $name) {
+            if (Str::slug($name) === $inputSlug) {
+                return [
+                    'code'          => (string) $code,
+                    'name'          => $name,
+                    'district_code' => $district['code'],
+                    'regency_code'  => $district['regency_code'],
+                    'province_code' => $district['province_code'],
+                ];
             }
         }
 
