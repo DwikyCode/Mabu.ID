@@ -37,7 +37,7 @@
     <a href="{{ Route::has('perusahaan.kontrak.index') ? route('perusahaan.kontrak.index') : '#' }}"
        class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('perusahaan.kontrak.*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
         <span class="material-symbols-outlined text-[20px]">history_edu</span>
-        <span>Riwayat Kontrak</span>
+        <span>Dokumen &amp; Kontrak</span>
     </a>
 
     <a href="{{ Route::has('perusahaan.notifikasi') ? route('perusahaan.notifikasi') : '#' }}"

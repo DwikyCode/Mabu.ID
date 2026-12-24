@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\CvController;
+use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\LowonganController;
 use App\Http\Controllers\MabuDashboardController;
@@ -52,12 +53,14 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
 
     // Redirect sementara untuk route yang file view-nya belum lengkap
     Route::get('/rekomendasi', RekomendasiController::class)->name('rekomendasi');
-    Route::redirect('/lamaran', '/dashboard/dashboard#statusLamaran')->name('lamaran');
+    Route::get('/lamaran', [JobApplicationController::class, 'index'])->name('lamaran');
     Route::get('/cv', [CvController::class, 'index'])->name('cv');
     Route::get('/generate-cv', [CvController::class, 'index'])->name('generate-cv');
     Route::post('/cv/generate', [CvController::class, 'generate'])->name('cv.generate');
     Route::get('/cv/download', [CvController::class, 'download'])->name('cv.download');
-    Route::redirect('/dokumen', '/dashboard/dashboard')->name('dokumen');
+    Route::get('/dokumen', [DokumenController::class, 'index'])->name('dokumen');
+    Route::post('/dokumen', [DokumenController::class, 'store'])->name('dokumen.store');
+    Route::delete('/dokumen/{userDocument}', [DokumenController::class, 'destroy'])->name('dokumen.destroy');
 });
 
 // Dashboard MABU - POV Perusahaan / Employer (butuh login & role employer)
@@ -79,6 +82,7 @@ Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusa
         Route::get('/lokasi/provinsi', [PerusahaanController::class, 'apiProvinces'])->name('lokasi.provinsi');
         Route::get('/lokasi/kota', [PerusahaanController::class, 'apiCities'])->name('lokasi.kota');
     });
+    Route::view('/kontrak', 'mabu.perusahaan-generate-kontrak')->name('kontrak.index');
 });
 
 // Dashboard MABU - POV Admin (butuh login & role admin; siap untuk Laravel Filament)
