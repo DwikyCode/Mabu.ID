@@ -22,6 +22,10 @@ class Usaha extends Model
         'nama_usaha',
         'jenis_usaha',
         'alamat',
+        'province_code',
+        'province_name',
+        'regency_code',
+        'regency_name',
         'deskripsi',
         'logo_path',
     ];

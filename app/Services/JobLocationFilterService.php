@@ -58,12 +58,31 @@ class JobLocationFilterService
     private const DEFAULT_CAMPUS_KEY = 'its';
     private const EARTH_RADIUS_KM = 6371.0;
 
+    /** Radius bawaan (km) saat pekerja menandai titik peta tanpa memilih radius. */
+    public const DEFAULT_PIN_RADIUS_KM = 10.0;
+
+    public function __construct(private readonly JobRegionService $regions)
+    {
+    }
+
+    public function regions(): JobRegionService
+    {
+        return $this->regions;
+    }
+
     /**
      * Apply location-based filters (keyword, remote, worker area) to the job query.
      */
     public function applyFilters(Builder $query, Request $request, ?User $worker = null): void
     {
         $this->applyRemoteFilter($query, $request->query('remote'));
+
+        // Provinsi & kota dari popup "Pilih Lokasi Pekerjaan" (berbasis data lowongan tersimpan)
+        $this->regions->applyRegionFilter(
+            $query,
+            $this->stringQuery($request, 'provinsi'),
+            $this->stringQuery($request, 'kota'),
+        );
 
         $lokasi = trim((string) $request->query('lokasi', ''));
         if ($lokasi !== '') {
@@ -88,7 +107,7 @@ class JobLocationFilterService
      */
     public function paginateWithDistance(Builder $query, Request $request, int $perPage, ?User $worker = null): LengthAwarePaginator
     {
-        $radius = $this->parsePositiveFloat($request->query('radius'));
+        $radius = $this->resolveRadius($request);
         $sortByNearest = $request->query('sort') === 'nearest';
 
         if ($radius === null && ! $sortByNearest) {
@@ -321,6 +340,33 @@ class JobLocationFilterService
         }
 
         return null;
+    }
+
+    /**
+     * Radius dari request; jika pekerja menandai titik peta (lat & lng) tanpa radius,
+     * pakai radius bawaan supaya hanya lowongan di sekitar titik itu yang muncul.
+     */
+    private function resolveRadius(Request $request): ?float
+    {
+        $radius = $this->parsePositiveFloat($request->query('radius'));
+        if ($radius !== null) {
+            return $radius;
+        }
+
+        $radiusParam = $request->query('radius');
+        $explicitlyAll = is_string($radiusParam) && mb_strtolower($radiusParam) === 'semua';
+
+        $hasPin = $this->parseCoordinate($request->query('lat'), -90.0, 90.0) !== null
+            && $this->parseCoordinate($request->query('lng'), -180.0, 180.0) !== null;
+
+        return ($hasPin && ! $explicitlyAll) ? self::DEFAULT_PIN_RADIUS_KM : null;
+    }
+
+    private function stringQuery(Request $request, string $key): ?string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
     }
 
     private function parsePositiveFloat(mixed $value): ?float

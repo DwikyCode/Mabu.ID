@@ -43,6 +43,13 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
     Route::post('/lowongan/{jobPosting}/lamar', [JobApplicationController::class, 'store'])->name('lowongan.lamar');
     Route::delete('/lamaran/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('lamaran.destroy');
 
+    // API JSON untuk filter lokasi (data dari lowongan tersimpan)
+    Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/lowongan', [LowonganController::class, 'apiIndex'])->name('lowongan');
+        Route::get('/lokasi/provinsi', [LowonganController::class, 'apiProvinces'])->name('lokasi.provinsi');
+        Route::get('/lokasi/kota', [LowonganController::class, 'apiCities'])->name('lokasi.kota');
+    });
+
     // Redirect sementara untuk route yang file view-nya belum lengkap
     Route::get('/rekomendasi', RekomendasiController::class)->name('rekomendasi');
     Route::redirect('/lamaran', '/dashboard/dashboard#statusLamaran')->name('lamaran');
@@ -66,6 +73,12 @@ Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusa
     Route::delete('/lowongan/{jobPosting}', [PerusahaanController::class, 'lowonganDestroy'])->name('lowongan.destroy');
     Route::get('/pelamar', fn () => redirect()->to(route('perusahaan.dashboard') . '#daftar-pelamar'))->name('pelamar.index');
     Route::patch('/pelamar/{jobApplication}/status', [PerusahaanController::class, 'updateApplicationStatus'])->name('pelamar.status');
+
+    // API JSON wilayah.id untuk form alamat perusahaan & lowongan
+    Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/lokasi/provinsi', [PerusahaanController::class, 'apiProvinces'])->name('lokasi.provinsi');
+        Route::get('/lokasi/kota', [PerusahaanController::class, 'apiCities'])->name('lokasi.kota');
+    });
 });
 
 // Dashboard MABU - POV Admin (butuh login & role admin; siap untuk Laravel Filament)

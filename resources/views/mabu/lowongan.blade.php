@@ -747,6 +747,10 @@
             if (submitImmediately) {
                 const form = document.getElementById('lowongan-form');
                 if (form) form.requestSubmit();
+            } else {
+                document.dispatchEvent(new CustomEvent('location:province-changed', {
+                    detail: { province: '' }
+                }));
             }
         }
 
@@ -755,6 +759,63 @@
             document.dispatchEvent(new CustomEvent('location:province-changed', {
                 detail: { province: e.target.value }
             }));
+        });
+
+        let cityFetchSeq = 0;
+        const citiesApiUrl = @js(route('mabu.api.lokasi.kota'));
+
+        document.addEventListener('location:province-changed', async function (e) {
+            const citySelect = document.getElementById('modal-kota');
+            if (!citySelect) return;
+
+            const province = (e.detail?.province || '').trim();
+            const previousCity = citySelect.value;
+            const seq = ++cityFetchSeq;
+
+            const url = new URL(citiesApiUrl, window.location.origin);
+            if (province !== '') {
+                url.searchParams.set('provinsi', province);
+            }
+
+            citySelect.disabled = true;
+
+            try {
+                const response = await fetch(url.toString(), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (!response.ok || seq !== cityFetchSeq) return;
+
+                const payload = await response.json();
+                const cities = Array.isArray(payload.data) ? payload.data : [];
+
+                citySelect.innerHTML = '';
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Semua Kota / Kabupaten';
+                citySelect.appendChild(defaultOption);
+
+                let stillAvailable = false;
+                cities.forEach((city) => {
+                    const opt = document.createElement('option');
+                    opt.value = city.value;
+                    opt.textContent = city.label;
+                    if (previousCity !== '' && String(city.value) === String(previousCity)) {
+                        opt.selected = true;
+                        stillAvailable = true;
+                    }
+                    citySelect.appendChild(opt);
+                });
+
+                if (!stillAvailable) {
+                    citySelect.value = '';
+                }
+            } catch (_) {
+                // Biarkan opsi yang sudah ada jika permintaan gagal
+            } finally {
+                if (seq === cityFetchSeq) {
+                    citySelect.disabled = false;
+                }
+            }
         });
 
         // Tutup modal saat klik backdrop luar
