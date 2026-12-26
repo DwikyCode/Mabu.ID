@@ -12,15 +12,22 @@ class NotifikasiController extends Controller
 {
     public function index(Request $request): View
     {
-        $notifikasi = $request->user()
+        $user = $request->user();
+
+        $notifikasi = $user
             ->notifications()
             ->latest()
             ->get()
             ->map(fn (DatabaseNotification $notification) => $this->formatNotification($notification));
 
+        $user->unreadNotifications()->update(['read_at' => now()]);
+
+        $isEmployer = $user->isEmployer();
+
         return view('mabu.notifikasi', [
+            'layout'          => $isEmployer ? 'layouts.perusahaan.mabu' : 'layouts.user.mabu',
             'notifikasi'      => $notifikasi,
-            'cariLowonganUrl' => route('mabu.lowongan'),
+            'cariLowonganUrl' => $isEmployer ? route('perusahaan.lowongan.index') : route('mabu.lowongan'),
         ]);
     }
 

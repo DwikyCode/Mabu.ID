@@ -92,9 +92,13 @@ Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusa
     Route::prefix('api')->name('api.')->group(function () {
         Route::get('/lokasi/provinsi', [PerusahaanController::class, 'apiProvinces'])->name('lokasi.provinsi');
         Route::get('/lokasi/kota', [PerusahaanController::class, 'apiCities'])->name('lokasi.kota');
+        Route::get('/notifikasi', [NotifikasiController::class, 'apiIndex'])->name('notifikasi');
     });
     Route::get('/kontrak', [PerusahaanController::class, 'kontrakIndex'])->name('kontrak.index');
     Route::post('/kontrak', [PerusahaanController::class, 'kontrakStore'])->name('kontrak.store');
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+    Route::patch('/notifikasi/read-all', [NotifikasiController::class, 'markAllAsRead'])->name('notifikasi.read-all');
+    Route::patch('/notifikasi/{notification}/read', [NotifikasiController::class, 'markAsRead'])->name('notifikasi.read');
 });
 
 // Dashboard MABU - POV Admin (butuh login & role admin; siap untuk Laravel Filament)

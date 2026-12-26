@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Schedule;
+use App\Services\WorkScheduleSyncService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -16,8 +17,10 @@ class ScheduleController extends Controller
     private const GRID_START = 7 * 60;
     private const GRID_END = 22 * 60;
 
-    public function index(Request $request): View
+    public function index(Request $request, WorkScheduleSyncService $scheduleSync): View
     {
+        $scheduleSync->syncMissingForWorker($request->user()->id);
+
         $all = $request->user()->schedules()->orderBy('start_time')->get();
 
         return view('mabu.jadwal', [

@@ -1,5 +1,5 @@
 
-@extends('layouts.user.mabu')
+@extends($layout ?? 'layouts.user.mabu')
 
 @section('title', 'Notifikasi & Inbox — MABU')
 

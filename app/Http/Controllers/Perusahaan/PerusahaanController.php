@@ -8,10 +8,10 @@ use App\Models\JobPosting;
 use App\Models\ProfilUsaha;
 use App\Models\Usaha;
 use App\Models\WorkContract;
-use App\Notifications\ApplicationAcceptedNotification;
 use App\Notifications\WorkContractIssuedNotification;
 use App\Services\CvPdfService;
 use App\Services\WilayahIdService;
+use App\Services\WorkScheduleSyncService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -300,9 +300,12 @@ class PerusahaanController extends Controller
             ->with('success', 'Lowongan berhasil dihapus.');
     }
 
-    public function updateApplicationStatus(Request $request, JobApplication $jobApplication): RedirectResponse
+    public function updateApplicationStatus(
+        Request $request,
+        JobApplication $jobApplication,
+        WorkScheduleSyncService $scheduleSync
+    ): RedirectResponse
     {
-        $jobApplication->loadMissing(['jobPosting.user.usaha', 'user']);
         $jobPosting = $jobApplication->jobPosting;
         abort_unless($jobPosting?->user_id === $request->user()->id, 403);
 
@@ -315,9 +318,7 @@ class PerusahaanController extends Controller
             return back()->with('error', 'Lowongan ini sudah selesai karena pelamar lain telah diterima.');
         }
 
-        $wasAccepted = $jobApplication->status === JobApplication::STATUS_ACCEPTED;
-
-        DB::transaction(function () use ($jobApplication, $jobPosting, $data) {
+        DB::transaction(function () use ($jobApplication, $jobPosting, $data, $scheduleSync) {
             $jobApplication->update([
                 'status'          => $data['status'],
                 'interview_notes' => $data['interview_notes'] ?? $jobApplication->interview_notes,
@@ -327,15 +328,13 @@ class PerusahaanController extends Controller
                 $jobPosting->update([
                     'status' => JobPosting::STATUS_COMPLETED,
                 ]);
+
+                $scheduleSync->syncFromApplication($jobApplication);
             }
         });
 
-        if ($data['status'] === JobApplication::STATUS_ACCEPTED && ! $wasAccepted && $jobApplication->user) {
-            $jobApplication->user->notify(new ApplicationAcceptedNotification($jobApplication));
-        }
-
         $message = $data['status'] === JobApplication::STATUS_ACCEPTED
-            ? 'Pelamar diterima, notifikasi terkirim ke pekerja, dan status lowongan otomatis menjadi Selesai (Complete).'
+            ? 'Pelamar diterima dan status lowongan otomatis menjadi Selesai (Complete).'
             : 'Status lamaran pelamar berhasil diperbarui.';
 
         return back()->with('success', $message);
@@ -385,7 +384,7 @@ class PerusahaanController extends Controller
         ]);
     }
 
-    public function kontrakStore(Request $request): RedirectResponse
+    public function kontrakStore(Request $request, WorkScheduleSyncService $scheduleSync): RedirectResponse
     {
         $employer = $request->user()->load('usaha');
 
@@ -445,6 +444,8 @@ class PerusahaanController extends Controller
                 'issued_at'        => $existing?->issued_at ?? now(),
             ]
         );
+
+        $scheduleSync->syncFromContract($contract);
 
         $worker->notify(new WorkContractIssuedNotification($contract, (bool) $existing));
 

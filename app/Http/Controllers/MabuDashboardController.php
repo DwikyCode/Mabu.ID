@@ -6,6 +6,7 @@ use App\Models\JobApplication;
 use App\Models\JobPosting;
 use App\Models\Profile;
 use App\Models\Schedule;
+use App\Services\WorkScheduleSyncService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,8 +22,10 @@ class MabuDashboardController extends Controller
         7 => 'Minggu',
     ];
 
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, WorkScheduleSyncService $scheduleSync): View
     {
+        $scheduleSync->syncMissingForWorker($request->user()->id);
+
         $user = $request->user()->load(['profile', 'dataDiri', 'pengalaman', 'schedules']);
         $profile = $user->profile ?? new Profile();
         $dataDiri = $user->dataDiri;
