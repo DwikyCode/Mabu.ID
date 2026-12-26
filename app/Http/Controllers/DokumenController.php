@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\UserDocument;
+use App\Models\WorkContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,8 +19,15 @@ class DokumenController extends Controller
             ->latest('id')
             ->get();
 
+        $contracts = WorkContract::query()
+            ->where('worker_id', $request->user()->id)
+            ->latest('issued_at')
+            ->latest('id')
+            ->get();
+
         return view('mabu.dokumen', [
             'documents'  => $documents,
+            'contracts'  => $contracts,
             'categories' => UserDocument::CATEGORIES,
         ]);
     }

@@ -71,7 +71,7 @@
 @endsection
 
 @section('topbar-actions')
-    <a href="{{ route('mabu.dokumen') }}" title="Notifikasi" aria-label="Notifikasi"
+    <a href="{{ route('mabu.notifikasi') }}" title="Notifikasi" aria-label="Notifikasi"
        class="relative p-2 rounded-full text-slate-600 hover:bg-surface-container-high hover:text-ink transition-colors">
         <span class="material-symbols-outlined text-[20px]">notifications</span>
         <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-600"></span>

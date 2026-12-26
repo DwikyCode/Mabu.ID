@@ -7,10 +7,15 @@ use App\Models\JobApplication;
 use App\Models\JobPosting;
 use App\Models\ProfilUsaha;
 use App\Models\Usaha;
+use App\Models\WorkContract;
+use App\Notifications\ApplicationAcceptedNotification;
+use App\Notifications\WorkContractIssuedNotification;
+use App\Services\CvPdfService;
 use App\Services\WilayahIdService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -297,6 +302,7 @@ class PerusahaanController extends Controller
 
     public function updateApplicationStatus(Request $request, JobApplication $jobApplication): RedirectResponse
     {
+        $jobApplication->loadMissing(['jobPosting.user.usaha', 'user']);
         $jobPosting = $jobApplication->jobPosting;
         abort_unless($jobPosting?->user_id === $request->user()->id, 403);
 
@@ -308,6 +314,8 @@ class PerusahaanController extends Controller
         if ($data['status'] === JobApplication::STATUS_ACCEPTED && $jobPosting->status === JobPosting::STATUS_COMPLETED) {
             return back()->with('error', 'Lowongan ini sudah selesai karena pelamar lain telah diterima.');
         }
+
+        $wasAccepted = $jobApplication->status === JobApplication::STATUS_ACCEPTED;
 
         DB::transaction(function () use ($jobApplication, $jobPosting, $data) {
             $jobApplication->update([
@@ -322,11 +330,131 @@ class PerusahaanController extends Controller
             }
         });
 
+        if ($data['status'] === JobApplication::STATUS_ACCEPTED && ! $wasAccepted && $jobApplication->user) {
+            $jobApplication->user->notify(new ApplicationAcceptedNotification($jobApplication));
+        }
+
         $message = $data['status'] === JobApplication::STATUS_ACCEPTED
-            ? 'Pelamar diterima dan status lowongan otomatis menjadi Selesai (Complete).'
+            ? 'Pelamar diterima, notifikasi terkirim ke pekerja, dan status lowongan otomatis menjadi Selesai (Complete).'
             : 'Status lamaran pelamar berhasil diperbarui.';
 
         return back()->with('success', $message);
+    }
+
+    public function downloadApplicantCv(Request $request, JobApplication $jobApplication, CvPdfService $cvPdf): Response
+    {
+        $jobApplication->loadMissing(['jobPosting', 'user']);
+        abort_unless($jobApplication->jobPosting?->user_id === $request->user()->id, 403);
+        abort_unless($jobApplication->user !== null, 404);
+
+        return $cvPdf->downloadFor($jobApplication->user);
+    }
+
+    public function kontrakIndex(Request $request): View
+    {
+        $employer = $request->user()->load('usaha');
+
+        $applications = JobApplication::query()
+            ->whereHas('jobPosting', fn ($q) => $q->where('user_id', $employer->id))
+            ->with(['user.dataDiri', 'user.profile', 'user.pengalaman', 'jobPosting', 'workContract'])
+            ->latest('applied_at')
+            ->latest('id')
+            ->get();
+
+        $acceptedApplications = $applications
+            ->where('status', JobApplication::STATUS_ACCEPTED)
+            ->values();
+
+        $contracts = WorkContract::query()
+            ->where('employer_id', $employer->id)
+            ->latest('issued_at')
+            ->latest('id')
+            ->get();
+
+        $requestedId = (int) $request->query('application');
+        $selectedApplication = $acceptedApplications->firstWhere('id', $requestedId)
+            ?? $acceptedApplications->first();
+
+        return view('mabu.perusahaan-generate-kontrak', [
+            'employer'             => $employer,
+            'applications'         => $applications,
+            'acceptedApplications' => $acceptedApplications,
+            'selectedApplication'  => $selectedApplication,
+            'existingContract'     => $selectedApplication?->workContract,
+            'contracts'            => $contracts,
+        ]);
+    }
+
+    public function kontrakStore(Request $request): RedirectResponse
+    {
+        $employer = $request->user()->load('usaha');
+
+        $data = $request->validate([
+            'job_application_id' => ['required', 'integer', 'exists:job_applications,id'],
+            'start_date'         => ['required', 'date'],
+            'end_date'           => ['nullable', 'date', 'after_or_equal:start_date'],
+            'schedule_summary'   => ['required', 'string', 'max:255'],
+            'wage_amount'        => ['required', 'integer', 'min:0'],
+            'wage_unit'          => ['nullable', 'string', 'max:50'],
+            'additional_terms'   => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $application = JobApplication::query()
+            ->with(['user.dataDiri', 'jobPosting', 'workContract'])
+            ->findOrFail($data['job_application_id']);
+
+        $job = $application->jobPosting;
+        abort_unless($job?->user_id === $employer->id, 403);
+
+        if ($application->status !== JobApplication::STATUS_ACCEPTED) {
+            return back()
+                ->withInput()
+                ->with('error', 'Kontrak kerja hanya dapat dibuat untuk pelamar yang berstatus Diterima.');
+        }
+
+        $worker = $application->user;
+        $existing = $application->workContract;
+        $contractNumber = $existing?->contract_number
+            ?? ('KTR-' . now()->format('Ymd') . '-' . str_pad((string) $application->id, 4, '0', STR_PAD_LEFT));
+
+        $companyName = $employer->usaha?->nama_usaha ?: $employer->name;
+        $companyAddress = $employer->usaha?->alamat ?: null;
+
+        $contract = WorkContract::updateOrCreate(
+            ['job_application_id' => $application->id],
+            [
+                'job_posting_id'   => $job->id,
+                'employer_id'      => $employer->id,
+                'worker_id'        => $worker->id,
+                'contract_number'  => $contractNumber,
+                'company_name'     => $companyName,
+                'company_address'  => $companyAddress,
+                'worker_name'      => $worker->name,
+                'worker_email'     => $worker->email,
+                'worker_phone'     => $worker->phone,
+                'worker_address'   => $worker->dataDiri?->address ?: $worker->dataDiri?->campus,
+                'position_title'   => $job->title,
+                'contract_type'    => $job->contract_type,
+                'schedule_summary' => $data['schedule_summary'],
+                'start_date'       => $data['start_date'],
+                'end_date'         => $data['end_date'] ?? null,
+                'wage_amount'      => (int) $data['wage_amount'],
+                'wage_unit'        => $data['wage_unit'] ?? null,
+                'additional_terms' => $data['additional_terms'] ?? null,
+                'status'           => WorkContract::STATUS_ISSUED,
+                'issued_at'        => $existing?->issued_at ?? now(),
+            ]
+        );
+
+        $worker->notify(new WorkContractIssuedNotification($contract, (bool) $existing));
+
+        $message = $existing
+            ? "Kontrak kerja ({$contractNumber}) berhasil diperbarui."
+            : "Kontrak kerja ({$contractNumber}) berhasil diterbitkan dan dikirim ke pekerja.";
+
+        return redirect()
+            ->route('perusahaan.kontrak.index', ['application' => $application->id])
+            ->with('success', $message);
     }
 
     /**

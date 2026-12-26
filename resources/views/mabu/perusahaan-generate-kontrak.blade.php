@@ -24,13 +24,16 @@
 @section('content')
 @php
     $employer = $employer ?? auth()->user()?->load('usaha');
-    $acceptedApplications = $acceptedApplications ?? \App\Models\JobApplication::query()
-        ->where('status', \App\Models\JobApplication::STATUS_ACCEPTED)
+    $applications = $applications ?? \App\Models\JobApplication::query()
         ->whereHas('jobPosting', fn ($q) => $q->where('user_id', $employer?->id))
-        ->with(['user.dataDiri', 'jobPosting'])
-        ->latest('updated_at')
+        ->with(['user.dataDiri', 'jobPosting', 'workContract'])
+        ->latest('applied_at')
         ->latest('id')
         ->get();
+
+    $acceptedApplications = $acceptedApplications ?? $applications
+        ->where('status', \App\Models\JobApplication::STATUS_ACCEPTED)
+        ->values();
 
     $contracts = $contracts ?? collect();
     $requestedId = (int) request()->query('application');
@@ -45,21 +48,23 @@
     $selectedJob = $selectedApplication?->jobPosting;
     $selectedWorker = $selectedApplication?->user;
     $selectedWorkerData = $selectedWorker?->dataDiri;
-    $existingContract = null;
+    $existingContract = $existingContract ?? $selectedApplication?->workContract;
     $hasContractStoreRoute = \Illuminate\Support\Facades\Route::has('perusahaan.kontrak.store');
 
     $defaultSchedule = old(
         'schedule_summary',
-        $selectedJob ? (\App\Models\JobPosting::TIME_SLOTS[$selectedJob->time_slot] ?? $selectedJob->time_slot) : ''
+        $existingContract?->schedule_summary
+            ?? ($selectedJob ? (\App\Models\JobPosting::TIME_SLOTS[$selectedJob->time_slot] ?? $selectedJob->time_slot) : '')
     );
-    $defaultWage = old('wage_amount', $selectedJob?->wage ?? 0);
-    $defaultWageUnit = old('wage_unit', $selectedJob?->wage_unit ?? '');
-    $defaultStartDate = old('start_date', now()->toDateString());
-    $defaultEndDate = old('end_date', '');
-    $defaultTerms = old('additional_terms', '');
-    $previewContractNumber = $selectedApplication
-        ? ('KTR-' . now()->format('Ymd') . '-' . str_pad((string) $selectedApplication->id, 4, '0', STR_PAD_LEFT))
-        : 'KTR-DRAFT';
+    $defaultWage = old('wage_amount', $existingContract?->wage_amount ?? $selectedJob?->wage ?? 0);
+    $defaultWageUnit = old('wage_unit', $existingContract?->wage_unit ?? $selectedJob?->wage_unit ?? '');
+    $defaultStartDate = old('start_date', $existingContract?->start_date?->toDateString() ?? now()->toDateString());
+    $defaultEndDate = old('end_date', $existingContract?->end_date?->toDateString() ?? '');
+    $defaultTerms = old('additional_terms', $existingContract?->additional_terms ?? '');
+    $previewContractNumber = $existingContract?->contract_number
+        ?? ($selectedApplication
+            ? ('KTR-' . now()->format('Ymd') . '-' . str_pad((string) $selectedApplication->id, 4, '0', STR_PAD_LEFT))
+            : 'KTR-DRAFT');
     $contractTypeLabel = $selectedJob ? (\App\Models\JobPosting::CONTRACTS[$selectedJob->contract_type] ?? $selectedJob->contract_type) : 'Paruh Waktu (Part-Time)';
 @endphp
 
@@ -110,6 +115,132 @@
         </div>
     @endif
 
+    <!-- Daftar Pelamar Masuk (Kelola Terima / Tolak & Unduh CV) -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden no-print">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">groups</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-heading font-bold text-base text-ink">Daftar Pelamar Masuk</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary font-bold text-[11px]">
+                            {{ $applications->count() }} Pelamar
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-muted">
+                        Tinjau pelamar yang masuk, unduh CV hasil generate pekerja, lalu terima atau tolak lamaran secara langsung.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        @if ($applications->isEmpty())
+            <div class="p-8 text-center text-xs text-muted">
+                Belum ada pekerja yang melamar ke lowonganmu. Pelamar yang melamar akan otomatis tampil di sini.
+            </div>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-100 bg-slate-50/70 text-slate-400 uppercase tracking-wider text-[10px]">
+                            <th class="py-3 px-5 font-semibold">Pelamar</th>
+                            <th class="py-3 px-4 font-semibold">Lowongan Dilamar</th>
+                            <th class="py-3 px-4 font-semibold">Tanggal Lamar</th>
+                            <th class="py-3 px-4 font-semibold text-center">Status</th>
+                            <th class="py-3 px-5 font-semibold text-right">CV &amp; Kelola</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($applications as $app)
+                            @php
+                                $badge = $app->statusBadge();
+                                $applicant = $app->user;
+                                $applicantData = $applicant?->dataDiri;
+                                $isAccepted = $app->status === \App\Models\JobApplication::STATUS_ACCEPTED;
+                                $isRejected = $app->status === \App\Models\JobApplication::STATUS_REJECTED;
+                                $jobCompleted = $app->jobPosting?->status === \App\Models\JobPosting::STATUS_COMPLETED;
+                            @endphp
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-3.5 px-5">
+                                    <div class="font-bold text-ink">{{ $applicant?->name ?? 'Pelamar' }}</div>
+                                    <div class="text-[11px] text-muted">
+                                        {{ $applicant?->email ?? '-' }}@if ($applicant?->phone) • {{ $applicant->phone }}@endif
+                                    </div>
+                                    @if ($applicantData?->campus || $applicantData?->major)
+                                        <div class="text-[11px] text-slate-500 mt-0.5">
+                                            {{ collect([$applicantData?->campus, $applicantData?->major])->filter()->implode(' — ') }}
+                                        </div>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-semibold text-ink">{{ $app->jobPosting?->title ?? 'Lowongan' }}</div>
+                                    <div class="text-[11px] text-muted">
+                                        {{ \App\Models\JobPosting::CONTRACTS[$app->jobPosting?->contract_type] ?? $app->jobPosting?->contract_type }}
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                                    {{ $app->applied_at?->translatedFormat('d M Y') ?? $app->created_at?->translatedFormat('d M Y') }}
+                                </td>
+                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold {{ $badge['bg'] }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span>
+                                        {{ $app->statusLabel() }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                                        <a href="{{ route('perusahaan.pelamar.cv', $app) }}"
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-primary hover:text-primary bg-white text-ink font-semibold transition-colors"
+                                           title="Unduh CV PDF Pekerja">
+                                            <span class="material-symbols-outlined text-[15px]">download</span>
+                                            <span>Unduh CV</span>
+                                        </a>
+
+                                        @if ($isAccepted)
+                                            <a href="{{ route('perusahaan.kontrak.index', ['application' => $app->id]) }}#generateContractForm"
+                                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-white font-semibold transition-colors">
+                                                <span class="material-symbols-outlined text-[15px]">history_edu</span>
+                                                <span>{{ $app->workContract ? 'Kelola Kontrak' : 'Buat Kontrak' }}</span>
+                                            </a>
+                                        @else
+                                            @if (! $jobCompleted)
+                                                <form method="POST" action="{{ route('perusahaan.pelamar.status', $app) }}" class="inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="{{ \App\Models\JobApplication::STATUS_ACCEPTED }}">
+                                                    <button type="submit"
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors cursor-pointer">
+                                                        <span class="material-symbols-outlined text-[15px]">check</span>
+                                                        <span>Terima</span>
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            @if (! $isRejected)
+                                                <form method="POST" action="{{ route('perusahaan.pelamar.status', $app) }}" class="inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="{{ \App\Models\JobApplication::STATUS_REJECTED }}">
+                                                    <button type="submit"
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition-colors cursor-pointer">
+                                                        <span class="material-symbols-outlined text-[15px]">close</span>
+                                                        <span>Tolak</span>
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
     @if ($acceptedApplications->isEmpty())
         <!-- Empty State Saat Belum Ada Lamaran Diterima -->
         <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-6 py-16 text-center flex flex-col items-center justify-center">
@@ -158,7 +289,16 @@
 
                 <!-- Pilihan Lamaran yang Diterima -->
                 <div class="space-y-1.5 text-xs">
-                    <label for="selectAcceptedApp" class="block font-semibold text-ink">Pilih Lamaran Diterima</label>
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="selectAcceptedApp" class="block font-semibold text-ink">Pilih Lamaran Diterima</label>
+                        @if ($selectedApplication)
+                            <a href="{{ route('perusahaan.pelamar.cv', $selectedApplication) }}"
+                               class="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline">
+                                <span class="material-symbols-outlined text-[14px]">download</span>
+                                <span>Unduh CV Pekerja</span>
+                            </a>
+                        @endif
+                    </div>
                     <select id="selectAcceptedApp"
                             onchange="if (this.value) window.location.href = this.value"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border-0 text-ink font-medium focus:outline-none focus:ring-2 focus:ring-primary/20">
