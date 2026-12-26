@@ -13,6 +13,8 @@ class Schedule extends Model
 
     protected $fillable = [
         'user_id',
+        'job_application_id',
+        'work_contract_id',
         'category',
         'title',
         'day',
@@ -29,6 +31,16 @@ class Schedule extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function jobApplication(): BelongsTo
+    {
+        return $this->belongsTo(JobApplication::class);
+    }
+
+    public function workContract(): BelongsTo
+    {
+        return $this->belongsTo(WorkContract::class);
     }
 
     /**

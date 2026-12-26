@@ -6,6 +6,7 @@ use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\LowonganController;
 use App\Http\Controllers\MabuDashboardController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Perusahaan\PerusahaanController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProfileController;
@@ -52,7 +53,13 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
         Route::get('/lokasi/kota', [LowonganController::class, 'apiCities'])->name('lokasi.kota');
         Route::get('/lokasi/kecamatan', [LowonganController::class, 'apiDistricts'])->name('lokasi.kecamatan');
         Route::get('/lokasi/desa', [LowonganController::class, 'apiVillages'])->name('lokasi.desa');
+        Route::get('/notifikasi', [NotifikasiController::class, 'apiIndex'])->name('notifikasi');
     });
+
+    // Notifikasi Pelamar
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+    Route::patch('/notifikasi/read-all', [NotifikasiController::class, 'markAllAsRead'])->name('notifikasi.read-all');
+    Route::patch('/notifikasi/{notification}/read', [NotifikasiController::class, 'markAsRead'])->name('notifikasi.read');
 
     // Redirect sementara untuk route yang file view-nya belum lengkap
     Route::get('/rekomendasi', RekomendasiController::class)->name('rekomendasi');
@@ -79,13 +86,19 @@ Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusa
     Route::delete('/lowongan/{jobPosting}', [PerusahaanController::class, 'lowonganDestroy'])->name('lowongan.destroy');
     Route::get('/pelamar', fn () => redirect()->to(route('perusahaan.dashboard') . '#daftar-pelamar'))->name('pelamar.index');
     Route::patch('/pelamar/{jobApplication}/status', [PerusahaanController::class, 'updateApplicationStatus'])->name('pelamar.status');
+    Route::get('/pelamar/{jobApplication}/cv', [PerusahaanController::class, 'downloadApplicantCv'])->name('pelamar.cv');
 
     // API JSON wilayah.id untuk form alamat perusahaan & lowongan
     Route::prefix('api')->name('api.')->group(function () {
         Route::get('/lokasi/provinsi', [PerusahaanController::class, 'apiProvinces'])->name('lokasi.provinsi');
         Route::get('/lokasi/kota', [PerusahaanController::class, 'apiCities'])->name('lokasi.kota');
+        Route::get('/notifikasi', [NotifikasiController::class, 'apiIndex'])->name('notifikasi');
     });
-    Route::view('/kontrak', 'mabu.perusahaan-generate-kontrak')->name('kontrak.index');
+    Route::get('/kontrak', [PerusahaanController::class, 'kontrakIndex'])->name('kontrak.index');
+    Route::post('/kontrak', [PerusahaanController::class, 'kontrakStore'])->name('kontrak.store');
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+    Route::patch('/notifikasi/read-all', [NotifikasiController::class, 'markAllAsRead'])->name('notifikasi.read-all');
+    Route::patch('/notifikasi/{notification}/read', [NotifikasiController::class, 'markAsRead'])->name('notifikasi.read');
 });
 
 // Dashboard MABU - POV Admin (butuh login & role admin; siap untuk Laravel Filament)

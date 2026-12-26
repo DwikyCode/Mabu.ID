@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JobApplication;
 use App\Models\JobPosting;
+use App\Notifications\NewJobApplicationNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,6 +78,11 @@ class JobApplicationController extends Controller
             'cover_note'     => $data['cover_note'] ?? null,
             'applied_at'     => now(),
         ]);
+
+        $jobPosting->loadMissing('user');
+        if ($jobPosting->user) {
+            $jobPosting->user->notify(new NewJobApplicationNotification($application));
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
