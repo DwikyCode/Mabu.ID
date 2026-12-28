@@ -2,7 +2,6 @@
  * MABU - Shared Tailwind CSS Configuration
  */
 tailwind.config = {
-    darkMode: ['selector', '[data-theme="dark"]'],
     theme: {
         extend: {
             colors: {
@@ -18,7 +17,6 @@ tailwind.config = {
                 primary: "var(--color-primary)",
                 "primary-fixed": "var(--color-primary-fixed)",
                 "border-light": "var(--color-border)",
-                "border-dark": "#1E2A40",
                 "text-faint-light": "var(--color-text-faint)",
                 outline: "var(--color-text-faint)",
                 "outline-variant": "var(--color-border)",

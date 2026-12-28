@@ -23,29 +23,8 @@
                 style="color: var(--text-muted);">KONTAK</a>
         </nav>
 
-        <!-- Right Controls: Theme Toggle & Auth Buttons -->
+        <!-- Right Controls: Auth Buttons -->
         <div class="flex items-center gap-3">
-            <!-- Dark/Light Mode Toggle Button -->
-            <button aria-label="Ubah tema"
-                class="w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-200 hover:scale-105 active:scale-95"
-                id="theme-toggle"
-                style="border-color: var(--border); background-color: var(--surface); color: var(--text-muted);">
-                <!-- Sun Icon -->
-                <svg class="w-4 h-4 hidden" fill="none" id="theme-sun-icon" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <path
-                        d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
-                        stroke-linecap="round"></path>
-                </svg>
-                <!-- Moon Icon -->
-                <svg class="w-4 h-4" fill="none" id="theme-moon-icon" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round"
-                        stroke-linejoin="round"></path>
-                </svg>
-            </button>
-
             @guest
             <a class="hidden sm:inline-flex items-center justify-center text-xs font-semibold px-4 py-2 rounded-full border transition-all hover:border-blue-600 hover:text-blue-600 btn-outline-theme"
                 href="{{ route('login') }}">
