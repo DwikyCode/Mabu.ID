@@ -12,8 +12,22 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'email', 'phone', 'role', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable([
+    'name',
+    'email',
+    'phone',
+    'role',
+    'password',
+    'campus_sso_provider',
+    'campus_sso_id',
+    'campus_name',
+    'student_nim',
+    'campus_verified_at',
+    'google_authenticator_secret',
+    'google_authenticator_verified_at',
+    'email_verified_at',
+])]
+#[Hidden(['password', 'remember_token', 'google_authenticator_secret'])]
 
 class User extends Authenticatable
 {
@@ -50,14 +64,35 @@ class User extends Authenticatable
         'phone',
         'role',
         'password',
+        'campus_sso_provider',
+        'campus_sso_id',
+        'campus_name',
+        'student_nim',
+        'campus_verified_at',
+        'google_authenticator_secret',
+        'google_authenticator_verified_at',
+        'email_verified_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'email_verified_at'                => 'datetime',
+            'campus_verified_at'               => 'datetime',
+            'google_authenticator_secret'      => 'encrypted',
+            'google_authenticator_verified_at' => 'datetime',
+            'password'                         => 'hashed',
         ];
+    }
+
+    public function hasVerifiedCampusSso(): bool
+    {
+        return $this->campus_verified_at !== null && filled($this->campus_sso_id);
+    }
+
+    public function hasGoogleAuthenticator(): bool
+    {
+        return filled($this->google_authenticator_secret) && $this->google_authenticator_verified_at !== null;
     }
 
     public function isJobseeker(): bool
@@ -125,6 +160,11 @@ class User extends Authenticatable
     public function documents(): HasMany
     {
         return $this->hasMany(UserDocument::class);
+    }
+
+    public function receivedDocuments(): HasMany
+    {
+        return $this->hasMany(UserDocument::class, 'recipient_employer_id');
     }
 
     public function usaha(): HasOne

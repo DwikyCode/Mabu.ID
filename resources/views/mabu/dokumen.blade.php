@@ -5,6 +5,7 @@
 @section('content')
 @php
     $contracts = $contracts ?? collect();
+    $targetEmployers = $targetEmployers ?? collect();
 @endphp
 <div class="space-y-6">
 
@@ -163,9 +164,10 @@
         @else
             <!-- Toolbar Pencarian & Jumlah Arsip -->
             <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2 text-xs text-muted">
-                    <span class="font-heading font-bold text-ink text-sm">Daftar Surat Tersimpan</span>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <span class="font-heading font-bold text-ink text-sm">Histori Dokumen Saya</span>
                     <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary font-bold text-[11px]">{{ $documents->count() }} Surat</span>
+                    <span class="text-[11px] text-muted">• Otomatis terhapus setelah {{ $retentionYears ?? \App\Models\UserDocument::RETENTION_YEARS }} tahun</span>
                 </div>
 
                 <div class="relative w-full sm:w-72">
@@ -193,9 +195,16 @@
                                 <div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary flex items-center justify-center shrink-0">
                                     <span class="material-symbols-outlined text-[22px]">mail</span>
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary text-[10px] font-bold">
-                                    {{ $categoryLabel }}
-                                </span>
+                                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    @if ($doc->isSent())
+                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                                            Terkirim
+                                        </span>
+                                    @endif
+                                    <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary text-[10px] font-bold">
+                                        {{ $categoryLabel }}
+                                    </span>
+                                </div>
                             </div>
 
                             <div>
@@ -224,12 +233,23 @@
                         </div>
 
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <button type="button"
-                                    onclick="openViewDocumentModal(@js($doc->title), @js($categoryLabel), @js($dateLabel), @js($doc->recipient ?: '-'), @js($doc->content))"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white font-heading text-xs font-semibold transition-colors">
-                                <span class="material-symbols-outlined text-[16px]">visibility</span>
-                                <span>Buka Surat</span>
-                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button"
+                                        onclick="openViewDocumentModal(@js($doc->title), @js($categoryLabel), @js($dateLabel), @js($doc->recipientDisplayName()), @js($doc->content))"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white font-heading text-xs font-semibold transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">visibility</span>
+                                    <span>Buka Surat</span>
+                                </button>
+
+                                @if ($targetEmployers->isNotEmpty())
+                                    <button type="button"
+                                            onclick="openSendDocumentModal(@js(route('mabu.dokumen.send', $doc)), @js($doc->title), @js($doc->recipient_employer_id))"
+                                            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 hover:border-primary/40 hover:bg-blue-50 text-primary font-heading text-xs font-semibold transition-colors">
+                                        <span class="material-symbols-outlined text-[16px]">send</span>
+                                        <span>{{ $doc->isSent() ? 'Kirim Ulang' : 'Kirim' }}</span>
+                                    </button>
+                                @endif
+                            </div>
 
                             <form method="POST" action="{{ route('mabu.dokumen.destroy', $doc) }}"
                                   onsubmit="return confirm('Hapus surat \"{{ addslashes($doc->title) }}\" dari arsip?')">
@@ -371,7 +391,7 @@
                 </div>
                 <div>
                     <h3 class="font-heading font-bold text-base text-ink">Buat &amp; Simpan Surat</h3>
-                    <p class="text-[11px] text-muted">Surat akan tersimpan ke arsip Dokumen Saya</p>
+                    <p class="text-[11px] text-muted">Surat akan tersimpan ke histori Dokumen Saya selama {{ $retentionYears ?? \App\Models\UserDocument::RETENTION_YEARS }} tahun</p>
                 </div>
             </div>
             <button type="button" onclick="closeCreateDocumentModal()" aria-label="Tutup"
@@ -406,6 +426,21 @@
                 </div>
             </div>
 
+            @if ($targetEmployers->isNotEmpty())
+                <div>
+                    <label for="doc-recipient-employer" class="block font-semibold text-ink mb-1">Kirim Langsung ke Perusahaan Target (Opsional)</label>
+                    <select id="doc-recipient-employer" name="recipient_employer_id"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border-0 text-ink focus:outline-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">-- Simpan di arsip saja (tanpa kirim langsung) --</option>
+                        @foreach ($targetEmployers as $employer)
+                            <option value="{{ $employer['id'] }}" @selected((string) old('recipient_employer_id') === (string) $employer['id'])>
+                                {{ $employer['name'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
+
             <div>
                 <label for="doc-recipient" class="block font-semibold text-ink mb-1">Tujuan / Perusahaan (Opsional)</label>
                 <input id="doc-recipient" name="recipient" type="text" value="{{ old('recipient') }}"
@@ -428,6 +463,47 @@
                 <button type="submit"
                         class="px-5 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white font-heading font-semibold shadow-xs transition-colors">
                     Simpan Surat
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Kirim Surat ke Perusahaan Target -->
+<div id="sendDocumentModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div>
+                <h3 class="font-heading font-bold text-base text-ink">Kirim Surat ke Perusahaan</h3>
+                <p id="sendDocTitle" class="text-[11px] text-muted truncate">-</p>
+            </div>
+            <button type="button" onclick="closeSendDocumentModal()" aria-label="Tutup"
+                    class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <form id="sendDocumentForm" method="POST" action="" class="p-5 space-y-4 text-xs">
+            @csrf
+            <div>
+                <label for="send-recipient-employer" class="block font-semibold text-ink mb-1">Pilih Perusahaan Tujuan</label>
+                <select id="send-recipient-employer" name="recipient_employer_id" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border-0 text-ink focus:outline-none focus:ring-2 focus:ring-primary/20">
+                    <option value="">-- Pilih Perusahaan --</option>
+                    @foreach ($targetEmployers as $employer)
+                        <option value="{{ $employer['id'] }}">{{ $employer['name'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+                <button type="button" onclick="closeSendDocumentModal()"
+                        class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition-colors">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white font-heading font-semibold shadow-xs transition-colors">
+                    Kirim Sekarang
                 </button>
             </div>
         </form>
@@ -498,6 +574,25 @@
         modal.classList.remove('flex');
     }
 
+    function openSendDocumentModal(actionUrl, title, selectedEmployerId) {
+        const modal = document.getElementById('sendDocumentModal');
+        const form = document.getElementById('sendDocumentForm');
+        const select = document.getElementById('send-recipient-employer');
+        if (!modal || !form || !select) return;
+        form.action = actionUrl;
+        document.getElementById('sendDocTitle').textContent = title || '-';
+        select.value = selectedEmployerId ? String(selectedEmployerId) : '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeSendDocumentModal() {
+        const modal = document.getElementById('sendDocumentModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
     function openContractModal(data) {
         const modal = document.getElementById('viewContractModal');
         if (!modal || !data) return;
@@ -536,6 +631,7 @@
         if (e.key === 'Escape') {
             closeViewDocumentModal();
             closeCreateDocumentModal();
+            closeSendDocumentModal();
             closeContractModal();
         }
     });

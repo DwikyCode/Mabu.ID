@@ -54,6 +54,7 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
         Route::get('/lokasi/kecamatan', [LowonganController::class, 'apiDistricts'])->name('lokasi.kecamatan');
         Route::get('/lokasi/desa', [LowonganController::class, 'apiVillages'])->name('lokasi.desa');
         Route::get('/notifikasi', [NotifikasiController::class, 'apiIndex'])->name('notifikasi');
+        Route::get('/dokumen', [DokumenController::class, 'apiIndex'])->name('dokumen');
     });
 
     // Notifikasi Pelamar
@@ -70,6 +71,7 @@ Route::middleware(['auth', 'role:jobseeker'])->prefix('dashboard')->name('mabu.'
     Route::get('/cv/download', [CvController::class, 'download'])->name('cv.download');
     Route::get('/dokumen', [DokumenController::class, 'index'])->name('dokumen');
     Route::post('/dokumen', [DokumenController::class, 'store'])->name('dokumen.store');
+    Route::post('/dokumen/{userDocument}/send', [DokumenController::class, 'send'])->name('dokumen.send');
     Route::delete('/dokumen/{userDocument}', [DokumenController::class, 'destroy'])->name('dokumen.destroy');
 });
 
@@ -93,6 +95,7 @@ Route::middleware(['auth', 'role:employer'])->prefix('perusahaan')->name('perusa
         Route::get('/lokasi/provinsi', [PerusahaanController::class, 'apiProvinces'])->name('lokasi.provinsi');
         Route::get('/lokasi/kota', [PerusahaanController::class, 'apiCities'])->name('lokasi.kota');
         Route::get('/notifikasi', [NotifikasiController::class, 'apiIndex'])->name('notifikasi');
+        Route::get('/surat-masuk', [PerusahaanController::class, 'apiIncomingDocuments'])->name('surat-masuk');
     });
     Route::get('/kontrak', [PerusahaanController::class, 'kontrakIndex'])->name('kontrak.index');
     Route::post('/kontrak', [PerusahaanController::class, 'kontrakStore'])->name('kontrak.store');

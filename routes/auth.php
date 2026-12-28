@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\CampusOtpController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
@@ -28,6 +29,13 @@ Route::get('login', [AuthenticatedSessionController::class, 'create'])
     ->name('login');
 
 Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+// Verifikasi Mahasiswa melalui OTP Email Akun Kampus Resmi
+Route::prefix('otp/campus')->name('campus.otp.')->group(function () {
+    Route::post('/send', [CampusOtpController::class, 'send'])->name('send');
+    Route::post('/verify', [CampusOtpController::class, 'verify'])->name('verify');
+    Route::post('/reset', [CampusOtpController::class, 'reset'])->name('reset');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])

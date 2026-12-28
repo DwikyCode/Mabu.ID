@@ -91,6 +91,7 @@
                     'lowongan' => 'work_outline',
                     'kontrak' => 'description',
                     'shift' => 'schedule',
+                    'surat' => 'mail',
                     default => 'notifications',
                 };
 
@@ -98,6 +99,7 @@
                     'lowongan' => 'bg-brand-100 text-brand-600',
                     'kontrak' => 'bg-emerald-100 text-emerald-600',
                     'shift' => 'bg-amber-100 text-amber-600',
+                    'surat' => 'bg-indigo-100 text-indigo-600',
                     default => 'bg-slate-100 text-slate-600',
                 };
             @endphp
@@ -155,7 +157,7 @@
 
 
                         <!-- DESKRIPSI -->
-                        <p class="font-body-sm text-body-sm text-text-muted-light mt-1.5 break-words">
+                        <p class="font-body-sm text-body-sm text-text-muted-light mt-1.5 break-words whitespace-pre-line">
 
                             {{ $item['pesan'] ?? '' }}
 
@@ -181,6 +183,12 @@
 
                                 <span class="inline-flex px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 font-label-sm text-label-sm">
                                     Pengingat Shift
+                                </span>
+
+                            @elseif ($kategori === 'surat')
+
+                                <span class="inline-flex px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 font-label-sm text-label-sm">
+                                    Surat Masuk
                                 </span>
 
                             @else

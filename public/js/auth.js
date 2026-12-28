@@ -92,6 +92,9 @@ function initLoginRoleSwitcher() {
     const roleStudent = document.getElementById('role-student');
     const rolePartner = document.getElementById('role-partner');
     const loginRoleInput = document.getElementById('login-role');
+    const ssoSection = document.getElementById('login-campus-sso-section');
+    const identifierLabel = document.getElementById('login-identifier-label');
+    const identifierInput = document.getElementById('identifier');
 
     if (!roleStudent || !rolePartner) return;
 
@@ -102,6 +105,19 @@ function initLoginRoleSwitcher() {
         inactiveBtn.classList.add('text-on-surface-variant', 'border-transparent');
         if (loginRoleInput) {
             loginRoleInput.value = roleValue;
+        }
+        if (ssoSection) {
+            ssoSection.classList.toggle('hidden', roleValue !== 'student');
+        }
+        if (identifierLabel) {
+            identifierLabel.textContent = roleValue === 'student'
+                ? 'Email Kampus atau No. Handphone'
+                : 'Email atau No. Handphone';
+        }
+        if (identifierInput) {
+            identifierInput.placeholder = roleValue === 'student'
+                ? 'nama@student.ac.id atau 0812...'
+                : 'nama@email.com atau 0812...';
         }
     }
 
@@ -115,17 +131,29 @@ function initLoginRoleSwitcher() {
 }
 
 /* ----------------------------------------------------
- * 3. Register Role Switcher (Pencari Kerja / Pemilik Usaha)
+ * 3. Register Role Switcher (Mahasiswa / Pemilik Usaha)
  * ---------------------------------------------------- */
 function initRegisterRoleSwitcher() {
     const jobseekerBtn = document.getElementById('role-jobseeker-btn');
     const employerBtn = document.getElementById('role-employer-btn');
     const selectedRoleInput = document.getElementById('selected-role');
+    const ssoGate = document.getElementById('campus-sso-gate');
+    const ssoVerifiedBadge = document.getElementById('campus-sso-verified-badge');
+    const registerForm = document.getElementById('register-form');
+    const emailInput = document.getElementById('email');
+    const nameInput = document.getElementById('fullname');
+    const emailLabel = document.getElementById('email-field-label');
+    const emailLockBadge = document.getElementById('email-sso-lock-badge');
+    const authCard = document.querySelector('.auth-card[data-has-sso]');
 
     if (!jobseekerBtn || !employerBtn || !selectedRoleInput) return;
 
-    const activeClasses = 'flex flex-col items-start p-space-sm rounded-lg text-left transition-all duration-200 bg-surface-container-lowest shadow-sm text-primary group border border-border-light';
-    const inactiveClasses = 'flex flex-col items-start p-space-sm rounded-lg text-left transition-all duration-200 text-on-surface-variant hover:text-on-surface group border border-transparent';
+    const hasSso = authCard?.getAttribute('data-has-sso') === 'true';
+    const ssoEmail = authCard?.getAttribute('data-sso-email') || '';
+    const ssoName = authCard?.getAttribute('data-sso-name') || '';
+
+    const activeClasses = 'flex-1 min-w-0 py-2 sm:py-1.5 px-2 text-center font-label-md text-label-md rounded-md transition-all flex items-center justify-center gap-1.5 whitespace-nowrap bg-surface-container-lowest text-primary shadow-sm border border-border-light';
+    const inactiveClasses = 'flex-1 min-w-0 py-2 sm:py-1.5 px-2 text-center font-label-md text-label-md rounded-md transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-on-surface-variant hover:text-on-surface border border-transparent';
 
     function setRegisterRole(role) {
         selectedRoleInput.value = role;
@@ -133,9 +161,48 @@ function initRegisterRoleSwitcher() {
         if (role === 'jobseeker') {
             jobseekerBtn.className = activeClasses;
             employerBtn.className = inactiveClasses;
+
+            if (ssoGate) ssoGate.classList.toggle('hidden', hasSso);
+            if (ssoVerifiedBadge) ssoVerifiedBadge.classList.toggle('hidden', !hasSso);
+            if (registerForm) registerForm.classList.toggle('hidden', !hasSso);
+
+            if (emailInput) {
+                if (hasSso && ssoEmail) {
+                    emailInput.value = ssoEmail;
+                    emailInput.readOnly = true;
+                } else {
+                    emailInput.readOnly = false;
+                }
+            }
+            if (nameInput && hasSso && ssoName && !nameInput.value) {
+                nameInput.value = ssoName;
+            }
+            if (emailLabel) {
+                emailLabel.textContent = hasSso ? 'Email Kampus (Terverifikasi SSO)' : 'Email Kampus';
+            }
+            if (emailLockBadge) {
+                emailLockBadge.classList.toggle('hidden', !hasSso);
+            }
         } else {
             employerBtn.className = activeClasses;
             jobseekerBtn.className = inactiveClasses;
+
+            if (ssoGate) ssoGate.classList.add('hidden');
+            if (ssoVerifiedBadge) ssoVerifiedBadge.classList.add('hidden');
+            if (registerForm) registerForm.classList.remove('hidden');
+
+            if (emailInput) {
+                if (hasSso && emailInput.value === ssoEmail) {
+                    emailInput.value = '';
+                }
+                emailInput.readOnly = false;
+            }
+            if (emailLabel) {
+                emailLabel.textContent = 'Email Aktif';
+            }
+            if (emailLockBadge) {
+                emailLockBadge.classList.add('hidden');
+            }
         }
     }
 
