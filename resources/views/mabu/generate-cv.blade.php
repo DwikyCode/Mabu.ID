@@ -4,7 +4,7 @@
 
 @php
     $user = auth()->user();
-    $profile = $user->profile;   // tautan, keahlian
+    $profile = $user->profile;   // keahlian
     $dataDiri = $user->dataDiri; // foto, alamat, pendidikan, tentang saya
     $pengalaman = $user->pengalaman; // sudah urut dari yang terbaru (lihat model User)
 
@@ -31,13 +31,6 @@
         ['label' => 'Semester', 'value' => $dataDiri?->semester],
     ];
 
-    $tautan = collect([
-        ['label' => 'LinkedIn', 'url' => $profile?->linkedin_url],
-        ['label' => 'Instagram', 'url' => $profile?->instagram_url],
-        ['label' => 'Portofolio', 'url' => $profile?->portfolio_url],
-    ])->concat(collect($profile?->custom_urls ?? [])
-        ->filter(fn($url) => filled($url))
-        ->map(fn($url) => ['label' => 'Tautan Lain', 'url' => $url]));
 
     // Kartu peringatan muncul kalau masih ada data penting yang kosong
     $profilBelumLengkap = collect([
@@ -212,19 +205,6 @@
                         @else
                             <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 text-sm italic text-muted">Belum ada keahlian.</div>
                         @endif
-                    </div>
-
-                    <!-- Tautan -->
-                    <div class="space-y-2">
-                        <h3 class="text-[11px] font-bold uppercase tracking-widest text-primary border-b border-slate-200 pb-1">Tautan</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                            @foreach ($tautan as $item)
-                                <div class="min-w-0">
-                                    <span class="block text-[11px] text-muted font-medium">{{ $item['label'] }}</span>
-                                    <span class="block break-all {{ filled($item['url']) ? 'text-ink' : 'italic text-muted' }}">{{ $item['url'] ?: 'Belum diisi' }}</span>
-                                </div>
-                            @endforeach
-                        </div>
                     </div>
                 </div>
             </x-mabu.card>
