@@ -4,200 +4,502 @@
 
 @section('content')
 
-    <!-- BEGIN: HeroSection -->
-    <section class="relative pt-32 pb-24 lg:pt-40 lg:pb-32 overflow-hidden flex items-center justify-center min-h-[640px] lg:min-h-[720px] text-white" id="beranda">
-        <div class="absolute inset-0 z-0">
-            <img alt="Mahasiswa dan generasi muda belajar serta bekerja bersama laptop di kafe warkop" 
-                 class="w-full h-full object-cover object-center" 
-                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=80';" 
-                 src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=80" 
-                 style="filter: brightness(0.6) contrast(1.1);">
-            <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black/90"></div>
-            <div class="absolute inset-0 bg-blue-950/20 mix-blend-multiply"></div>
-        </div>
+    <!-- BEGIN: Clearday Cobalt Sky Hero with Arched Bottom Edge -->
+    <section class="relative overflow-hidden" id="beranda">
+        <div class="cd-sky relative pt-28 sm:pt-36 pb-20 sm:pb-28 text-white">
+            <!-- Kinetic Square Grid Canvas -->
+            <canvas id="cdHeroGrid" class="absolute inset-0 w-full h-full pointer-events-none opacity-80" aria-hidden="true"></canvas>
 
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none z-0"></div>
-
-        <div class="max-w-4xl mx-auto px-6 relative z-10 text-center flex flex-col items-center justify-center">
-            <div class="mb-6 flex items-center justify-center relative group">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-blue-400 drop-shadow-[0_0_24px_rgba(59,130,246,0.7)] transition-transform duration-300 group-hover:scale-105">
-                    <svg class="w-14 h-14 sm:w-16 sm:h-16 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
-                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" stroke-linecap="round" stroke-linejoin="round"></path>
-                        <path d="M5 13.18v4C5 19.84 8.13 22 12 22s7-2.16 7-4.82v-4" stroke-linecap="round" stroke-linejoin="round"></path>
-                    </svg>
-                </div>
-            </div>
-
-            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight sm:tracking-normal uppercase mb-5 text-white drop-shadow-md">
-                PORTAL KARIER MAHASISWA
-            </h1>
-
-            <p class="text-base sm:text-lg lg:text-xl font-normal leading-relaxed text-slate-200 max-w-2xl mx-auto mb-9 drop-shadow-sm">
-                Temukan pekerjaan part-time yang sesuai dengan jadwal kuliahmu. Mulai bangun pengalaman dan kemandirian finansial sejak di bangku kuliah.
-            </p>
-
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a class="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full font-bold text-sm tracking-wide shadow-xl bg-blue-600 hover:bg-blue-700 text-white transition-all transform hover:scale-105 active:scale-95 duration-200 shadow-blue-600/30" href="{{ route('login') }}">
-                    <span>MASUK APLIKASI</span>
-                    <span class="text-base leading-none">→</span>
-                </a>
-            </div>
-        </div>
-    </section>
-    <!-- END: HeroSection -->
-
-    <!-- BEGIN: KeyMetricsSection -->
-    <section class="border-y py-10 transition-colors" style="background-color: var(--bg-subtle); border-color: var(--border);">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div class="p-3">
-                <div class="text-3xl lg:text-4xl font-extrabold tracking-tight" style="color: var(--accent);">12.500+</div>
-                <p class="text-xs uppercase tracking-wider font-semibold mt-1" style="color: var(--text-muted);">Pengguna Aktif</p>
-            </div>
-            <div class="p-3 border-l" style="border-color: var(--border);">
-                <div class="text-3xl lg:text-4xl font-extrabold tracking-tight" style="color: var(--text);">450+</div>
-                <p class="text-xs uppercase tracking-wider font-semibold mt-1" style="color: var(--text-muted);">Mitra Usaha & UMKM</p>
-            </div>
-            <div class="p-3 border-l-0 md:border-l" style="border-color: var(--border);">
-                <div class="text-3xl lg:text-4xl font-extrabold tracking-tight" style="color: var(--accent);">100%</div>
-                <p class="text-xs uppercase tracking-wider font-semibold mt-1" style="color: var(--text-muted);">Jadwal Kompatibel</p>
-            </div>
-            <div class="p-3 border-l" style="border-color: var(--border);">
-                <div class="text-3xl lg:text-4xl font-extrabold tracking-tight" style="color: var(--text);">Rp 2,4M+</div>
-                <p class="text-xs uppercase tracking-wider font-semibold mt-1" style="color: var(--text-muted);">Upah Tersalurkan</p>
-            </div>
-        </div>
-    </section>
-    <!-- END: KeyMetricsSection -->
-
-    <!-- BEGIN: WhyChooseUsSection -->
-    <section class="py-20 relative transition-colors" data-purpose="features" id="tentang" style="background-color: var(--bg);">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center max-w-3xl mx-auto mb-14">
-                <span class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border inline-block" style="background-color: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent);">Keunggulan Kami</span>
-                <h2 class="text-3xl md:text-4xl font-extrabold mt-3 tracking-tight" style="color: var(--text);">Mengapa Memilih MABU?</h2>
-                <p class="text-sm md:text-base mt-3" style="color: var(--text-muted);">Platform yang dirancang khusus untuk kenyamanan dan kejelasan ritme hidup antara jam kuliah, sekolah, atau kesibukan harian tanpa rasa cemas.</p>
-            </div>
-
-            <!-- Audience Inclusivity Callout Banner -->
-            <div class="mb-10 p-4 rounded-xl border flex flex-col md:flex-row items-center justify-between gap-4" style="background-color: var(--accent-soft); border-color: var(--accent-soft-border);">
-                <div class="flex items-center gap-3">
-                    <span class="text-2xl">🤝</span>
-                    <div>
-                        <h4 class="text-sm font-bold" style="color: var(--text);">Terbuka Untuk Semua Generasi Muda & Pencari Peluang</h4>
-                        <p class="text-xs mt-0.5" style="color: var(--text-muted);">Khusus dirancang ramah bagi <strong>Mahasiswa Aktif</strong>, <strong>Pelajar SMA/SMK</strong>, dan <strong>Masyarakat Umum</strong> yang membutuhkan penghasilan tambahan.</p>
-                    </div>
-                </div>
-                <a class="text-xs font-bold underline shrink-0 hover:opacity-80" href="#cara-kerja" style="color: var(--accent);">Pelajari Cara Kerja →</a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Feature 1 -->
-                <div class="p-6 rounded-xl border transition-all duration-200 hover:-translate-y-1 theme-card" style="border-radius: 12px;">
-                    <div class="w-11 h-11 rounded-lg flex items-center justify-center mb-5" style="background-color: var(--accent-soft); color: var(--accent);">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-base font-bold mb-2" style="color: var(--text);">Fleksibel Sesuai Jadwalmu</h3>
-                    <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
-                        Sesuaikan lowongan dengan jam senggangmu (hari libur, shift sore pulang sekolah/kuliah, atau akhir pekan) tanpa bentrok waktu aktivitas.
+            <div class="max-w-[1200px] mx-auto px-5 sm:px-8 relative z-10">
+                <!-- Centered Hero Copy -->
+                <div class="max-w-[760px] mx-auto text-center space-y-5">
+                    <p class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-md text-xs font-medium text-white">
+                        <span class="w-5 h-5 rounded-full bg-white/20 inline-flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[14px]">school</span>
+                        </span>
+                        <span>Untuk Mahasiswa, Pelajar SMA/SMK &amp; Umum</span>
                     </p>
-                </div>
 
-                <!-- Feature 2 -->
-                <div class="p-6 rounded-xl border transition-all duration-200 hover:-translate-y-1 theme-card" style="border-radius: 12px;">
-                    <div class="w-11 h-11 rounded-lg flex items-center justify-center mb-5" style="background-color: var(--accent-soft); color: var(--accent);">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-base font-bold mb-2" style="color: var(--text);">Mitra & UMKM Terverifikasi</h3>
-                    <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
-                        Lowongan dikurasi aman dari warung kopi, kafe, booth penjualan makanan-minuman, toko ritel, dan usaha rumahan terpercaya.
+                    <h1 class="font-heading font-semibold text-[clamp(2.25rem,5.2vw,3.75rem)] leading-[1.06] tracking-[-0.03em] text-white">
+                        Kerja Part-Time Fleksibel.<br>
+                        Selaras Jadwal Kuliahmu.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-[#EDF4FF] leading-relaxed max-w-2xl mx-auto">
+                        MABU mencocokkan jadwal kuliah dan aktivitasmu dengan lowongan part-time terverifikasi dari UMKM lokal—tanpa bentrok waktu.
                     </p>
-                </div>
 
-                <!-- Feature 3 -->
-                <div class="p-6 rounded-xl border transition-all duration-200 hover:-translate-y-1 theme-card" style="border-radius: 12px;">
-                    <div class="w-11 h-11 rounded-lg flex items-center justify-center mb-5" style="background-color: var(--accent-soft); color: var(--accent);">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6H2.25m0 0H3m-1.5 6H3m0 0a.75.75 0 01.75.75v.75m17.25-6H21m0 0a.75.75 0 01.75.75v.75m0 6h-.75m.75 0a.75.75 0 01-.75.75v.75M12 9v6m3-3H9" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        @guest
+                            <a href="{{ route('login') }}"
+                               class="inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-ink hover:bg-[#1B2740] text-white text-sm font-medium transition-all">
+                                <span>Masuk Aplikasi</span>
+                                <span class="w-7 h-7 rounded-full bg-white/15 inline-flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </span>
+                            </a>
+                            <a href="#cara-kerja"
+                               class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 backdrop-blur-md text-white text-sm font-medium transition-all">
+                                Lihat Cara Kerja
+                            </a>
+                        @else
+                            <a href="{{ auth()->user()->dashboardRoute() }}"
+                               class="inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-ink hover:bg-[#1B2740] text-white text-sm font-medium transition-all">
+                                <span>Buka Dashboard</span>
+                                <span class="w-7 h-7 rounded-full bg-white/15 inline-flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </span>
+                            </a>
+                        @endguest
                     </div>
-                    <h3 class="text-base font-bold mb-2" style="color: var(--text);">Upah Transparan</h3>
-                    <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
-                        Rate pembayaran dicantumkan jelas di muka (harian, per shift, atau mingguan) dan langsung diterima tanpa potongan tersembunyi.
-                    </p>
                 </div>
 
-                <!-- Feature 4 -->
-                <div class="p-6 rounded-xl border transition-all duration-200 hover:-translate-y-1 theme-card" style="border-radius: 12px;">
-                    <div class="w-11 h-11 rounded-lg flex items-center justify-center mb-5" style="background-color: var(--accent-soft); color: var(--accent);">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-base font-bold mb-2" style="color: var(--text);">Portofolio & Pengalaman</h3>
-                    <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
-                        Dapatkan surat referensi resmi dan pengalaman kerja nyata yang siap menambah nilai tawar CV saat lulus kelak.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- END: WhyChooseUsSection -->
-
-    <!-- BEGIN: HowItWorksSection -->
-    @php
-        $steps = [
-            ['num' => '01', 'title' => 'Daftar & Atur Jadwal Luang', 'desc' => 'Isi profil singkatmu dan tandai hari atau jam senggangmu agar rekomendasi lowongan tepat sasaran.'],
-            ['num' => '02', 'title' => 'Pilih Lowongan Dekat & Cocok', 'desc' => 'Pilih pekerjaan part-time berdasarkan jarak terdekat dari rumah/kampus/sekolah dan kesesuaian upah.'],
-            ['num' => '03', 'title' => 'Obrolan Cepat / Wawancara', 'desc' => 'Komunikasi praktis via chat atau wawancara singkat bersama pemilik usaha untuk briefing tugas kerja.'],
-            ['num' => '04', 'title' => 'Bekerja Nyaman & Terima Gaji', 'desc' => 'Jalani shift dengan tenang, upah dicairkan tepat waktu serta dapatkan surat referensi berharga.'],
-        ];
-    @endphp
-    <section class="py-20 border-t transition-colors" id="cara-kerja" style="background-color: var(--bg-subtle); border-color: var(--border);">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center max-w-2xl mx-auto mb-16">
-                <span class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border inline-block" style="background-color: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent);">Langkah Mudah</span>
-                <h2 class="text-3xl font-extrabold mt-3 tracking-tight" style="color: var(--text);">Cara Kerja di MABU</h2>
-                <p class="text-sm mt-2" style="color: var(--text-muted);">Mulai dari registrasi hingga upah kerja pertamamu tanpa proses birokrasi berbelit.</p>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                @foreach($steps as $step)
-                    <div class="text-center">
-                        <div class="w-14 h-14 mx-auto rounded-2xl border flex items-center justify-center font-extrabold text-lg mb-4 shadow-sm" style="background-color: var(--surface); border-color: var(--border); color: var(--accent);">
-                            {{ $step['num'] }}
+                <!-- 3 Rising Glass-Rimmed Product Preview Cards -->
+                <div class="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end text-ink">
+                    <!-- Left Stack: Lowongan Masuk -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="cd-glass-rim">
+                            <div class="cd-glass-face p-4 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-xl bg-tint text-primary inline-flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[18px]">storefront</span>
+                                    </span>
+                                    <div>
+                                        <p class="font-heading text-xs font-semibold text-ink">450+ Mitra UMKM</p>
+                                        <p class="text-[11px] text-muted">Terverifikasi di sekitar kampus</p>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DFF5E4] text-success text-[11px] font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span> Aktif
+                                </span>
+                            </div>
                         </div>
-                        <h3 class="font-bold text-sm mb-1.5" style="color: var(--text);">{{ $step['title'] }}</h3>
-                        <p class="text-xs leading-relaxed" style="color: var(--text-muted);">{{ $step['desc'] }}</p>
+
+                        <div class="cd-glass-rim hidden sm:block">
+                            <div class="cd-glass-face p-4 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <p class="font-heading text-xs font-semibold text-ink">Lowongan Baru Masuk</p>
+                                    <span class="px-2 py-0.5 rounded-full bg-tray text-[10px] font-medium text-muted">Part-Time</span>
+                                </div>
+                                <ul class="space-y-2.5 text-xs">
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="w-7 h-7 rounded-lg bg-tray text-primary inline-flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[15px]">local_cafe</span>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-ink truncate">Barista Shift Sore</p>
+                                            <p class="text-[11px] text-muted">Rp 85.000 / shift · 17:00+</p>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="w-7 h-7 rounded-lg bg-tray text-primary inline-flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[15px]">point_of_sale</span>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-ink truncate">Kasir Akhir Pekan</p>
+                                            <p class="text-[11px] text-muted">Rp 110.000 / hari · Sabtu–Minggu</p>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="w-7 h-7 rounded-lg bg-tray text-primary inline-flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[15px]">campaign</span>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-ink truncate">Admin Sosial Media</p>
+                                            <p class="text-[11px] text-muted">Remote · Jam fleksibel</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
-                @endforeach
+
+                    <!-- Center Stack: Main Dashboard Preview Card -->
+                    <div class="lg:col-span-4">
+                        <div class="cd-glass-rim">
+                            <div class="cd-glass-face p-5 space-y-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-9 h-9 rounded-xl bg-primary text-white inline-flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                                        </span>
+                                        <div>
+                                            <p class="font-heading text-xs font-semibold text-ink">Sinkronisasi Jadwal</p>
+                                            <p class="text-[11px] text-muted">Otomatis cocok dengan KRS</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-full bg-tint text-primary text-[10px] font-semibold cd-num">100% Bebas Bentrok</span>
+                                </div>
+
+                                <div class="space-y-2.5 pt-1">
+                                    <div class="flex items-center justify-between text-[11px] text-muted">
+                                        <span>Kecocokan Waktu</span>
+                                        <span>Skor</span>
+                                    </div>
+                                    <div class="space-y-2 text-xs">
+                                        <div>
+                                            <div class="flex justify-between mb-1"><span class="font-medium text-ink">Shift Sore (17:00+)</span><span class="cd-num font-semibold text-primary">96%</span></div>
+                                            <div class="h-1.5 rounded-full bg-tray overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:96%"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1"><span class="font-medium text-ink">Akhir Pekan</span><span class="cd-num font-semibold text-primary">88%</span></div>
+                                            <div class="h-1.5 rounded-full bg-tray overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:88%"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1"><span class="font-medium text-ink">Remote / Fleksibel</span><span class="cd-num font-semibold text-primary">82%</span></div>
+                                            <div class="h-1.5 rounded-full bg-tray overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:82%"></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-tray flex items-center justify-between">
+                                    <div>
+                                        <p class="font-heading text-xs font-semibold text-ink">12.500+ Pengguna</p>
+                                        <p class="text-[11px] text-muted">Mahasiswa &amp; pelajar aktif</p>
+                                    </div>
+                                    <span class="font-heading text-sm font-semibold text-primary cd-num">Rp 2,4M+</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Stack: Lamaran & Kontrak -->
+                    <div class="lg:col-span-4 space-y-4 hidden lg:block">
+                        <div class="cd-glass-rim">
+                            <div class="cd-glass-face p-4 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-xl bg-tint text-primary inline-flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[18px]">send</span>
+                                    </span>
+                                    <div>
+                                        <p class="font-heading text-xs font-semibold text-ink">Lamaran Terkirim</p>
+                                        <p class="text-[11px] text-muted">CV dibuat otomatis dari profil</p>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#DFF5E4] text-success text-[11px] font-semibold">
+                                    <span class="material-symbols-outlined text-[13px]">check</span> Diterima
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="cd-glass-rim">
+                            <div class="cd-glass-face p-4 space-y-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-full bg-tint text-primary font-heading font-semibold text-xs inline-flex items-center justify-center">SN</span>
+                                    <div>
+                                        <p class="font-heading text-xs font-semibold text-ink">Sego Njamoer</p>
+                                        <p class="text-[11px] text-muted">Kru Booth Part-Time · Sukolilo</p>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-muted leading-relaxed">
+                                    “Jadwal kuliahmu sudah cocok dengan shift sore kami. Kontrak kerja paruh waktu sudah siap ditinjau.”
+                                </p>
+                                <div class="p-2.5 rounded-xl bg-tray text-[11px] font-medium text-ink flex items-center justify-between">
+                                    <span>Kontrak Kerja Digital</span>
+                                    <span class="text-primary font-semibold">Siap Cetak →</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Arched Bottom Edge (Signature Clearday Arc) -->
+            <div class="absolute bottom-0 left-0 right-0 overflow-hidden leading-none pointer-events-none" aria-hidden="true">
+                <svg class="w-full h-10 sm:h-16 lg:h-20" viewBox="0 0 1440 80" preserveAspectRatio="none">
+                    <path d="M0,80 L0,45 Q720,-25 1440,45 L1440,80 Z" fill="#FCFCFE"></path>
+                </svg>
             </div>
         </div>
     </section>
-    <!-- END: HowItWorksSection -->
+    <!-- END: Hero -->
 
-    <!-- BEGIN: CTASection -->
-    <section class="py-20 border-t transition-colors" style="background-color: var(--bg); border-color: var(--border);">
-        <div class="max-w-4xl mx-auto px-6 text-center">
-            <div class="border rounded-2xl p-10 md:p-14 shadow-lg relative overflow-hidden theme-card" style="border-radius: 16px;">
-                <div class="absolute -top-24 -right-24 w-60 h-60 rounded-full opacity-20 filter blur-3xl" style="background-color: var(--accent);"></div>
-                <div class="absolute -bottom-24 -left-24 w-60 h-60 rounded-full opacity-20 filter blur-3xl" style="background-color: var(--accent);"></div>
-                <div class="relative z-10">
-                    <h2 class="text-2xl md:text-4xl font-extrabold mb-4 tracking-tight" style="color: var(--text);">
-                        Siap Mandiri Finansial Tanpa Mengorbankan Waktu Belajar & Kesibukan?
-                    </h2>
-                    <p class="text-sm md:text-base max-w-xl mx-auto mb-8" style="color: var(--text-muted);">
-                        Bergabung bersama ribuan mahasiswa, pelajar, dan pencari kerja mandiri yang sudah produktif menghasilkan uang saku sendiri setiap bulan.
+    <!-- BEGIN: Cara Kerja (Clearday 3-Step Tray) -->
+    <section class="py-16 sm:py-24 bg-surface" id="cara-kerja">
+        <div class="max-w-[1200px] mx-auto px-5 sm:px-8">
+            <div class="max-w-[760px] mx-auto text-center space-y-4 mb-12">
+                <p class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-tray text-xs font-medium text-ink">
+                    <span class="w-5 h-5 rounded-full bg-tint text-primary inline-flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[13px]">route</span>
+                    </span>
+                    <span>Cara Kerja</span>
+                </p>
+                <h2 class="font-heading font-semibold text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.12] tracking-[-0.025em] text-ink">
+                    Daftar Sekali, Mulai Kerja <em class="not-italic text-primary whitespace-nowrap">Tanpa Bentrok</em>
+                </h2>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                    Tiga langkah sederhana untuk menghubungkan waktu luangmu dengan peluang kerja part-time dari mitra UMKM terpercaya.
+                </p>
+            </div>
+
+            <div class="cd-tray">
+                <ol class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <li class="cd-face p-6 sm:p-7 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <span class="w-8 h-8 rounded-full bg-tint text-primary font-heading font-semibold text-sm inline-flex items-center justify-center cd-num">1</span>
+                            <h3 class="font-heading font-semibold text-lg text-ink tracking-tight">Lengkapi Profil &amp; Jadwal</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Masukkan jadwal kuliah (KRS) atau kesibukan rutinmu, plus keahlian dan pengalaman singkat.
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-tray text-xs font-medium text-muted">
+                            <span class="material-symbols-outlined text-[14px] text-primary">schedule</span>
+                            Sekitar 2 menit
+                        </span>
+                    </li>
+
+                    <li class="cd-face p-6 sm:p-7 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <span class="w-8 h-8 rounded-full bg-tint text-primary font-heading font-semibold text-sm inline-flex items-center justify-center cd-num">2</span>
+                            <h3 class="font-heading font-semibold text-lg text-ink tracking-tight">Dapatkan Rekomendasi Cocok</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Sistem MABU menyaring lowongan part-time berdasarkan slot waktu kosong, minat, dan lokasi terdekat.
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-tray text-xs font-medium text-muted">
+                            <span class="material-symbols-outlined text-[14px] text-primary">auto_awesome</span>
+                            Otomatis dicocokkan
+                        </span>
+                    </li>
+
+                    <li class="cd-face p-6 sm:p-7 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <span class="w-8 h-8 rounded-full bg-tint text-primary font-heading font-semibold text-sm inline-flex items-center justify-center cd-num">3</span>
+                            <h3 class="font-heading font-semibold text-lg text-ink tracking-tight">Lamar &amp; Pantau Status</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Kirim lamaran dengan CV otomatis, pantau progres seleksi secara real-time, hingga kontrak kerja terbit.
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-tray text-xs font-medium text-muted">
+                            <span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+                            Transparan &amp; aman
+                        </span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- BEGIN: Keunggulan (Clearday Bento Grid) -->
+    <section class="py-16 sm:py-24 bg-surface" id="tentang">
+        <div class="max-w-[1200px] mx-auto px-5 sm:px-8">
+            <div class="max-w-[760px] mx-auto text-center space-y-4 mb-12">
+                <p class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-tray text-xs font-medium text-ink">
+                    <span class="w-5 h-5 rounded-full bg-tint text-primary inline-flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[13px]">grid_view</span>
+                    </span>
+                    <span>Keunggulan MABU</span>
+                </p>
+                <h2 class="font-heading font-semibold text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.12] tracking-[-0.025em] text-ink">
+                    Dirancang Khusus untuk <em class="not-italic text-primary whitespace-nowrap">Ritme Kuliahmu</em>
+                </h2>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                    Semua alat yang dibutuhkan pencari kerja fleksibel dan pemilik UMKM dalam satu platform yang rapi dan mudah dipakai.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <article class="cd-tray">
+                    <div class="cd-face p-6 h-full flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <span class="w-10 h-10 rounded-xl bg-tint text-primary inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+                            </span>
+                            <h3 class="font-heading font-semibold text-lg text-ink tracking-tight">Manajemen Jadwal Kuliah</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Catat jam kelas dan aktivitas tetapmu. Sistem langsung menandai lowongan yang aman dari bentrok jadwal.
+                            </p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-tray text-xs text-ink flex items-center justify-between">
+                            <span>Senin · 08:00–11:30 Kuliah</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#DFF5E4] text-success font-semibold text-[10px]">Sore Luang</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="cd-tray">
+                    <div class="cd-face p-6 h-full flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <span class="w-10 h-10 rounded-xl bg-tint text-primary inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[20px]">verified_user</span>
+                            </span>
+                            <h3 class="font-heading font-semibold text-lg text-ink tracking-tight">Mitra UMKM Terverifikasi</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Lowongan berasal dari kafe, warkop, booth, ritel, dan usaha lokal dengan rincian upah dan jam kerja transparan.
+                            </p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-tray text-xs text-ink flex items-center justify-between">
+                            <span>Upah &amp; Jam Kerja Jelas</span>
+                            <span class="text-primary font-semibold">100% Transparan</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="cd-tray">
+                    <div class="cd-face p-6 h-full flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <span class="w-10 h-10 rounded-xl bg-tint text-primary inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[20px]">description</span>
+                            </span>
+                            <h3 class="font-heading font-semibold text-lg text-ink tracking-tight">Generate CV &amp; Persuratan</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Cetak CV PDF otomatis langsung dari profilmu, simpan arsip surat, dan akses kontrak kerja resmi dari perusahaan.
+                            </p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-tray text-xs text-ink flex items-center justify-between">
+                            <span>CV PDF + Arsip Surat</span>
+                            <span class="text-primary font-semibold">Siap Unduh</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- BEGIN: FAQ -->
+    <section class="py-16 sm:py-24 bg-surface" id="faq">
+        <div class="max-w-[820px] mx-auto px-5 sm:px-8">
+            <div class="text-center space-y-4 mb-10">
+                <p class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-tray text-xs font-medium text-ink">
+                    <span class="w-5 h-5 rounded-full bg-tint text-primary inline-flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[13px]">help</span>
+                    </span>
+                    <span>FAQ</span>
+                </p>
+                <h2 class="font-heading font-semibold text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.12] tracking-[-0.025em] text-ink">
+                    Pertanyaan yang <em class="not-italic text-primary">Sering Ditanyakan</em>
+                </h2>
+            </div>
+
+            <div class="cd-tray space-y-2">
+                <details class="cd-face p-5 group" open>
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-heading font-semibold text-sm sm:text-base text-ink">
+                        <span>Apakah MABU hanya untuk mahasiswa?</span>
+                        <span class="material-symbols-outlined text-[20px] text-muted transition-transform group-open:rotate-45">add</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-muted leading-relaxed">
+                        Tidak. Meskipun dirancang ramah terhadap jadwal kuliah mahasiswa, MABU juga terbuka bagi pelajar SMA/SMK maupun masyarakat umum yang mencari kerja part-time atau fleksibel.
                     </p>
-                    <a class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-bold text-sm tracking-wide shadow-md hover:scale-105 active:scale-95 transition-all btn-accent-theme" href="{{ route('register') }}">
-                        <span>Daftar Sekarang Secara Gratis →</span>
-                    </a>
+                </details>
+
+                <details class="cd-face p-5 group">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-heading font-semibold text-sm sm:text-base text-ink">
+                        <span>Apakah pendaftaran di MABU gratis?</span>
+                        <span class="material-symbols-outlined text-[20px] text-muted transition-transform group-open:rotate-45">add</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-muted leading-relaxed">
+                        Ya, pencari kerja dapat mendaftar, melengkapi profil, mengatur jadwal, mencetak CV otomatis, dan melamar lowongan secara gratis.
+                    </p>
+                </details>
+
+                <details class="cd-face p-5 group">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-heading font-semibold text-sm sm:text-base text-ink">
+                        <span>Bagaimana cara pemilik UMKM memasang lowongan?</span>
+                        <span class="material-symbols-outlined text-[20px] text-muted transition-transform group-open:rotate-45">add</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-muted leading-relaxed">
+                        Daftar menggunakan akun peran Perusahaan / Mitra UMKM, lengkapi profil usaha, lalu buat lowongan dengan rincian shift dan upah untuk langsung tayang di portal pelamar.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- BEGIN: Closing Cobalt Sky CTA Card -->
+    <section class="py-10 sm:py-16 bg-surface">
+        <div class="max-w-[1200px] mx-auto px-5 sm:px-8">
+            <div class="relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#1552C8] to-[#1B63D6] px-6 sm:px-12 py-14 sm:py-20 text-center text-white">
+                <div class="absolute inset-0 opacity-25 pointer-events-none"
+                     style="background-image: linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px); background-size: 40px 40px;"></div>
+                <div class="relative z-10 max-w-2xl mx-auto space-y-5">
+                    <p class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-medium">
+                        <span>Mulai Hari Ini</span>
+                    </p>
+                    <h2 class="font-heading font-semibold text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.1] tracking-[-0.025em]">
+                        Siap Menemukan Kerja Part-Time Tanpa Mengganggu Kuliah?
+                    </h2>
+                    <p class="text-sm sm:text-base text-[#EDF4FF] leading-relaxed">
+                        Gabung bersama ribuan mahasiswa dan mitra UMKM lokal di MABU sekarang juga.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        <a href="{{ route('register') }}"
+                           class="inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-ink hover:bg-[#1B2740] text-white text-sm font-medium transition-all">
+                            <span>Buat Akun Gratis</span>
+                            <span class="w-7 h-7 rounded-full bg-white/15 inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                            </span>
+                        </a>
+                        <a href="{{ route('login') }}"
+                           class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-sm font-medium transition-all">
+                            Masuk
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
-    <!-- END: CTASection -->
 
 @endsection
+
+@push('scripts')
+<script>
+    // Subtle Clearday-inspired kinetic square grid on the hero sky
+    (function () {
+        const canvas = document.getElementById('cdHeroGrid');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let w = 0, h = 0, mx = -999, my = -999;
+
+        function resize() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = rect.width;
+            h = rect.height;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+            const step = 44;
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= w; x += step) {
+                const dx = Math.abs(x - mx);
+                const alpha = dx < 180 ? 0.08 + (1 - dx / 180) * 0.14 : 0.08;
+                ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(x + 0.5, 0);
+                ctx.lineTo(x + 0.5, h);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= h; y += step) {
+                const dy = Math.abs(y - my);
+                const alpha = dy < 180 ? 0.08 + (1 - dy / 180) * 0.14 : 0.08;
+                ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(0, y + 0.5);
+                ctx.lineTo(w, y + 0.5);
+                ctx.stroke();
+            }
+        }
+
+        window.addEventListener('resize', resize);
+        if (!reduced) {
+            const hero = document.getElementById('beranda');
+            hero?.addEventListener('pointermove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mx = e.clientX - rect.left;
+                my = e.clientY - rect.top;
+                draw();
+            });
+            hero?.addEventListener('pointerleave', () => {
+                mx = -999; my = -999; draw();
+            });
+        }
+        resize();
+    })();
+</script>
+@endpush

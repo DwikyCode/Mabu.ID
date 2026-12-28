@@ -10,25 +10,24 @@
     @endphp
 
     <div class="flex flex-col w-full min-w-0">
-        <div class="relative w-full py-6 sm:py-space-xl px-4 sm:px-margin flex items-center justify-center overflow-hidden">
-            <div
-                class="absolute -top-32 -left-20 w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-brand-100 opacity-60 blur-3xl pointer-events-none">
-            </div>
-            <div
-                class="absolute -bottom-24 -right-16 w-56 h-56 sm:w-80 sm:h-80 rounded-full bg-primary-fixed opacity-40 blur-3xl pointer-events-none">
-            </div>
-
-            <div class="relative w-full max-w-[460px] mx-auto min-w-0">
-
+        <div class="relative w-full py-10 sm:py-14 px-4 sm:px-margin flex items-center justify-center overflow-hidden">
+            <div class="relative w-full max-w-[470px] mx-auto min-w-0">
+                <div class="p-2 rounded-[28px] bg-[#EEF2F8]">
                 <!-- Kotak Utama -->
                 <div
-                    class="auth-card rounded-xl shadow-xl p-5 sm:p-space-xl md:p-space-2xl transition-all border border-border-light"
+                    class="auth-card rounded-[20px] p-6 sm:p-8 transition-all border border-[#0B1220]/[0.08]" style="box-shadow:none;"
                     data-has-sso="{{ $hasVerifiedCampus ? 'true' : 'false' }}"
                     data-sso-email="{{ $hasVerifiedCampus ? $verifiedCampus['email'] : '' }}"
                     data-sso-name="">
-                    <div class="text-center mb-space-lg">
-                        <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Daftar Akun MABU</h1>
-                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xxs">
+                    <div class="text-center mb-6 space-y-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2F8] text-xs font-medium text-on-surface">
+                            <span class="w-4 h-4 rounded-full bg-[#DCEBFD] text-[#1257E3] inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[12px]">person_add</span>
+                            </span>
+                            <span>Pendaftaran Akun</span>
+                        </span>
+                        <h1 class="font-headline-xl text-[28px] leading-tight text-on-surface tracking-tight">Daftar Akun <span class="text-[#1257E3]">MABU</span></h1>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">
                             Verifikasi mahasiswa dengan kode OTP ke email akun kampus, atau daftar sebagai Pemilik Usaha.
                         </p>
                     </div>
@@ -117,7 +116,7 @@
 
                                 <button type="submit"
                                         id="btn-send-campus-otp"
-                                        class="w-full py-3 px-space-lg rounded-full bg-brand-600 text-white font-label-md text-label-md hover:bg-brand-700 active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-2">
+                                        class="w-full py-3 px-space-lg rounded-full bg-[#0B1220] text-white font-label-md text-label-md hover:bg-[#1B2740] active:scale-[0.99] transition-all flex items-center justify-center gap-2">
                                     <span class="material-symbols-outlined text-[20px] shrink-0">send</span>
                                     <span>Kirim Kode OTP ke Email Kampus</span>
                                 </button>
@@ -357,7 +356,7 @@
                         </div>
 
                         <button
-                            class="w-full mt-2 py-3 px-space-lg rounded-full bg-brand-600 text-white font-label-md text-label-md hover:bg-brand-700 active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-space-xs"
+                            class="w-full mt-2 py-3 px-space-lg rounded-full bg-[#0B1220] text-white font-label-md text-label-md hover:bg-[#1B2740] active:scale-[0.99] transition-all flex items-center justify-center gap-space-xs"
                             id="submit-btn" type="submit">
                             <span>Daftar Sekarang</span>
                             <span class="material-symbols-outlined text-[18px] shrink-0">arrow_forward</span>
@@ -369,6 +368,7 @@
                         <a class="font-label-md text-label-md text-primary hover:underline transition-colors ml-1 font-semibold"
                             href="{{ route('login') }}">Masuk di sini</a>
                     </p>
+                </div>
                 </div>
             </div>
         </div>

@@ -1,42 +1,42 @@
 /* ==========================================================================
-   MABU Theme & Design Tokens (Light Mode)
+   MABU Clearday Design Tokens (Light Mode)
    ========================================================================== */
 
 :root {
     /* App / Landing Tokens */
-    --bg: #FFFFFF;
-    --bg-subtle: #F8FAFC;
+    --bg: #FCFCFE;
+    --bg-subtle: #EEF2F8;
     --surface: #FFFFFF;
-    --surface-hover: #F1F5F9;
-    --border: #E2E8F0;
-    --text: #0F172A;
-    --text-muted: #475569;
-    --text-faint: #94A3B8;
-    --accent: #2563EB;
-    --accent-hover: #1D4ED8;
+    --surface-hover: #EEF2F8;
+    --border: rgba(11, 18, 32, 0.08);
+    --text: #0B1220;
+    --text-muted: #5A6475;
+    --text-faint: #7A8599;
+    --accent: #1257E3;
+    --accent-hover: #0E46BD;
     --accent-contrast: #FFFFFF;
-    --accent-soft: #EFF6FF;
-    --accent-soft-border: #DBEAFE;
-    --shadow-card: 0 1px 3px rgba(15, 23, 42, .06), 0 4px 16px rgba(37, 99, 235, .04);
-    --nav-bg: rgba(255, 255, 255, 0.9);
+    --accent-soft: #DCEBFD;
+    --accent-soft-border: rgba(18, 87, 227, 0.18);
+    --shadow-card: none;
+    --nav-bg: rgba(252, 252, 254, 0.88);
     --card-bg: #FFFFFF;
 
     /* Auth & Design Tokens */
-    --bg-surface: #faf8ff;
-    --bg-surface-lowest: #ffffff;
-    --bg-surface-low: #f2f3ff;
-    --bg-surface-container: #eaedff;
-    --bg-surface-high: #e2e7ff;
-    --bg-surface-highest: #dae2fd;
-    --text-on-surface: #131b2e;
-    --text-on-surface-variant: #434655;
-    --color-primary: #2563eb;
-    --color-primary-fixed: #dbe1ff;
-    --color-border: #E2E8F0;
-    --color-text-faint: #94A3B8;
-    --color-brand-50: #EFF6FF;
-    --color-brand-100: #DBEAFE;
-    --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    --bg-surface: #FCFCFE;
+    --bg-surface-lowest: #FFFFFF;
+    --bg-surface-low: #EEF2F8;
+    --bg-surface-container: #E6ECF5;
+    --bg-surface-high: #DCEBFD;
+    --bg-surface-highest: #CBE0FA;
+    --text-on-surface: #0B1220;
+    --text-on-surface-variant: #5A6475;
+    --color-primary: #1257E3;
+    --color-primary-fixed: #DCEBFD;
+    --color-border: rgba(11, 18, 32, 0.08);
+    --color-text-faint: #7A8599;
+    --color-brand-50: #EEF5FF;
+    --color-brand-100: #DCEBFD;
+    --card-shadow: none;
 }
 
 /* ==========================================================================
@@ -53,7 +53,8 @@ body {
     background-color: var(--bg);
     color: var(--text);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 h1,
@@ -61,11 +62,8 @@ h2,
 h3,
 h4,
 .font-heading {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-}
-
-::-webkit-scrollbar {
-    display: none;
+    font-family: 'Figtree', sans-serif;
+    letter-spacing: -0.02em;
 }
 
 /* ==========================================================================
@@ -74,8 +72,8 @@ h4,
 
 .theme-card {
     background-color: var(--surface);
-    border-color: var(--border);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
 }
 
 .theme-nav {
@@ -84,8 +82,9 @@ h4,
 
 .auth-card {
     background-color: var(--bg-surface-lowest);
-    border-color: var(--color-border);
-    box-shadow: var(--card-shadow);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    box-shadow: 0 0 0 8px #EEF2F8;
 }
 
 .btn-outline-theme {
@@ -97,5 +96,3 @@ h4,
     background-color: var(--accent);
     color: var(--accent-contrast);
 }
-
-

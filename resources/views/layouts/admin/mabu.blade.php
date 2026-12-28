@@ -16,27 +16,31 @@
 @extends('layouts.mabu-shell')
 
 @section('sidebar-nav')
+    @php
+        $navActive = 'bg-ink text-white';
+        $navIdle = 'text-muted hover:bg-[#EEF2F8] hover:text-ink';
+    @endphp
     <a href="{{ route('admin.main') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('admin.main') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">dashboard</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('admin.main') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">dashboard</span>
         <span>Main Page Admin</span>
     </a>
 
     <a href="{{ route('admin.kelola-user') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('admin.kelola-user*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">group</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('admin.kelola-user*') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">group</span>
         <span>Kelola User</span>
     </a>
 
     <a href="{{ route('admin.kelola-perusahaan') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('admin.kelola-perusahaan*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">storefront</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('admin.kelola-perusahaan*') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">storefront</span>
         <span>Kelola Perusahaan</span>
     </a>
 
     <a href="{{ route('admin.profil') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('admin.profil*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('admin.profil*') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">admin_panel_settings</span>
         <span>Profil Admin</span>
     </a>
 @endsection

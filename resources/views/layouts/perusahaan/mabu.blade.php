@@ -8,7 +8,7 @@
     $profileUrl = Route::has('perusahaan.profil') ? route('perusahaan.profil') : '#';
     $profileActive = request()->routeIs('perusahaan.profil*') || request()->routeIs('perusahaan.informasi-perusahaan*');
     $profileLabel = 'Profil Usaha';
-    $profileName = $currentCompany?->name ?? 'Mitra UMKM';
+    $profileName = $currentCompany?->usaha?->nama_usaha ?: ($currentCompany?->name ?? 'Mitra UMKM');
     $profileSubtitle = $currentCompany?->email ?? 'Portal Partner';
     $navAriaLabel = 'Navigasi Perusahaan';
 @endphp
@@ -16,33 +16,37 @@
 @extends('layouts.mabu-shell')
 
 @section('sidebar-nav')
+    @php
+        $navActive = 'bg-ink text-white';
+        $navIdle = 'text-muted hover:bg-[#EEF2F8] hover:text-ink';
+    @endphp
     <a href="{{ Route::has('perusahaan.dashboard') ? route('perusahaan.dashboard') : '#' }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('perusahaan.dashboard') || request()->is('perusahaan/dashboard') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">grid_view</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('perusahaan.dashboard') || request()->is('perusahaan/dashboard') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">grid_view</span>
         <span>Beranda</span>
     </a>
 
     <a href="{{ Route::has('perusahaan.lowongan.index') ? route('perusahaan.lowongan.index') : '#' }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('perusahaan.lowongan.*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">work_outline</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('perusahaan.lowongan.*') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">work_outline</span>
         <span>Lowongan Saya</span>
     </a>
 
     <a href="{{ Route::has('perusahaan.pelamar.index') ? route('perusahaan.pelamar.index') : '#' }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('perusahaan.pelamar.*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">group</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('perusahaan.pelamar.*') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">group</span>
         <span>Pelamar Masuk</span>
     </a>
 
     <a href="{{ Route::has('perusahaan.kontrak.index') ? route('perusahaan.kontrak.index') : '#' }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('perusahaan.kontrak.*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">history_edu</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('perusahaan.kontrak.*') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">history_edu</span>
         <span>Dokumen &amp; Kontrak</span>
     </a>
 
     <a href="{{ Route::has('perusahaan.notifikasi') ? route('perusahaan.notifikasi') : '#' }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('perusahaan.notifikasi') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">mail</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('perusahaan.notifikasi') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">mail</span>
         <span>Kotak Masuk</span>
     </a>
 @endsection
@@ -57,8 +61,8 @@
 
 @section('topbar-actions')
     <a href="{{ Route::has('perusahaan.lowongan.create') ? route('perusahaan.lowongan.create') : '#' }}"
-       class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white font-heading text-xs font-semibold transition-colors shadow-xs">
-        <span class="material-symbols-outlined text-[18px]">add</span>
+       class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink hover:bg-[#1B2740] text-white font-heading text-xs font-medium transition-colors">
+        <span class="material-symbols-outlined text-[17px]">add</span>
         <span>Buat Lowongan</span>
     </a>
 

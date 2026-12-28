@@ -16,48 +16,52 @@
 @extends('layouts.mabu-shell')
 
 @section('sidebar-nav')
+    @php
+        $navActive = 'bg-ink text-white';
+        $navIdle = 'text-muted hover:bg-[#EEF2F8] hover:text-ink';
+    @endphp
     <a href="{{ route('mabu.dashboard') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('mabu.dashboard') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">grid_view</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('mabu.dashboard') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">grid_view</span>
         <span>Dashboard</span>
     </a>
 
     <a href="{{ route('mabu.lowongan') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('mabu.lowongan*') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">search</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('mabu.lowongan*') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">search</span>
         <span>Cari Kerja</span>
     </a>
 
     <a href="{{ route('mabu.rekomendasi') }}"
-       class="flex items-center justify-between px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('mabu.rekomendasi') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
+       class="flex items-center justify-between px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('mabu.rekomendasi') ? $navActive : $navIdle }}">
         <div class="flex items-center gap-3">
-            <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+            <span class="material-symbols-outlined text-[19px]">auto_awesome</span>
             <span>Rekomendasi</span>
         </div>
-        <span class="px-2 py-0.5 rounded-full font-heading text-[10px] font-bold bg-tertiary-container text-white shadow-2xs">NEW</span>
+        <span class="px-2 py-0.5 rounded-full font-sans text-[10px] font-semibold {{ request()->routeIs('mabu.rekomendasi') ? 'bg-white/20 text-white' : 'bg-[#DFF5E4] text-[#176B39]' }}">NEW</span>
     </a>
 
     <a href="{{ route('mabu.jadwal') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('mabu.jadwal') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('mabu.jadwal') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">calendar_today</span>
         <span>Manajemen Jadwal</span>
     </a>
 
     <a href="{{ route('mabu.lamaran') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('mabu.lamaran') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">work</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('mabu.lamaran') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">work</span>
         <span>Status Lamaran</span>
     </a>
 
     <a href="{{ route('mabu.cv') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('mabu.cv') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">description</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('mabu.cv') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">description</span>
         <span>Generate CV</span>
     </a>
 
     <a href="{{ route('mabu.dokumen') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl font-heading text-sm font-semibold transition-all {{ request()->routeIs('mabu.dokumen') ? 'bg-surface-container-high text-primary shadow-2xs' : 'text-slate-600 hover:bg-surface-container-high hover:text-ink' }}">
-        <span class="material-symbols-outlined text-[20px]">folder_managed</span>
+       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full font-heading text-sm font-medium transition-colors {{ request()->routeIs('mabu.dokumen') ? $navActive : $navIdle }}">
+        <span class="material-symbols-outlined text-[19px]">folder_managed</span>
         <span>Dokumen Saya</span>
     </a>
 @endsection

@@ -37,48 +37,45 @@
         </div>
     @endif
 
-    <!-- BARIS 1: HERO SAMBUTAN & PROGRESS PROFIL -->
-    <section class="custom-gradient-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-blue-700/20 relative overflow-hidden">
-        <div class="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-        <div class="absolute right-12 top-6 opacity-15 hidden lg:block pointer-events-none">
-            <i data-lucide="sparkles" class="w-32 h-32"></i>
-        </div>
+    <!-- BARIS 1: HERO SAMBUTAN & PROGRESS PROFIL (Clearday Cobalt Sky) -->
+    <section class="cd-sky-panel rounded-[28px] p-6 sm:p-8 text-white relative overflow-hidden">
+        <div class="cd-sky-grid absolute inset-0 opacity-60 pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-3 max-w-2xl">
                 <div>
-                    <h2 class="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight flex items-center gap-2">
-                        Halo, {{ $firstName }}! <span class="animate-bounce">👋</span>
+                    <h2 class="font-heading font-semibold text-2xl sm:text-3xl tracking-tight flex items-center gap-2">
+                        Halo, {{ $firstName }}!
                     </h2>
-                    <p class="text-blue-100 text-xs sm:text-sm font-medium">{{ $eduSummary }}</p>
+                    <p class="text-[#EDF4FF]/90 text-xs sm:text-sm font-medium mt-1">{{ $eduSummary }}</p>
                 </div>
 
-                <p class="text-blue-50 text-sm leading-relaxed">
-                    Profilmu sudah <span class="font-bold text-white">{{ $completeness }}% lengkap</span>. Lengkapi profil dan jadwalmu agar sistem MABU dapat merekomendasikan lowongan part-time di sekitarmu tanpa bentrok waktu!
+                <p class="text-[#EDF4FF] text-sm leading-relaxed">
+                    Profilmu sudah <span class="font-semibold text-white cd-num">{{ $completeness }}% lengkap</span>. Lengkapi profil dan jadwalmu agar sistem MABU dapat merekomendasikan lowongan part-time di sekitarmu tanpa bentrok waktu.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span class="text-xs text-blue-100 font-medium mr-1">Keahlian / Minat:</span>
+                    <span class="text-xs text-[#EDF4FF]/90 font-medium mr-1">Keahlian / Minat:</span>
                     @forelse ($skills as $skill)
-                        <span class="bg-white/15 backdrop-blur-xs border border-white/20 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">{{ $skill }}</span>
+                        <span class="bg-white/15 border border-white/25 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">{{ $skill }}</span>
                     @empty
-                        <span class="text-xs text-blue-100/80 italic">Belum ada minat dipilih</span>
+                        <span class="text-xs text-[#EDF4FF]/80 italic">Belum ada minat dipilih</span>
                     @endforelse
-                    <a href="{{ route('mabu.profil') }}" class="text-xs text-white/90 underline font-semibold hover:text-white ml-2 flex items-center gap-1">
+                    <a href="{{ route('mabu.profil') }}" class="text-xs text-white underline font-semibold hover:opacity-85 ml-2 flex items-center gap-1">
                         + Kelola
                     </a>
                 </div>
             </div>
 
-            <!-- Profil Completion Widget -->
-            <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-5 lg:w-80 shrink-0 space-y-4">
+            <!-- Profil Completion Widget (Clearday Glass Card) -->
+            <div class="cd-glass rounded-[22px] p-5 lg:w-80 shrink-0 space-y-4">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-blue-100 uppercase tracking-wider">Kelengkapan Profil</span>
-                    <span class="font-heading font-extrabold text-xl text-white">{{ $completeness }}%</span>
+                    <span class="text-xs font-medium text-[#EDF4FF] uppercase tracking-wider">Kelengkapan Profil</span>
+                    <span class="font-heading font-semibold text-xl text-white cd-num">{{ $completeness }}%</span>
                 </div>
 
-                <div class="w-full bg-black/20 rounded-full h-2.5 overflow-hidden">
-                    <div class="bg-white h-2.5 rounded-full transition-all duration-700 ease-out" style="width: {{ $completeness }}%"></div>
+                <div class="w-full bg-black/20 rounded-full h-2 overflow-hidden">
+                    <div class="bg-white h-2 rounded-full transition-all duration-700 ease-out" style="width: {{ $completeness }}%"></div>
                 </div>
 
                 <div class="space-y-2 text-xs">
@@ -112,7 +109,7 @@
                     </a>
                 </div>
 
-                <a href="{{ route('mabu.profil') }}" class="w-full bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all transform active:scale-95">
+                <a href="{{ route('mabu.profil') }}" class="w-full bg-ink hover:bg-[#1B2740] text-white font-medium text-xs sm:text-sm py-2.5 px-4 rounded-full flex items-center justify-center gap-2 transition-colors">
                     <i data-lucide="edit-3" class="w-4 h-4"></i>
                     <span>Lengkapi Profil Sekarang</span>
                 </a>
@@ -172,16 +169,15 @@
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border-2 border-primary shadow-sm relative overflow-hidden flex flex-col justify-between w-full">
-            <div class="absolute top-0 right-0 w-2 h-full bg-primary"></div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 relative overflow-hidden flex flex-col justify-between w-full">
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-blue-700 uppercase tracking-wide flex items-center gap-1.5">
+                    <span class="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
                         <i data-lucide="alarm-clock" class="w-4 h-4"></i>
                         <span>Jadwal Terdekat</span>
                     </span>
                     @if ($nextSchedule)
-                        <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                        <span class="bg-[#DCEBFD] text-[#1257E3] text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase">
                             {{ $nextSchedule->day === $todayName ? 'HARI INI' : $nextSchedule->day }}
                         </span>
                     @endif
@@ -276,7 +272,7 @@
                                         </button>
                                         <form method="POST" action="{{ route('mabu.lowongan.lamar', $job) }}" onsubmit="return confirm('Kirim lamaran untuk posisi {{ addslashes($job->title) }}?')">
                                             @csrf
-                                            <button type="submit" class="px-4 py-1.5 bg-primary hover:bg-blue-700 text-white font-semibold rounded-xl text-xs shadow-xs transition-transform active:scale-95 flex items-center gap-1">
+                                            <button type="submit" class="px-4 py-1.5 bg-ink hover:bg-[#1B2740] text-white font-medium rounded-full text-xs transition-colors flex items-center gap-1.5">
                                                 <span>Lamar Cepat</span>
                                                 <i data-lucide="send" class="w-3 h-3"></i>
                                             </button>

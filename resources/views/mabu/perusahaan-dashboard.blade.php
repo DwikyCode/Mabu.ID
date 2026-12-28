@@ -1,11 +1,12 @@
 @extends('layouts.perusahaan.mabu')
 
-@section('title', 'Beranda Mitra — ' . auth()->user()->name . ' | MABU')
+@section('title', 'Beranda Mitra — ' . (auth()->user()->usaha?->nama_usaha ?: auth()->user()->name) . ' | MABU')
 
 @section('content')
 @php
     $companyUser = auth()->user();
-    $companyInitials = collect(preg_split('/\s+/', trim($companyUser->name), -1, PREG_SPLIT_NO_EMPTY))
+    $companyName = $companyUser->usaha?->nama_usaha ?: $companyUser->name;
+    $companyInitials = collect(preg_split('/\s+/', trim($companyName), -1, PREG_SPLIT_NO_EMPTY))
         ->take(2)
         ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
         ->implode('') ?: 'PR';
@@ -41,39 +42,36 @@
          TOP GREETING & BUSINESS OPERATIONAL SUMMARY
     ====================================================================== --}}
     <section class="mb-space-lg sm:mb-space-xl">
-        <div class="p-4 sm:p-space-xl rounded-xl bg-surface-container-lowest shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md sm:gap-space-lg">
-            <div class="flex flex-col gap-space-xs max-w-2xl min-w-0">
+        <div class="cd-sky-panel relative overflow-hidden p-5 sm:p-8 rounded-[28px] text-white flex flex-col lg:flex-row lg:items-center justify-between gap-space-md sm:gap-space-lg">
+            <div class="cd-sky-grid absolute inset-0 opacity-60 pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col gap-space-xs max-w-2xl min-w-0">
                 <div class="flex flex-wrap items-center gap-x-space-xs gap-y-1.5">
-                    <span class="px-space-xs py-0.5 rounded-full bg-brand-50 text-brand-700 font-label-sm text-label-sm flex items-center gap-1 font-semibold">
-                        <span class="material-symbols-outlined text-[15px] text-success" style="font-variation-settings:'FILL' 1;">verified</span>
+                    <span class="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white font-label-sm text-label-sm flex items-center gap-1 font-medium">
+                        <span class="material-symbols-outlined text-[15px]" style="font-variation-settings:'FILL' 1;">verified</span>
                         Akun Mitra Usaha
                     </span>
-                    <span class="hidden sm:inline font-body-xs text-body-xs text-text-faint-light">•</span>
-                    <span class="font-body-xs text-body-xs text-on-surface-variant flex flex-wrap items-center gap-1 min-w-0">
-                        <span class="w-6 h-6 rounded-md overflow-hidden bg-surface-container-lowest border border-brand-100/60 flex items-center justify-center p-0.5 flex-shrink-0 shadow-sm">
-                            <span class="font-bold text-[10px] text-brand-700">{{ $companyInitials }}</span>
-                        </span>
-                        <span class="font-semibold text-on-surface">{{ $companyUser->name }}</span>
-                        <span class="text-text-faint-light hidden sm:inline">—</span>
-                        <span class="text-on-surface-variant break-all sm:break-normal">{{ $companyUser->email }}</span>
+                    <span class="hidden sm:inline font-body-xs text-body-xs text-white/60">•</span>
+                    <span class="font-body-xs text-body-xs text-[#EDF4FF] flex flex-wrap items-center gap-1 min-w-0">
+                        <span class="font-semibold text-white">{{ $companyName }}</span>
+                        <span class="text-white/60 hidden sm:inline">—</span>
+                        <span class="break-all sm:break-normal">{{ $companyUser->email }}</span>
                     </span>
                 </div>
 
-                <h1 class="font-headline-xl text-2xl font-bold sm:text-headline-xl text-on-surface tracking-tight">
-                    Selamat datang, {{ $companyUser->name }}! 👋
+                <h1 class="font-headline-xl text-2xl font-semibold sm:text-headline-xl text-white tracking-tight mt-1">
+                    Selamat datang, {{ $companyName }}
                 </h1>
-                <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant leading-relaxed">
+                <p class="font-body-md text-sm sm:text-body-md text-[#EDF4FF] leading-relaxed">
                     Kelola lowongan pekerjaan Anda, tinjau pelamar yang masuk, dan perbarui status seleksi secara langsung.
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-space-sm flex-shrink-0 w-full sm:w-auto">
-                <button type="button"
-                    onclick="document.getElementById('modal-buat-lowongan').classList.remove('hidden')"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-lg py-2.5 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-brand-700 shadow-sm transition-colors">
+            <div class="relative z-10 flex flex-wrap items-center gap-space-sm flex-shrink-0 w-full sm:w-auto">
+                <a href="{{ route('perusahaan.lowongan.create') }}"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-ink hover:bg-[#1B2740] text-white font-label-md text-label-md transition-colors">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Buat Lowongan Baru</span>
-                </button>
+                </a>
             </div>
         </div>
     </section>
@@ -299,7 +297,7 @@
                                             </span>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-space-xs font-body-xs text-body-xs text-on-surface-variant">
-                                            <span class="font-semibold text-brand-700">{{ $job->company_label }}</span>
+                                            <span class="font-semibold text-brand-700">{{ $companyName }}</span>
                                             @if ($job->location)
                                                 <span>•</span>
                                                 <span class="flex items-center gap-0.5">

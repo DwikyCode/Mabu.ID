@@ -1,6 +1,6 @@
 @extends('layouts.perusahaan.mabu')
 
-@section('title', 'Lowongan Saya - ' . auth()->user()->name)
+@section('title', 'Lowongan Saya - ' . (auth()->user()->usaha?->nama_usaha ?: auth()->user()->name))
 
 @push('styles')
 <style>
@@ -16,7 +16,8 @@
 @section('content')
 @php
     $companyUser = auth()->user();
-    $companyInitials = collect(preg_split('/\s+/', trim($companyUser->name), -1, PREG_SPLIT_NO_EMPTY))
+    $companyName = $companyUser->usaha?->nama_usaha ?: $companyUser->name;
+    $companyInitials = collect(preg_split('/\s+/', trim($companyName), -1, PREG_SPLIT_NO_EMPTY))
         ->take(2)
         ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
         ->implode('') ?: 'PR';
@@ -53,7 +54,7 @@
             <div class="flex items-center gap-space-xs">
                 <span class="px-space-xs py-0.5 rounded-full bg-brand-50 text-brand-700 font-label-sm text-label-sm inline-flex items-center gap-1 font-semibold">
                     <span class="material-symbols-outlined text-[15px] text-success" style="font-variation-settings: 'FILL' 1;">verified</span>
-                    {{ $companyUser->name }}
+                    {{ $companyName }}
                 </span>
                 <span class="font-body-xs text-body-xs text-on-surface-variant">•</span>
                 <span class="font-body-xs text-body-xs text-on-surface-variant">{{ $companyUser->email }}</span>
@@ -134,7 +135,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
                     <div class="flex items-start gap-space-md min-w-0">
                         <div class="w-14 h-14 rounded-xl bg-surface-container-lowest border border-brand-100 flex items-center justify-center p-1.5 flex-shrink-0 shadow-sm">
-                            <span class="font-bold text-sm text-brand-700">{{ $job->initials ?: $companyInitials }}</span>
+                            <span class="font-bold text-sm text-brand-700">{{ $companyInitials }}</span>
                         </div>
                         <div class="flex flex-col min-w-0 gap-1">
                             <div class="flex flex-wrap items-center gap-space-xs">
@@ -145,7 +146,7 @@
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-space-xs font-body-xs text-body-xs text-on-surface-variant">
-                                <span class="font-semibold text-brand-700">{{ $job->company_label }}</span>
+                                <span class="font-semibold text-brand-700">{{ $companyName }}</span>
                                 @if ($job->location)
                                     <span>•</span>
                                     <span class="inline-flex items-center gap-0.5">

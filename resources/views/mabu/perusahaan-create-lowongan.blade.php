@@ -25,6 +25,7 @@
 
     <form id="create-job-form" method="POST" action="{{ route('perusahaan.lowongan.store') }}" class="flex flex-col gap-space-lg">
         @csrf
+        <input type="hidden" name="company_name" value="{{ auth()->user()->usaha?->nama_usaha ?: auth()->user()->name }}">
 
         <section class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm border border-brand-100/60 flex flex-col gap-space-md">
             <div class="flex items-center gap-space-xs">

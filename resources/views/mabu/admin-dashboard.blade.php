@@ -24,22 +24,23 @@
     <!-- ==========================================
          1. HEADER SAPAAN
     =========================================== -->
-    <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
-        <div class="space-y-1">
-
-            <h1 class="font-headline-xl text-xl font-bold leading-tight sm:text-headline-xl text-on-surface">
-                Selamat datang, {{ $namaAdmin }}&nbsp;👋
-            </h1>
-
-            <p class="font-body-md text-sm sm:text-body-md text-text-muted-light">
-                Pantau aktivitas platform MABU, kelola pengguna, perusahaan mitra, dan lowongan aktif.
-            </p>
-
+    <section class="cd-sky-panel relative overflow-hidden rounded-[28px] p-5 sm:p-8 text-white">
+        <div class="cd-sky-grid absolute inset-0 opacity-60 pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-medium text-white">
+                    <span class="material-symbols-outlined text-[14px]">admin_panel_settings</span>
+                    <span>Admin Portal MABU</span>
+                </span>
+                <h1 class="font-headline-xl text-xl font-semibold leading-tight sm:text-headline-xl text-white">
+                    Selamat datang, {{ $namaAdmin }}
+                </h1>
+                <p class="font-body-md text-sm sm:text-body-md text-[#EDF4FF]">
+                    Pantau aktivitas platform MABU, kelola pengguna, perusahaan mitra, dan lowongan aktif.
+                </p>
+            </div>
+            <div class="hidden sm:block shrink-0"></div>
         </div>
-
-        <div class="hidden sm:block shrink-0"></div>
-
     </section>
 
 
