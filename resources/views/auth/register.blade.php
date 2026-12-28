@@ -3,7 +3,7 @@
 
 @section('content')
     @php
-        $selectedRole = old('role', 'jobseeker');
+        $selectedRole = old('role', in_array(request()->query('role'), ['jobseeker', 'employer'], true) ? request()->query('role') : 'jobseeker');
         $hasVerifiedCampus = ! empty($verifiedCampus) && is_array($verifiedCampus);
         $hasPendingOtp = ! $hasVerifiedCampus && ! empty($pendingOtp) && is_array($pendingOtp);
         $showFormInitially = $selectedRole === 'employer' || $hasVerifiedCampus;
