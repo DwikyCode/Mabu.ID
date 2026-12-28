@@ -20,16 +20,6 @@
 
     $interests = $profile?->interests ?? [];
 
-    $links = collect([
-        ['icon' => null, 'label' => 'LinkedIn', 'url' => $profile?->linkedin_url],
-        ['icon' => 'photo_camera', 'label' => 'Instagram', 'url' => $profile?->instagram_url],
-        ['icon' => 'code', 'label' => 'Portofolio', 'url' => $profile?->portfolio_url],
-    ])
-        ->concat(collect($profile?->custom_urls ?? [])->map(
-            fn($url) => ['icon' => 'language', 'label' => 'Tautan Lain', 'url' => $url]
-        ))
-        ->filter(fn($link) => filled($link['url']));
-
     // Persentase kelengkapan dihitung dari data asli
     $fields = [
         $user->name,
@@ -38,9 +28,6 @@
         $dataDiri?->campus,
         $dataDiri?->photo_path,
         $interests,
-        $profile?->linkedin_url,
-        $profile?->instagram_url,
-        $profile?->portfolio_url,
     ];
     $completion = (int) round(collect($fields)->filter(fn($v) => filled($v))->count() / count($fields) * 100);
 @endphp
@@ -201,43 +188,6 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col gap-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="font-heading text-base text-ink font-bold">Akun Media Sosial &amp; Tautan</h2>
-                        <p class="text-xs text-muted mt-0.5">Portofolio dan akun profesionalmu.</p>
-                    </div>
-                    <span class="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center text-primary">
-                        <span class="material-symbols-outlined text-[18px]">link</span>
-                    </span>
-                </div>
-
-                <div class="flex flex-col gap-2.5">
-                    @forelse ($links as $link)
-                        <div
-                            class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-xs">
-                            <span
-                                class="shrink-0 w-6 h-6 rounded-md bg-primary-light flex items-center justify-center text-primary"
-                                title="{{ $link['label'] }}">
-                                @if ($link['icon'])
-                                    <span class="material-symbols-outlined text-[15px]">{{ $link['icon'] }}</span>
-                                @else
-                                    <span class="text-[11px] font-bold">in</span>
-                                @endif
-                            </span>
-                            {{-- Hanya http/https yang bisa diklik, supaya aman dari URL "javascript:" --}}
-                            @if (\Illuminate\Support\Str::startsWith($link['url'], ['http://', 'https://']))
-                                <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer"
-                                    class="min-w-0 truncate text-ink hover:text-primary">{{ $link['url'] }}</a>
-                            @else
-                                <span class="min-w-0 truncate text-ink">{{ $link['url'] }}</span>
-                            @endif
-                        </div>
-                    @empty
-                        <span class="text-xs text-muted italic">Belum ada tautan.</span>
-                    @endforelse
-                </div>
-            </div>
         </div>
 
         <!-- ACTION BAR BAWAH -->
