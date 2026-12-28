@@ -43,7 +43,7 @@
     ];
     $barisPendidikan = [
         ['icon' => 'badge', 'label' => 'Status', 'value' => $labelStatus[$dataDiri['education_level']] ?? null],
-        ['icon' => 'account_balance', 'label' => 'Kampus / Sekolah', 'value' => $dataDiri['campus']],
+        ['icon' => 'account_balance', 'label' => 'Universitas', 'value' => $dataDiri['campus']],
         ['icon' => 'school', 'label' => 'Jurusan', 'value' => $dataDiri['major']],
         ['icon' => 'format_list_numbered', 'label' => 'Semester / Kelas', 'value' => $dataDiri['semester']],
     ];
@@ -122,9 +122,9 @@
 
         <x-mabu.card title="Pendidikan" description="Dipakai untuk mencocokkan lowongan dengan jadwalmu" icon="school">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <x-mabu.input label="Status" name="education_level" type="select" :value="old('education_level', $dataDiri['education_level'])"
-                    :options="['mahasiswa' => 'Mahasiswa', 'pelajar' => 'Pelajar SMA/SMK', 'umum' => 'Umum']" required />
-                <x-mabu.input label="Kampus / Sekolah" name="campus" :value="old('campus', $dataDiri['campus'])"
+                {{-- Status selalu Mahasiswa: dikirim tersembunyi karena backend tetap mewajibkan education_level --}}
+                <input type="hidden" name="education_level" value="mahasiswa">
+                <x-mabu.input label="Universitas" name="campus" :value="old('campus', $dataDiri['campus'])"
                     placeholder="Contoh: Institut Teknologi Sepuluh Nopember" maxlength="150" required />
                 <x-mabu.input label="Jurusan" name="major" :value="old('major', $dataDiri['major'])"
                     placeholder="Contoh: Teknik Informatika" maxlength="100" />
