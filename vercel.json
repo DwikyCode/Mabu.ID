@@ -4,7 +4,7 @@
     "outputDirectory": "public",
     "functions": {
         "api/index.php": {
-            "runtime": "vercel-php@0.7.3"
+            "runtime": "vercel-php@0.8.0"
         }
     },
     "routes": [
@@ -25,8 +25,11 @@
         "APP_PACKAGES_CACHE": "/tmp/packages.php",
         "APP_ROUTES_CACHE": "/tmp/routes.php",
         "APP_SERVICES_CACHE": "/tmp/services.php",
-        "VIEW_COMPILED_PATH": "/tmp",
+        "VIEW_COMPILED_PATH": "/tmp/views",
+        "CACHE_STORE": "array",
         "CACHE_DRIVER": "array",
+        "CACHE_FILE_PATH": "/tmp/cache/data",
+        "CACHE_FILE_LOCK_PATH": "/tmp/cache/locks",
         "LOG_CHANNEL": "stderr",
         "SESSION_DRIVER": "cookie"
     }
