@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\CampusEmailDomain;
+use App\Services\CampusOtpService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,12 +17,20 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
+    public function __construct(
+        private readonly CampusOtpService $campusOtp,
+    ) {}
+
     /**
      * Display the registration view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'verifiedCampus' => $this->campusOtp->getVerifiedCampus($request),
+            'pendingOtp'     => $this->campusOtp->getPendingEmail($request),
+            'allowedDomains' => $this->campusOtp->allowedDomains(),
+        ]);
     }
 
     /**
@@ -30,9 +40,24 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $roleInput = $request->input('role', User::ROLE_JOBSEEKER);
+        $verifiedCampus = $this->campusOtp->getVerifiedCampus($request);
+
+        // Jika pendaftar mahasiswa sudah verifikasi OTP email kampus, kunci email sesuai hasil verifikasi OTP
+        if ($roleInput === User::ROLE_JOBSEEKER && $verifiedCampus !== null) {
+            $request->merge([
+                'email' => $verifiedCampus['email'],
+            ]);
+        }
+
+        $emailRules = ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class];
+        if ($roleInput === User::ROLE_JOBSEEKER) {
+            $emailRules[] = new CampusEmailDomain();
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => $emailRules,
             'phone' => [
                 'required',
                 'string',
@@ -58,13 +83,50 @@ class RegisteredUserController extends Controller
             ? User::ROLE_EMPLOYER
             : User::ROLE_JOBSEEKER;
 
-        $user = User::create([
+        $userAttributes = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'role' => $role,
             'password' => Hash::make($validated['password']),
-        ]);
+        ];
+
+        // Pendaftaran mahasiswa (jobseeker) wajib terverifikasi lewat OTP email akun kampus resmi
+        if ($role === User::ROLE_JOBSEEKER) {
+            if ($verifiedCampus === null) {
+                throw ValidationException::withMessages([
+                    'campus_email' => 'Pendaftaran mahasiswa wajib diverifikasi menggunakan kode OTP yang dikirim ke email akun kampus resmi terlebih dahulu.',
+                ]);
+            }
+
+            if (! $this->campusOtp->isAllowedCampusEmail($validated['email']) || $validated['email'] !== $verifiedCampus['email']) {
+                throw ValidationException::withMessages([
+                    'email' => 'Email pendaftaran harus sesuai dengan email akun kampus resmi yang telah diverifikasi melalui OTP.',
+                ]);
+            }
+
+            $userAttributes = array_merge($userAttributes, [
+                'campus_sso_provider' => 'campus_email_otp',
+                'campus_sso_id'       => 'otp:' . hash('sha256', $validated['email']),
+                'campus_name'         => $verifiedCampus['campus'] ?? $this->campusOtp->detectCampusFromEmail($validated['email']),
+                'campus_verified_at'  => now(),
+                'email_verified_at'   => now(),
+            ]);
+        }
+
+        $user = User::create($userAttributes);
+
+        if ($role === User::ROLE_JOBSEEKER && $verifiedCampus !== null) {
+            $user->dataDiri()->updateOrCreate(
+                ['user_id' => $user->id],
+                array_filter([
+                    'education_level' => 'mahasiswa',
+                    'campus'          => $verifiedCampus['campus'] ?? null,
+                ], fn ($v) => filled($v))
+            );
+
+            $this->campusOtp->clearVerificationSession($request);
+        }
 
         if (Auth::check()) {
             Auth::guard('web')->logout();
@@ -83,6 +145,8 @@ class RegisteredUserController extends Controller
             : route('mabu.profil', absolute: false);
 
         return redirect($redirectTo)
-            ->with('success', 'Pendaftaran akun berhasil! Selamat datang di MABU.');
+            ->with('success', $user->isJobseeker()
+                ? 'Pendaftaran akun mahasiswa terverifikasi OTP email kampus berhasil! Selamat datang di MABU.'
+                : 'Pendaftaran akun berhasil! Selamat datang di MABU.');
     }
 }
