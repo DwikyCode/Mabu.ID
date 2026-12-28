@@ -10,6 +10,7 @@ use App\Models\Usaha;
 use App\Models\WorkContract;
 use App\Notifications\WorkContractIssuedNotification;
 use App\Services\CvPdfService;
+use App\Services\DocumentArchiveService;
 use App\Services\WilayahIdService;
 use App\Services\WorkScheduleSyncService;
 use Illuminate\Http\JsonResponse;
@@ -524,5 +525,29 @@ class PerusahaanController extends Controller
             'regency_code'  => $regencyCode,
             'regency_name'  => $regencyName,
         ];
+    }
+
+    public function apiIncomingDocuments(Request $request, DocumentArchiveService $archiveService): JsonResponse
+    {
+        $documents = $archiveService->incomingForEmployer($request->user());
+
+        return response()->json([
+            'total' => $documents->count(),
+            'data'  => $documents->map(fn ($doc) => [
+                'id'             => $doc->id,
+                'title'          => $doc->title,
+                'category'       => $doc->category,
+                'category_label' => $doc->categoryLabel(),
+                'content'        => $doc->content,
+                'document_date'  => $doc->document_date?->toDateString(),
+                'sent_at'        => $doc->sent_at?->toIso8601String(),
+                'expires_at'     => $doc->expiresAt()->toIso8601String(),
+                'sender'         => [
+                    'id'    => $doc->user?->id,
+                    'name'  => $doc->user?->name,
+                    'email' => $doc->user?->email,
+                ],
+            ])->values(),
+        ]);
     }
 }

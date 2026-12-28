@@ -127,6 +127,11 @@ class User extends Authenticatable
         return $this->hasMany(UserDocument::class);
     }
 
+    public function receivedDocuments(): HasMany
+    {
+        return $this->hasMany(UserDocument::class, 'recipient_employer_id');
+    }
+
     public function usaha(): HasOne
     {
         return $this->hasOne(Usaha::class);
