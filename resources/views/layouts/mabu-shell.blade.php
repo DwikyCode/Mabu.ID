@@ -11,7 +11,6 @@
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script>
         tailwind.config = {
-            darkMode: "class",
             theme: {
                 extend: {
                     colors: {
@@ -41,7 +40,6 @@
                         "text-faint-light": "#94A3B8",
                         "border-light": "#E2E8F0",
                         "bg-subtle-light": "#F8FAFC",
-                        "bg-dark": "#060B16",
                         "brand-50": "#EFF6FF",
                         "brand-100": "#DBEAFE",
                         "brand-400": "#60A5FA",

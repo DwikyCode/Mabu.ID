@@ -1,9 +1,8 @@
 /* ==========================================================================
-   MABU Theme & Design Tokens (Light & Dark Mode)
+   MABU Theme & Design Tokens (Light Mode)
    ========================================================================== */
 
-:root,
-[data-theme="light"] {
+:root {
     /* App / Landing Tokens */
     --bg: #FFFFFF;
     --bg-subtle: #F8FAFC;
@@ -38,44 +37,6 @@
     --color-brand-50: #EFF6FF;
     --color-brand-100: #DBEAFE;
     --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-}
-
-[data-theme="dark"],
-.dark {
-    /* App / Landing Tokens */
-    --bg: #060B16;
-    --bg-subtle: #0A1220;
-    --surface: #0E1626;
-    --surface-hover: #131D31;
-    --border: #1E2A40;
-    --text: #F1F5F9;
-    --text-muted: #9FB0C8;
-    --text-faint: #6B7C96;
-    --accent: #60A5FA;
-    --accent-hover: #3B82F6;
-    --accent-contrast: #06142E;
-    --accent-soft: rgba(59, 130, 246, .12);
-    --accent-soft-border: rgba(96, 165, 250, .24);
-    --shadow-card: 0 0 0 1px rgba(96, 165, 250, .1), 0 8px 24px rgba(0, 0, 0, .45);
-    --nav-bg: rgba(6, 11, 22, 0.88);
-    --card-bg: #0E1626;
-
-    /* Auth & Design Tokens */
-    --bg-surface: #060B16;
-    --bg-surface-lowest: #0E1626;
-    --bg-surface-low: #0A1220;
-    --bg-surface-container: #131D31;
-    --bg-surface-high: #1E2A40;
-    --bg-surface-highest: #283044;
-    --text-on-surface: #F1F5F9;
-    --text-on-surface-variant: #9FB0C8;
-    --color-primary: #60A5FA;
-    --color-primary-fixed: rgba(96, 165, 250, 0.2);
-    --color-border: #1E2A40;
-    --color-text-faint: #6B7C96;
-    --color-brand-50: rgba(59, 130, 246, 0.15);
-    --color-brand-100: rgba(59, 130, 246, 0.2);
-    --card-shadow: 0 0 0 1px rgba(96, 165, 250, 0.12), 0 12px 30px rgba(0, 0, 0, 0.6);
 }
 
 /* ==========================================================================

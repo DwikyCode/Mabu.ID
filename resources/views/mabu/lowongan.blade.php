@@ -32,10 +32,7 @@
             filled(request('desa')) ||
             (filled(request('lat')) && filled(request('lng')));
 
-        $hasWageFilter = filled(request('wage_max')) && (int) request('wage_max') > 0;
-
-        $wageSliderMax = 500000;
-        $wageSliderVal = $hasWageFilter ? min($wageSliderMax, (int) request('wage_max')) : 0;
+        $hasWageFilter = request('wage_range', 'semua') !== 'semua';
 
         $activeFilterCount =
             count((array) request('bidang', [])) +
@@ -48,56 +45,6 @@
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-
-    @push('styles')
-        <style>
-            .wage-range-input {
-                -webkit-appearance: none;
-                appearance: none;
-                background: transparent;
-                cursor: pointer;
-            }
-
-            .wage-range-input::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                appearance: none;
-                width: 18px;
-                height: 18px;
-                border-radius: 9999px;
-                background: #ffffff;
-                border: 2.5px solid #2563eb;
-                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
-                cursor: pointer;
-                transition: transform 0.15s ease, border-color 0.15s ease;
-            }
-
-            .wage-range-input::-webkit-slider-thumb:hover {
-                transform: scale(1.1);
-                border-color: #004ac6;
-            }
-
-            .wage-range-input:focus-visible::-webkit-slider-thumb {
-                outline: 2px solid #004ac6;
-                outline-offset: 2px;
-            }
-
-            .wage-range-input::-moz-range-thumb {
-                width: 18px;
-                height: 18px;
-                border-radius: 9999px;
-                background: #ffffff;
-                border: 2.5px solid #2563eb;
-                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
-                cursor: pointer;
-                transition: transform 0.15s ease, border-color 0.15s ease;
-            }
-
-            .wage-range-input::-moz-range-thumb:hover {
-                transform: scale(1.1);
-                border-color: #004ac6;
-            }
-        </style>
-    @endpush
 
     <div class="space-y-5 sm:space-y-6">
         <!-- Breadcrumb -->
@@ -278,7 +225,7 @@
                         <span class="material-symbols-outlined text-[36px] text-slate-400">work_off</span>
                         <p class="text-sm font-bold text-ink">Belum Ada Lowongan</p>
                         <p class="text-xs text-muted max-w-sm">
-                            @if (request()->hasAny(['q', 'bidang', 'waktu', 'kontrak', 'wage_max', 'provinsi', 'kota', 'kecamatan', 'desa', 'lat', 'lng', 'radius']))
+                            @if (request()->hasAny(['q', 'bidang', 'waktu', 'kontrak', 'wage_range', 'provinsi', 'kota', 'kecamatan', 'desa', 'lat', 'lng', 'radius']))
                                 Tidak ada lowongan yang cocok dengan pencarian atau filtermu. Coba ubah kata kunci atau reset
                                 filter.
                             @else
@@ -308,7 +255,7 @@
             <!-- Panel Filter (Tanpa shadow) -->
             <aside id="filter-drawer" aria-label="Filter Lowongan"
                 class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white border-l border-slate-200/80 shadow-none transform translate-x-full transition-transform duration-300 ease-out overflow-y-auto p-5 flex flex-col gap-6
-                                       lg:static lg:inset-auto lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:col-span-4 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:shadow-none lg:p-6 lg:sticky lg:top-20">
+                                           lg:static lg:inset-auto lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:col-span-4 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:shadow-none lg:p-6 lg:sticky lg:top-20">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div class="flex items-center gap-2.5">
                         <span class="material-symbols-outlined text-[20px] text-primary">tune</span>
@@ -497,10 +444,10 @@
 
                 <div class="h-px w-full bg-slate-100"></div>
 
-                <!-- Kisaran Gaji (Slider Saja) -->
+                <!-- Kisaran Gaji -->
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-2">
-                        <label for="wage-slider" class="text-[11px] uppercase tracking-wider text-outline font-bold">Kisaran Gaji</label>
+                        <span class="text-[11px] uppercase tracking-wider text-outline font-bold">Kisaran Gaji</span>
                         @if ($hasWageFilter)
                             <button type="button" onclick="resetWageFilter(true)"
                                 class="text-[11px] text-muted hover:text-ink font-semibold hover:underline cursor-pointer">
@@ -509,39 +456,37 @@
                         @endif
                     </div>
 
-                    <div class="flex items-center justify-between text-xs font-semibold text-ink">
-                        <span id="wage-slider-label">
-                            @if ($wageSliderVal > 0)
-                                Hingga Rp {{ number_format($wageSliderVal, 0, ',', '.') }}
-                            @else
-                                Semua Besaran
-                            @endif
-                        </span>
-                    </div>
-
-                    <input form="lowongan-form" id="wage-max-input" name="wage_max" type="hidden"
-                        value="{{ $hasWageFilter ? $wageSliderVal : '' }}">
-
-                    <!-- Slide Bar Kisaran Gaji (kiri ke kanan) -->
-                    <div class="flex flex-col gap-2">
-                        <div class="relative h-6 flex items-center">
-                            <div class="w-full h-1.5 rounded-full bg-slate-200 relative overflow-hidden">
-                                <div id="wage-slider-fill"
-                                    class="absolute left-0 top-0 bottom-0 bg-primary-container rounded-full"
-                                    style="width: {{ min(100, ($wageSliderVal / $wageSliderMax) * 100) }}%;">
-                                </div>
-                            </div>
-                            <input id="wage-slider" type="range" min="0" max="{{ $wageSliderMax }}" step="5000"
-                                value="{{ $wageSliderVal }}"
-                                oninput="updateWageSliderUI()"
-                                onchange="submitWageSlider()"
-                                aria-label="Kisaran gaji maksimal per shift"
-                                class="wage-range-input absolute inset-0 z-10 w-full h-6 m-0">
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] font-medium text-slate-500">
-                            <span>Rp 0</span>
-                            <span>Rp 500.000</span>
-                        </div>
+                    <div class="flex flex-col gap-2.5">
+                        <label class="flex items-center gap-3 cursor-pointer py-0.5">
+                            <input form="lowongan-form" name="wage_range" value="0-100"
+                                class="w-4 h-4 focus:ring-0 cursor-pointer accent-primary" type="radio"
+                                onchange="this.form.requestSubmit()" @checked(request('wage_range', 'semua') === '0-100')>
+                            <span class="text-sm text-ink">Rp 0 - &lt; Rp 100.000</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer py-0.5">
+                            <input form="lowongan-form" name="wage_range" value="100-500"
+                                class="w-4 h-4 focus:ring-0 cursor-pointer accent-primary" type="radio"
+                                onchange="this.form.requestSubmit()" @checked(request('wage_range', 'semua') === '100-500')>
+                            <span class="text-sm text-ink">Rp 100.000 - &lt; Rp 500.000</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer py-0.5">
+                            <input form="lowongan-form" name="wage_range" value="500-1000"
+                                class="w-4 h-4 focus:ring-0 cursor-pointer accent-primary" type="radio"
+                                onchange="this.form.requestSubmit()" @checked(request('wage_range', 'semua') === '500-1000')>
+                            <span class="text-sm text-ink">Rp 500.000 - &lt; Rp 1.000.000</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer py-0.5">
+                            <input form="lowongan-form" name="wage_range" value="1000-3000"
+                                class="w-4 h-4 focus:ring-0 cursor-pointer accent-primary" type="radio"
+                                onchange="this.form.requestSubmit()" @checked(request('wage_range', 'semua') === '1000-3000')>
+                            <span class="text-sm text-ink">Rp 1.000.000 - &lt; Rp 3.000.000</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer py-0.5">
+                            <input form="lowongan-form" name="wage_range" value="3000-5000"
+                                class="w-4 h-4 focus:ring-0 cursor-pointer accent-primary" type="radio"
+                                onchange="this.form.requestSubmit()" @checked(request('wage_range', 'semua') === '3000-5000')>
+                            <span class="text-sm text-ink">Rp 3.000.000 - Rp 5.000.000</span>
+                        </label>
                     </div>
                 </div>
 
@@ -718,36 +663,10 @@
         let locationMap = null;
         let locationMarker = null;
 
-        const WAGE_SLIDER_MAX = {{ $wageSliderMax }};
-
-        function updateWageSliderUI() {
-            const slider = document.getElementById('wage-slider');
-            const fillBar = document.getElementById('wage-slider-fill');
-            const label = document.getElementById('wage-slider-label');
-            const inputMax = document.getElementById('wage-max-input');
-            if (!slider) return;
-
-            const val = Math.max(0, parseInt(slider.value, 10) || 0);
-            const pct = Math.max(0, Math.min(100, (val / WAGE_SLIDER_MAX) * 100));
-
-            if (fillBar) fillBar.style.width = `${pct}%`;
-            if (inputMax) inputMax.value = val > 0 ? val : '';
-            if (label) {
-                label.textContent = val > 0
-                    ? `Hingga Rp ${val.toLocaleString('id-ID')}`
-                    : 'Semua Besaran';
-            }
-        }
-
-        function submitWageSlider() {
-            updateWageSliderUI();
-            document.getElementById('lowongan-form')?.requestSubmit();
-        }
-
         function resetWageFilter(submitImmediately = false) {
-            const slider = document.getElementById('wage-slider');
-            if (slider) slider.value = 0;
-            updateWageSliderUI();
+            document.querySelectorAll('input[name="wage_range"]').forEach((radio) => {
+                radio.checked = radio.value === 'semua';
+            });
 
             if (submitImmediately) {
                 document.getElementById('lowongan-form')?.requestSubmit();

@@ -10,8 +10,8 @@
 
 @php
     $badgeClasses = match ($badgeStyle) {
-        'cyan' => 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/40 dark:text-cyan-300 dark:border-cyan-800',
-        'purple' => 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800',
+        'cyan' => 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        'purple' => 'bg-purple-50 text-purple-700 border-purple-200',
         default => '',
     };
 @endphp

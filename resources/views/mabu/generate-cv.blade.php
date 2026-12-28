@@ -48,8 +48,7 @@
         $dataDiri?->education_level,
         $dataDiri?->campus,
     ])->contains(fn($v) => blank($v))
-        || $pengalaman->isEmpty()
-        || empty($skills);
+        || empty($skills); // Pengalaman boleh kosong, tidak memunculkan peringatan
 
     $caraKerja = [
         'Lengkapi data profilmu',
